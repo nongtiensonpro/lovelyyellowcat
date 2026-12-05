@@ -1,5 +1,5 @@
 // telemetry.test.ts — Phase 8: no-PII contract + sampling + safe path.
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import {
   safePath, compactUA, isSampled, sendTelemetry,
 } from "../../src/ui/services/telemetry";
@@ -26,23 +26,52 @@ describe("compactUA", () => {
 });
 
 describe("isSampled", () => {
-  // isSampled cache quyết định trong sessionStorage (mỗi phiên chỉ lấy mẫu một lần),
-  // nên mỗi assert phải bắt đầu từ trạng thái chưa có cache.
+  // isSampled cache quyết định trong sessionStorage (mỗi phiên chỉ lấy mẫu một lần).
+  // Node 24 (môi trường CI) KHÔNG cung cấp sessionStorage, Node 26 thì có → test phải
+  // tự cài storage trong bộ nhớ, nếu không nó chỉ xanh trên đúng một phiên bản Node.
   const SAMPLE_KEY = "lyc_telemetry_sampled";
+  const store = new Map<string, string>();
+  const memoryStorage = {
+    get length() { return store.size; },
+    key: (i: number) => Array.from(store.keys())[i] ?? null,
+    getItem: (k: string) => (store.has(k) ? (store.get(k) as string) : null),
+    setItem: (k: string, v: string) => { store.set(k, String(v)); },
+    removeItem: (k: string) => { store.delete(k); },
+    clear: () => { store.clear(); },
+  } as unknown as Storage;
+
+  beforeAll(() => {
+    Object.defineProperty(globalThis, "sessionStorage", {
+      value: memoryStorage,
+      configurable: true,
+      writable: true,
+    });
+  });
+
+  beforeEach(() => {
+    store.clear();
+  });
 
   it("rate 1 → luôn sampled; rate 0 → không", () => {
-    sessionStorage.removeItem(SAMPLE_KEY);
     expect(isSampled(1)).toBe(true);
-    sessionStorage.removeItem(SAMPLE_KEY);
+    store.clear();
     expect(isSampled(0)).toBe(false);
   });
 
   it("giữ nguyên quyết định đã cache trong cùng phiên", () => {
-    sessionStorage.removeItem(SAMPLE_KEY);
     expect(isSampled(1)).toBe(true);
     // rate 0 nhưng cache đã có "1" → vẫn true (đúng thiết kế lấy mẫu theo phiên)
     expect(isSampled(0)).toBe(true);
-    sessionStorage.removeItem(SAMPLE_KEY);
+    expect(store.get(SAMPLE_KEY)).toBe("1");
+  });
+
+  it("không có sessionStorage (vd. SSR/Worker) thì vẫn trả boolean, không throw", () => {
+    vi.stubGlobal("sessionStorage", undefined);
+    expect(typeof isSampled(1)).toBe("boolean");
+    vi.unstubAllGlobals();
+    Object.defineProperty(globalThis, "sessionStorage", {
+      value: memoryStorage, configurable: true, writable: true,
+    });
   });
 });
 
