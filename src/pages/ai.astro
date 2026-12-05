@@ -2,6 +2,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { createSupabaseServerClient, getCurrentUserProfile } from "../lib/supabase";
 import { AiChatStation } from "../components/AiChatStation";
+import AiIntroLanding from "../components/ai/AiIntroLanding.astro";
+import { resolveAiGate, shouldMountChat, previewRequested, startRequested } from "../components/ai/aiIntroData";
 
 const supabase = createSupabaseServerClient({
   request: Astro.request,
@@ -10,67 +12,111 @@ const supabase = createSupabaseServerClient({
 
 // Lấy thông tin phiên người dùng hiện tại
 const userProfile = await getCurrentUserProfile(supabase);
+
+// ── Cổng truy cập trạm AI ──
+// Khách chưa đăng nhập / thành viên chưa thiết lập khóa E2EE giờ thấy trang giới thiệu
+// chuyên biệt thay vì popup "YÊU CẦU ĐĂNG NHẬP" bật từ island.
+// ?preview=1 → luôn xem bản giới thiệu; ?start=1 → handoff sang modal thiết lập khóa.
+const isBanned = Boolean((userProfile as { is_banned?: boolean } | null)?.is_banned);
+
+let hasKey: boolean | null = null;
+if (userProfile) {
+  try {
+    const { data: keyRow, error: keyError } = await supabase
+      .from("ai_user_keys")
+      .select("user_id")
+      .eq("user_id", userProfile.id)
+      .maybeSingle();
+    // Lỗi truy vấn (bảng chưa migrate ở môi trường cũ) → không kết luận, coi như đã có khóa.
+    hasKey = keyError ? null : Boolean(keyRow);
+  } catch {
+    hasKey = null;
+  }
+}
+
+const gate = resolveAiGate({ signedIn: Boolean(userProfile), hasKey, isBanned });
+const wantsPreview = previewRequested(Astro.url);
+const wantsStart = startRequested(Astro.url);
+const showChat = shouldMountChat(gate, { preview: wantsPreview, start: wantsStart });
+
+const titles: Record<typeof gate, string> = {
+  "signed-out": "CYBER_CAT_AI // TRẠM TRÍ TUỆ NHÂN TẠO // GIỚI THIỆU // VAPOR MAGAZINE",
+  "first-run": "CYBER_CAT_AI // THIẾT LẬP KHÓA MÃ HÓA // VAPOR MAGAZINE",
+  "ready": "CYBER_CAT_AI.EXE // TRẠM TRÍ TUỆ NHÂN TẠO // VAPOR MAGAZINE",
+  "banned": "CYBER_CAT_AI // TRUY CẬP BỊ CHẶN // VAPOR MAGAZINE",
+};
 ---
 
 <BaseLayout
-  title="CYBER_CAT_AI.EXE // TRẠM TRÍ TUỆ NHÂN TẠO // VAPOR MAGAZINE"
-  description="Trạm trí tuệ nhân tạo hoài cổ tương tác trực tiếp với Mèo Vàng Cybernetic và các chuyên gia nghệ thuật số thập niên 90 qua Google AI Studio."
+  title={titles[gate]}
+  description="Trạm trí tuệ nhân tạo hoài cổ của LovelyYellowCat: bốn nhân cách AI, hội thoại mã hóa đầu-cuối AES-GCM 256 ngay trên trình duyệt, không ai đọc được — kể cả quản trị viên."
   userProfile={userProfile}
 >
-  <!-- Hero Section -->
-  <div class="text-center py-6">
-    <h1 class="hero-title text-glitch-soft">
-      Cyber Cat AI
-    </h1>
-    <p class="text-[10px] sm:text-xs tracking-[0.2em] text-vapor-yellow mt-3 font-mono uppercase">
-      // 1995 NEURAL TERMINAL // POWERED BY GOOGLE AI STUDIO (GEMINI) //
-    </p>
-  </div>
+  {
+    showChat ? (
+      <>
+        <!-- Hero Section -->
+        <div class="text-center py-6">
+          <h1 class="hero-title text-glitch-soft">Cyber Cat AI</h1>
+          <p class="text-[10px] sm:text-xs tracking-[0.2em] text-vapor-yellow mt-3 font-mono uppercase">
+            // 1995 NEURAL TERMINAL // POWERED BY GOOGLE AI STUDIO (GEMINI) //
+          </p>
+          <p class="mt-2 text-[11px] font-mono text-vapor-blue/80">
+            <a href="/ai?preview=1" class="underline hover:text-vapor-yellow">ℹ Xem bản giới thiệu trạm AI</a>
+          </p>
+        </div>
 
-  <!-- Intro Callout Box -->
-  <div class="win95-sunken bg-white p-3 mb-6 font-retro text-xs text-black flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border border-win-dark max-w-7xl mx-auto shadow-sm">
-    <div class="space-y-1">
-      <p class="font-bold text-vapor-purple text-xs sm:text-sm">
-        🐱 Chào mừng bạn đến với Trạm Trí Tuệ Nhân Tạo Nghệ Thuật Số!
-      </p>
-      <p class="text-[11px] text-win-darkest leading-relaxed">
-        Tương tác trực tiếp cùng <strong>4 nhân cách AI độc đáo</strong> (Mèo Vàng Linh Vật, Nhà Phê Bình Nghệ Thuật 1995, Hacker Y2K, Synthwave DJ) với động cơ <strong>Google Gemini</strong> và cơ chế tự động Fallback siêu mượt.
-      </p>
-    </div>
-    <div class="flex items-center gap-2 shrink-0">
-      <a href="/gallery" class="win95-btn py-1.5 px-3 text-black font-bold text-xs no-underline" style="min-height: 30px;">
-        🖼️ Xem Triển Lãm
-      </a>
-      <a href="/submit" class="win95-btn py-1.5 px-3 bg-vapor-green/25 border border-black text-black font-bold text-xs no-underline" style="min-height: 30px;">
-        🎨 Đăng Tải Tranh
-      </a>
-    </div>
-  </div>
+        <!-- Intro Callout Box -->
+        <div class="win95-sunken bg-white p-3 mb-6 font-retro text-xs text-black flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border border-win-dark max-w-7xl mx-auto shadow-sm">
+          <div class="space-y-1">
+            <p class="font-bold text-vapor-purple text-xs sm:text-sm">
+              🐱 Chào mừng bạn trở lại Trạm Trí Tuệ Nhân Tạo Nghệ Thuật Số!
+            </p>
+            <p class="text-[11px] text-win-darkest leading-relaxed">
+              {gate === "first-run"
+                ? "Phiên của bạn chưa có khóa mã hóa — hoàn tất thiết lập ở cửa sổ bên dưới để bắt đầu trò chuyện."
+                : "Tương tác trực tiếp cùng 4 nhân cách AI độc đáo với động cơ Google Gemini và cơ chế tự động Fallback siêu mượt."}
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="/gallery" class="win95-btn py-1.5 px-3 text-black font-bold text-xs no-underline" style="min-height: 30px;">
+              🖼️ Xem Triển Lãm
+            </a>
+            <a href="/submit" class="win95-btn py-1.5 px-3 bg-vapor-green/25 border border-black text-black font-bold text-xs no-underline" style="min-height: 30px;">
+              🎨 Đăng Tải Tranh
+            </a>
+          </div>
+        </div>
 
-  <!-- 🔐 Nguyên tắc Bảo mật & Lưu trữ -->
-  <div class="win95-container bg-cosmic-black border border-vapor-purple max-w-7xl mx-auto mb-4 flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
-    <span class="w-2 h-2 bg-vapor-green rounded-full animate-pulse shrink-0"></span>
-    <span class="font-bold text-vapor-green">🔐 E2EE BẮT BUỘC</span>
-    <span class="text-win-darkest hidden sm:inline">—</span>
-    <span class="text-[11px] text-win-darkest leading-snug">Lịch sử mã hóa AES-GCM 256 ngay trên trình duyệt, lưu tối đa 6 tháng theo tài khoản (Luật 91/2025), admin không thể đọc.</span>
-    <a href="/ai-security" class="win95-btn ml-auto text-[10px] px-3 py-1.5 no-underline font-bold shrink-0">📜 Bảo mật E2EE →</a>
-  </div>
+        <!-- 🔐 Nguyên tắc Bảo mật & Lưu trữ -->
+        <div class="win95-container bg-cosmic-black border border-vapor-purple max-w-7xl mx-auto mb-4 flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
+          <span class="w-2 h-2 bg-vapor-green rounded-full animate-pulse shrink-0"></span>
+          <span class="font-bold text-vapor-green">🔐 E2EE BẮT BUỘC</span>
+          <span class="text-win-darkest hidden sm:inline">—</span>
+          <span class="text-[11px] text-win-darkest leading-snug">Lịch sử mã hóa AES-GCM 256 ngay trên trình duyệt, lưu tối đa 6 tháng theo tài khoản (Luật 91/2025), admin không thể đọc.</span>
+          <a href="/ai-security" class="win95-btn ml-auto text-[10px] px-3 py-1.5 no-underline font-bold shrink-0">📜 Bảo mật E2EE →</a>
+        </div>
 
-  <!-- 🤖 Thông báo Minh bạch Hệ thống AI (Luật Trí tuệ nhân tạo số 134/2025/QH15) -->
-  <div class="win95-sunken bg-vapor-yellow/20 border-2 border-win-dark max-w-7xl mx-auto mb-6 p-2.5 font-retro text-xs text-black flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 shadow-xs">
-    <div class="flex items-center gap-2">
-      <span class="text-lg">🤖</span>
-      <span class="text-[11px] text-black/90 leading-tight">
-        <strong>Thông báo AI:</strong> Bạn đang tương tác với hệ thống Trí tuệ nhân tạo (Google Gemini). Phản hồi mang tính chất thử nghiệm nghệ thuật số, không thay thế tư vấn chuyên môn.
-      </span>
-    </div>
-    <a href="/ai-disclosure" class="win95-btn text-[10px] px-3 py-1 font-bold no-underline text-vapor-purple shrink-0 hover:bg-vapor-yellow/40">
-      ℹ️ Minh bạch hệ thống AI ↗
-    </a>
-  </div>
+        <!-- 🤖 Thông báo Minh bạch Hệ thống AI (Luật Trí tuệ nhân tạo số 134/2025/QH15) -->
+        <div class="win95-sunken bg-vapor-yellow/20 border-2 border-win-dark max-w-7xl mx-auto mb-6 p-2.5 font-retro text-xs text-black flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 shadow-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🤖</span>
+            <span class="text-[11px] text-black/90 leading-tight">
+              <strong>Thông báo AI:</strong> Bạn đang tương tác với hệ thống Trí tuệ nhân tạo (Google Gemini). Phản hồi mang tính chất thử nghiệm nghệ thuật số, không thay thế tư vấn chuyên môn.
+            </span>
+          </div>
+          <a href="/ai-disclosure" class="win95-btn text-[10px] px-3 py-1 font-bold no-underline text-vapor-purple shrink-0 hover:bg-vapor-yellow/40">
+            ℹ️ Minh bạch hệ thống AI ↗
+          </a>
+        </div>
 
-  {/* Main AI Chat Workstation Component */}
-  <div class="w-full">
-    <AiChatStation client:idle />
-  </div>
+        <!-- Main AI Chat Workstation Component -->
+        <div class="w-full">
+          <AiChatStation client:idle />
+        </div>
+      </>
+    ) : (
+      <AiIntroLanding gate={gate} />
+    )
+  }
 </BaseLayout>

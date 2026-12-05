@@ -26,9 +26,23 @@ describe("compactUA", () => {
 });
 
 describe("isSampled", () => {
+  // isSampled cache quyết định trong sessionStorage (mỗi phiên chỉ lấy mẫu một lần),
+  // nên mỗi assert phải bắt đầu từ trạng thái chưa có cache.
+  const SAMPLE_KEY = "lyc_telemetry_sampled";
+
   it("rate 1 → luôn sampled; rate 0 → không", () => {
+    sessionStorage.removeItem(SAMPLE_KEY);
     expect(isSampled(1)).toBe(true);
+    sessionStorage.removeItem(SAMPLE_KEY);
     expect(isSampled(0)).toBe(false);
+  });
+
+  it("giữ nguyên quyết định đã cache trong cùng phiên", () => {
+    sessionStorage.removeItem(SAMPLE_KEY);
+    expect(isSampled(1)).toBe(true);
+    // rate 0 nhưng cache đã có "1" → vẫn true (đúng thiết kế lấy mẫu theo phiên)
+    expect(isSampled(0)).toBe(true);
+    sessionStorage.removeItem(SAMPLE_KEY);
   });
 });
 

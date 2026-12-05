@@ -1,6 +1,25 @@
 // @vitest-environment jsdom
 // tests/unit/consent.test.ts — Unit tests cho Quản lý Consent theo Luật 91/2025
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, beforeAll, vi } from "vitest";
+
+/**
+ * Node >= 26 khai báo `globalThis.localStorage` là getter trả `undefined` trừ khi chạy với
+ * `--localstorage-file`, và getter đó CHE jsdom storage → `localStorage.clear()` ném
+ * "Cannot read properties of undefined". Csdl test không phụ thuộc vào cờ CLI: cài shim
+ * bộ nhớ tất định ngay khi module được nạp.
+ */
+beforeAll(() => {
+  const map = new Map<string, string>();
+  const shim: Storage = {
+    get length() { return map.size; },
+    key: (index: number) => Array.from(map.keys())[index] ?? null,
+    getItem: (key: string) => (map.has(key) ? (map.get(key) as string) : null),
+    setItem: (key: string, value: string) => { map.set(key, String(value)); },
+    removeItem: (key: string) => { map.delete(key); },
+    clear: () => { map.clear(); },
+  };
+  Object.defineProperty(globalThis, "localStorage", { value: shim, configurable: true, writable: true });
+});
 import {
   getConsent,
   saveConsent,
