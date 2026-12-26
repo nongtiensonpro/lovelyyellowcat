@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LYC v6 · Sketch B — OASIS DESKTOP (shell / immersion)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --pink: #ff71ce; --blue: #01cdfe; --purple: #b967ff; --green: #05ffa1; --orange: #ff9a3c;
+    --cosmic: #0b001a; --win: #c0c0c0; --hi: #ffffff; --lo: #808080; --dk: #0a0a0a; --navy: #000080;
+    --fs: Tahoma, Verdana, "Segoe UI", "MS Sans Serif", sans-serif;
+    --fm: "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  html, body { height: 100%; }
+  body { overflow: hidden; font: 13px/1.45 var(--fs); color: #fff; background: var(--cosmic); user-select: none; }
+  :focus-visible { outline: 2px dashed var(--pink); outline-offset: 2px; }
+  button { font: inherit; cursor: pointer; }
+
+  /* ── Wallpaper: sunset + perspective grid + stars ─────────────────── */
+  .desk { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(180deg, #06001a 0%, #2a0a4a 34%, #7a2a8e 55%, #ff71ce 68%, #ff9a3c 73%, #0b001a 73%); }
+  .desk::before { content: ""; position: absolute; left: 50%; top: 9%; width: min(34vh, 300px); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: linear-gradient(#fff3a0, #ff71ce 60%, #b967ff); -webkit-mask: repeating-linear-gradient(to bottom, #000 0 7%, transparent 7% 11%); mask: repeating-linear-gradient(to bottom, #000 0 7%, transparent 7% 11%); }
+  .desk::after { content: ""; position: absolute; left: -50%; right: -50%; top: 73%; bottom: -20%; background: repeating-linear-gradient(90deg, #ff71ce 0 2px, transparent 2px 14px), repeating-linear-gradient(0deg, #ff71ce 0 2px, transparent 2px 14px); transform: perspective(420px) rotateX(64deg); transform-origin: top; opacity: .55; }
+  .stars { position: absolute; inset: 0; background: radial-gradient(1.5px 1.5px at 12% 14%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 28% 32%, #fff 50%, transparent 52%), radial-gradient(2px 2px at 71% 11%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 84% 38%, #fff 50%, transparent 52%), radial-gradient(1.5px 1.5px at 58% 22%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 40% 9%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 92% 20%, #fff 50%, transparent 52%); animation: tw 3s ease-in-out infinite alternate; }
+  @keyframes tw { to { opacity: .45; } }
+  .scan { position: fixed; inset: 0; pointer-events: none; z-index: 9000; display: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+  body.crt .scan { display: block; }
+
+  /* ── Desktop icons ────────────────────────────────────────────────── */
+  .icons { position: absolute; left: 14px; top: 14px; z-index: 5; display: grid; gap: 8px; width: 92px; }
+  .ico { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border: 1px dotted transparent; background: transparent; color: #fff; text-align: center; text-shadow: 1px 1px 0 #000; font: 12px var(--fs); }
+  .ico:hover, .ico[aria-pressed="true"] { background: rgba(11,0,26,.55); border-color: var(--pink); outline: 1px solid var(--pink); }
+  .ico .g { font-size: 30px; line-height: 1; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.6)); }
+  .ico small { font: 10px var(--fm); color: var(--blue); }
+
+  /* ── Window ────────────────────────────────────────────────────────── */
+  .win { position: absolute; z-index: 10; left: 50%; top: 50%; width: min(860px, calc(100vw - 150px)); transform: translate(-50%, -50%); background: var(--win); color: #000; border: 2px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); box-shadow: inset 1px 1px 0 var(--lo), 8px 8px 0 rgba(0,0,0,.45); }
+  .win[data-app="none"] { display: none; }
+  .win-head { display: flex; align-items: center; gap: 8px; padding: 3px 4px 3px 8px; background: linear-gradient(90deg, var(--navy), #1084d0); color: #fff; font-weight: 700; cursor: move; touch-action: none; }
+  .win-head .ctl { margin-left: auto; display: flex; gap: 3px; }
+  .win-head .ctl span { display: inline-grid; place-items: center; width: 17px; height: 15px; background: var(--win); color: #000; font: 10px/1 var(--fm); border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); }
+  .mbar { display: flex; gap: 14px; padding: 3px 8px; border-bottom: 1px solid var(--lo); font-size: 12px; }
+  .win { max-height: calc(100dvh - 84px); display: flex; flex-direction: column; }
+  .win-body { padding: 12px; min-height: 0; overflow: auto; flex: 1; }
+  .status { display: flex; gap: 16px; padding: 2px 8px; border-top: 1px solid var(--lo); font: 11px var(--fm); }
+
+  .art { position: relative; overflow: hidden; background: linear-gradient(180deg, #2b0a4e 0%, #7a2a8e 40%, #ff71ce 64%, #ff9a3c 72%, #1a0533 72%); border: 1px solid var(--dk); }
+  .art::before { content: ""; position: absolute; left: 50%; top: 12%; width: 44%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: linear-gradient(#fff3a0, #ff71ce 58%, #b967ff); -webkit-mask: repeating-linear-gradient(to bottom, #000 0 8%, transparent 8% 12%); mask: repeating-linear-gradient(to bottom, #000 0 8%, transparent 8% 12%); }
+  .art::after { content: ""; position: absolute; left: 0; right: 0; top: 72%; bottom: 0; background: repeating-linear-gradient(90deg, transparent 0 9%, #ff71ce 9% 10%), repeating-linear-gradient(0deg, transparent 0 16%, #ff71ce 16% 19%); transform: perspective(90px) rotateX(48deg); transform-origin: top; opacity: .8; }
+  .art.g { background: linear-gradient(180deg, #06302f 0%, #0d6b5c 55%, #05ffa1 66%, #06171a 66%); }
+  .art.g::before { background: linear-gradient(#e8fff5, #05ffa1 60%, #01cdfe); }
+  .art.g::after { background: repeating-linear-gradient(90deg, transparent 0 9%, #05ffa1 9% 10%), repeating-linear-gradient(0deg, transparent 0 16%, #05ffa1 16% 19%); }
+  .art.b { background: linear-gradient(180deg, #1a0533 0%, #3a1470 45%, #b967ff 66%, #ff71ce 72%, #0b001a 72%); }
+  .art.b::before { background: linear-gradient(#ffe9f6, #ff71ce 55%, #b967ff); width: 60%; top: 20%; }
+  .art.b::after { background: repeating-linear-gradient(90deg, transparent 0 9%, #b967ff 9% 10%), repeating-linear-gradient(0deg, transparent 0 16%, #b967ff 16% 19%); }
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .card { background: #fff; border: 1px solid var(--dk); }
+  .card .art { aspect-ratio: 1 / 1; border: 0; border-bottom: 1px solid var(--dk); }
+  .card b { display: block; padding: 4px 6px 1px; font-size: 12px; }
+  .card small { display: block; padding: 0 6px 5px; font: 10px var(--fm); color: #333; }
+  .row { display: flex; gap: 14px; align-items: flex-start; }
+  .row .art { flex: 0 0 46%; aspect-ratio: 16 / 10; }
+  .row h2 { font-size: 18px; margin-bottom: 6px; }
+  .row p { margin-bottom: 10px; }
+  .row > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .btn { display: inline-block; padding: 4px 12px; background: var(--win); color: #000; border: 2px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); font-weight: 700; text-decoration: none; box-shadow: inset 1px 1px 0 var(--lo); }
+  .btn:active { border-color: var(--dk) var(--hi) var(--hi) var(--dk); }
+  .tools { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .tools .sp { margin-left: auto; font: 11px var(--fm); }
+  .chat { display: grid; gap: 8px; }
+  .msg { max-width: 80%; padding: 6px 10px; border: 1px solid var(--dk); background: #fff; }
+  .msg.me { justify-self: end; background: #efe7ff; }
+  .pong { position: relative; aspect-ratio: 16 / 7; background: #021; border: 2px inset #888; overflow: hidden; }
+  .pong::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 3px dashed rgba(255,255,255,.3); }
+  .paddle { position: absolute; top: 30%; width: 8px; height: 34%; background: #fff; animation: pl 2.6s ease-in-out infinite alternate; }
+  .paddle.l { left: 8%; } .paddle.r { right: 8%; animation-name: pr; }
+  @keyframes pl { from { top: 10%; } to { top: 56%; } }
+  @keyframes pr { from { top: 55%; } to { top: 12%; } }
+  .ball { position: absolute; top: 45%; left: 48%; width: 8px; height: 8px; background: var(--pink); box-shadow: 0 0 8px var(--pink); animation: ball 2.6s ease-in-out infinite alternate; }
+  @keyframes ball { from { left: 12%; top: 20%; } to { left: 86%; top: 72%; } }
+  .field { display: grid; gap: 4px; margin-bottom: 10px; max-width: 420px; }
+  .field label { font-size: 12px; font-weight: 700; }
+  .field input, .field select { padding: 5px 6px; border: 2px inset var(--lo); font: inherit; background: #fff; }
+  table.c { width: 100%; border-collapse: collapse; font: 12px var(--fm); }
+  table.c td { padding: 4px 6px; border: 1px solid var(--lo); }
+  .empty { position: absolute; z-index: 6; left: 50%; bottom: 64px; transform: translateX(-50%); color: var(--pink); font: 12px var(--fm); text-shadow: 1px 1px 0 #000; }
+
+  /* ── Taskbar + Start menu ──────────────────────────────────────────── */
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9100; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 4px; background: var(--win); border-top: 1px solid var(--hi); color: #000; }
+  .start { display: flex; align-items: center; gap: 4px; padding: 3px 8px; font-weight: 700; background: var(--win); border: 2px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); }
+  .start[aria-expanded="true"] { border-color: var(--dk) var(--hi) var(--hi) var(--dk); }
+  .q { width: 26px; height: 26px; display: grid; place-items: center; background: transparent; border: 2px solid transparent; font-size: 16px; }
+  .q:hover { border-color: var(--hi) var(--dk) var(--dk) var(--hi); }
+  .tasks { flex: 1; display: flex; gap: 4px; overflow: hidden; }
+  .task { padding: 3px 10px; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--win); border: 2px solid; border-color: var(--dk) var(--hi) var(--hi) var(--dk); font-weight: 700; }
+  .tray { display: flex; align-items: center; gap: 8px; padding: 2px 8px; border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); font: 12px var(--fm); }
+  .tray button { background: transparent; border: 0; font: inherit; }
+  .tray button[aria-pressed="true"] { color: var(--navy); font-weight: 700; }
+  .menu-pop { position: fixed; left: 4px; bottom: 40px; z-index: 9090; display: none; width: 230px; background: var(--win); color: #000; border: 2px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); }
+  .menu-pop[data-open="true"] { display: block; }
+  .menu-pop .side { position: absolute; left: 0; top: 0; bottom: 0; width: 26px; background: var(--navy); color: #fff; writing-mode: vertical-rl; transform: rotate(180deg); font: 700 12px var(--fm); text-align: center; padding: 6px 0; }
+  .menu-pop ul { list-style: none; margin-left: 26px; }
+  .menu-pop li button { display: flex; gap: 10px; width: 100%; padding: 7px 10px; background: transparent; border: 0; text-align: left; font-weight: 700; }
+  .menu-pop li button:hover { background: var(--navy); color: #fff; }
+  .menu-pop hr { margin: 4px 6px 4px 26px; border: 0; border-top: 1px solid var(--lo); border-bottom: 1px solid var(--hi); }
+
+  @media (max-width: 720px) {
+    .icons { grid-auto-flow: column; left: 8px; right: 8px; top: 8px; width: auto; overflow-x: auto; }
+    .win { left: 0; top: 92px; transform: none; width: 100vw; height: calc(100dvh - 132px); }
+    .task { max-width: 110px; }
+    .row { flex-direction: column; }
+    .row .art { flex: none; width: 100%; }
+    .tray span { display: none; }
+    .bar { overflow-x: auto; }
+  }
+  body { overflow-x: clip; }
+  @media (prefers-reduced-motion: reduce) { .stars, .paddle, .ball { animation: none; } }
+</style>
+</head>
+<body>
+<div class="desk" aria-hidden="true"><div class="stars"></div></div>
+<div class="scan" aria-hidden="true"></div>
+
+<nav class="icons" id="icons" aria-label="Ứng dụng trên desktop"></nav>
+
+<section class="win" id="win" data-app="journal" aria-live="polite">
+  <div class="win-head" id="win-head" tabindex="0" title="Kéo để di chuyển · hoặc dùng phím mũi tên (Shift: nhanh)">
+    <span id="win-title">📰 VAPOR JOURNAL.EXE</span>
+    <span class="ctl"><span>—</span><span>□</span><span id="win-x" role="button" tabindex="0" title="Đóng (Alt+F4)">✕</span></span>
+  </div>
+  <div class="mbar"><span>Tệp</span><span>Sửa</span><span>Xem</span><span>Trợ giúp</span></div>
+  <div class="win-body" id="win-body"></div>
+  <div class="status"><span id="win-count"></span><span id="win-status">Sẵn sàng</span></div>
+</section>
+<p class="empty" id="empty" hidden>Nhấp vào một biểu tượng trên desktop để mở ứng dụng.</p>
+
+<div class="menu-pop" id="startmenu">
+  <div class="side">LYC/OS 6</div>
+  <ul id="startlist"></ul>
+  <hr />
+  <ul><li><button data-app="none">⏻ ĐĂNG XUẤT / TẮT MÁY</button></li></ul>
+</div>
+
+<div class="bar">
+  <button class="start" id="start" aria-expanded="false" aria-controls="startmenu">▤ START</button>
+  <div id="quick" style="display:flex;gap:2px"></div>
+  <div class="tasks" id="tasks"></div>
+  <div class="tray">
+    <button aria-pressed="false" id="crt" title="Bật/tắt lớp CRT">📺 CRT</button>
+    <span title="Mức hiệu ứng">FX: VỪA</span>
+    <span>🟢 MẠNG</span>
+    <span id="clock">--:--</span>
+  </div>
+</div>
+
+<script>
+  const CARDS = ["Miami Dusk|@laser.haus", "Cabinet Arcade|@pixel_mai", "Tape Deck 01|@vhs.ghost", "Hà Nội Neon|@nguyen.vapor", "Dial-up Dream|@56k_boy", "Ghost in the Mall|@dead_mall", "Palm Sunday|@coconut.os", "Bus Stop 3AM|@last_train"]
+    .map((s, i) => { const [t, a] = s.split("|"); const c = i % 3 === 1 ? "g" : i % 3 === 2 ? "b" : ""; return `<div class="card"><div class="art ${c}"></div><b>${t}</b><small>${a}</small></div>`; }).join("");
+  const APPS = {
+    journal: { icon: "📰", name: "VAPOR JOURNAL.EXE", label: "VAPOR JOURNAL", count: "3 bài viết", html: `
+      <div class="row"><div class="art b"></div><div>
+        <h2>HYPERSPACE_MEMORY.EXE: Hành trình băng qua không gian ký ức Vaporwave</h2>
+        <p>Ánh sáng neon, tiếng băng từ và những căn phòng đã bị lãng quên trong tập tin của một máy tính cũ.</p>
+        <a class="btn" href="#">📖 ĐỌC BÀI</a> <a class="btn" href="#">🔖 ĐỌC SAU</a>
+      </div></div>
+      <hr style="border:0;border-top:1px solid var(--lo);margin:12px 0" />
+      <div class="gallery">${CARDS}</div>` },
+    gallery: { icon: "🖼", name: "TRIỂN LÃM.EXE", label: "TRIỂN LÃM", count: "1.204 đối tượng", html: `
+      <div class="tools"><button class="btn" aria-pressed="true">Explorer</button><button class="btn">List</button><button class="btn">CRT</button><span class="sp">1.204 đối tượng · sắp xếp: mới nhất</span></div>
+      <div class="gallery">${CARDS}</div>` },
+    ai: { icon: "🐱", name: "CAT_AI.EXE", label: "MÈO VÀNG AI", count: "3 tin nhắn", html: `
+      <div style="margin-bottom:8px;font:11px var(--fm)">Persona: <b>Mèo Vàng Cybernetic</b> · 🔑 key hệ thống (không rời server)</div>
+      <div class="chat">
+        <div class="msg">Meow~ 👋 Mình là Mèo Vàng. Hôm nay bạn muốn nghe chuyện nghệ thuật Vaporwave hay cần ý tưởng cho bức tranh mới?</div>
+        <div class="msg me">Vaporwave là gì, giải thích ngắn gọn nhé?</div>
+        <div class="msg">Vaporwave là nhạc và hình ảnh của đồ họa máy tính cũ — neon, lưới, mặt trời kẻ sọc — lấy đồ vật của quá khứ làm chất liệu cho hiện tại 🌇</div>
+      </div>` },
+    arcade: { icon: "🕹", name: "ARCADE.SYS", label: "ARCADE", count: "2 máy", html: `
+      <div class="pong"><div class="paddle l"></div><div class="paddle r"></div><div class="ball"></div></div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><a class="btn" href="#">▶ PONG.SYS</a><a class="btn" href="#">▶ SNAKE.EXE</a><span style="margin-left:auto;font:11px var(--fm)">ĐIỂM CAO NHẤT: 12 · @pixel_mai</span></div>` },
+    submit: { icon: "🎨", name: "GỬI TRANH.EXE", label: "GỬI TRANH", count: "Bước 1/3", html: `
+      <div class="field"><label>Tiêu đề</label><input placeholder="Ví dụ: Miami Dusk" /></div>
+      <div class="field"><label>Thể loại</label><select><option>Vapor Landscape</option><option>CRT Portrait</option><option>ASCII</option></select></div>
+      <div class="field"><label>Tệp ảnh</label><input type="file" /></div>
+      <a class="btn" href="#">▶ GỬI ĐỂ DUYỆT (+50 XP)</a>` },
+    control: { icon: "⚙", name: "CONTROL.SYS", label: "CONTROL PANEL", count: "6 chỉ số", html: `
+      <table class="c"><tr><td>UPTIME</td><td>99,9%</td><td>TRANH</td><td>1.204</td></tr><tr><td>NGHỆ SĨ</td><td>412</td><td>CHỜ DUYỆT</td><td>7</td></tr><tr><td>ONLINE</td><td>6</td><td>LCP p75</td><td>1,9s</td></tr></table>` },
+  };
+  const ORDER = ["gallery", "journal", "ai", "arcade", "submit", "control"];
+  const icons = document.getElementById("icons"), quick = document.getElementById("quick"), startlist = document.getElementById("startlist"), tasks = document.getElementById("tasks");
+  const win = document.getElementById("win"), body = document.getElementById("win-body"), title = document.getElementById("win-title"), empty = document.getElementById("empty"), status = document.getElementById("win-status"), count = document.getElementById("win-count");
+  const start = document.getElementById("start"), sm = document.getElementById("startmenu");
+
+  ORDER.forEach((k) => {
+    const a = APPS[k];
+    const b = document.createElement("button"); b.className = "ico"; b.dataset.app = k; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<span class="g" aria-hidden="true">${a.icon}</span><span>${a.label}</span><small>${a.name.split(".").pop()}</small>`;
+    icons.appendChild(b);
+    const q = document.createElement("button"); q.className = "q"; q.dataset.app = k; q.textContent = a.icon; q.title = a.name; quick.appendChild(q);
+    const li = document.createElement("li"); li.innerHTML = `<button data-app="${k}">${a.icon} ${a.name}</button>`; startlist.appendChild(li);
+  });
+
+  let current = null;
+  function closeMenu() { sm.dataset.open = "false"; start.setAttribute("aria-expanded", "false"); }
+  function open(k) {
+    closeMenu();
+    current = k === "none" ? null : k;
+    document.querySelectorAll(".ico").forEach((i) => i.setAttribute("aria-pressed", String(i.dataset.app === current)));
+    if (!current) { win.dataset.app = "none"; empty.hidden = false; tasks.innerHTML = ""; return; }
+    const a = APPS[k];
+    win.dataset.app = k; title.textContent = a.name; body.innerHTML = a.html; empty.hidden = true;
+    status.textContent = `Sẵn sàng · ${k.toUpperCase()}`; count.textContent = a.count;
+    tasks.innerHTML = `<span class="task">${a.icon} ${a.name}</span>`;
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-app]"); if (t) { open(t.dataset.app); }
+  });
+  document.getElementById("win-x").addEventListener("click", (e) => { e.stopPropagation(); open("none"); });
+  document.getElementById("win-x").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open("none"); } });
+  start.addEventListener("click", (e) => { e.stopPropagation(); const o = sm.dataset.open !== "true"; sm.dataset.open = String(o); start.setAttribute("aria-expanded", String(o)); });
+  document.getElementById("crt").addEventListener("click", (e) => { const on = document.body.classList.toggle("crt"); e.currentTarget.setAttribute("aria-pressed", String(on)); });
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey && e.key === "F4") { e.preventDefault(); open("none"); }
+    if (e.key === "Escape") { closeMenu(); }
+  });
+
+  // Drag by title bar (Pointer Events) + keyboard nudge (WCAG 2.2: alternative to dragging)
+  const head = document.getElementById("win-head");
+  let off = null;
+  head.addEventListener("pointerdown", (e) => { if (e.target.closest(".ctl")) return; off = { x: e.clientX - win.offsetLeft, y: e.clientY - win.offsetTop }; win.style.transform = "none"; head.setPointerCapture(e.pointerId); });
+  head.addEventListener("pointermove", (e) => { if (!off) return; win.style.left = `${e.clientX - off.x}px`; win.style.top = `${Math.max(0, e.clientY - off.y)}px`; });
+  head.addEventListener("pointerup", () => { off = null; });
+  head.addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 40 : 10; const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (!d) return; e.preventDefault(); win.style.transform = "none";
+    win.style.left = `${win.offsetLeft + d[0]}px`; win.style.top = `${Math.max(0, win.offsetTop + d[1])}px`;
+  });
+
+  const tick = () => { document.getElementById("clock").textContent = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }); };
+  tick(); setInterval(tick, 15000);
+  open("journal");
+</script>
+</body>
+</html>

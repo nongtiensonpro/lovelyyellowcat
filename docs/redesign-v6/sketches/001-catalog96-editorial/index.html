@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LYC v6 · Sketch A — CATALOG.96 (editorial)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --paper: #f4f1ea; --paper-2: #ebe6dc; --ink: #15151a; --ink-2: #4b4b57; --rule: #cdc7ba;
+    --win: #c0c0c0; --win-hi: #ffffff; --win-lo: #808080; --win-dk: #0a0a0a; --navy: #000080;
+    --pink: #ff71ce; --blue: #01cdfe; --purple: #b967ff; --green: #05ffa1; --orange: #ff9a3c; --red: #cf1f2f;
+    --sage: #cfd8c6; --salmon: #f6cdbc; --peach: #f9d9b8; --lime: #e3efc4; --sky: #cfe4f3;
+    --steel: #d5dde3; --peri: #dcd8f5; --olive: #dfe2c9;
+    --fd: "Arial Black", "Segoe UI Black", Impact, "Helvetica Neue", Arial, sans-serif;
+    --fs: Tahoma, Verdana, "Segoe UI", "MS Sans Serif", sans-serif;
+    --fm: "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  body { font: 14px/1.55 var(--fs); color: var(--ink); background: var(--win); -webkit-font-smoothing: antialiased; }
+  a { color: var(--navy); }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+  /* ── System bar: the only OS chrome on the page ───────────────────── */
+  .sysbar { display: flex; align-items: center; gap: 16px; padding: 6px 12px; background: var(--navy); color: #fff; font: 12px/1 var(--fm); }
+  .sysbar .brand { font-weight: 700; letter-spacing: .04em; }
+  .sysbar .brand::before { content: "■ "; color: var(--pink); }
+  .sysbar .crumb { color: #b9c3ff; flex: 1; }
+  .sysbar .tray { display: flex; align-items: center; gap: 10px; }
+  .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .modebtn { border: 1px solid #7a86d6; background: transparent; color: #fff; font: 11px var(--fm); padding: 3px 7px; }
+  .modebtn[aria-pressed="true"] { background: var(--pink); color: #000; border-color: var(--pink); font-weight: 700; }
+
+  /* ── Paper page ────────────────────────────────────────────────────── */
+  .page { margin: 8px auto; width: min(1240px, calc(100% - 24px)); background: var(--paper); border: 2px solid var(--win-dk); box-shadow: inset 1px 1px 0 var(--win-hi), 4px 4px 0 rgba(0,0,0,.35); }
+  .masthead { display: grid; grid-template-columns: 1.1fr 1.2fr .8fr; gap: 32px; padding: 40px 40px 32px; border-bottom: 3px double var(--ink); align-items: end; }
+  .kicker { font: 11px/1.4 var(--fm); letter-spacing: .14em; color: var(--red); margin-bottom: 10px; }
+  h1 { font: 900 clamp(38px, 4.6vw, 62px)/.92 var(--fd); letter-spacing: -.02em; text-transform: uppercase; }
+  h1 em { font-style: normal; color: var(--purple); }
+  .lede { font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 46ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .cover { justify-self: end; width: 100%; max-width: 240px; }
+  .cover .art { aspect-ratio: 4 / 3; }
+  .cover figcaption { font: 11px/1.45 var(--fm); margin-top: 8px; color: var(--ink-2); }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; box-shadow: 2px 2px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.primary { background: var(--red); color: #fff; }
+  .btn.fav[aria-pressed="true"] { background: var(--pink); border-color: #8a2a6a; }
+
+  /* ── CSS "artwork": vapor sunset, no external images ──────────────── */
+  .art { position: relative; overflow: hidden; border: 2px solid var(--ink); background: linear-gradient(180deg, #2b0a4e 0%, #7a2a8e 40%, #ff71ce 64%, #ff9a3c 72%, #1a0533 72%); }
+  .art::before { content: ""; position: absolute; left: 50%; top: 12%; width: 44%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: linear-gradient(#fff3a0, #ff71ce 58%, #b967ff); -webkit-mask: repeating-linear-gradient(to bottom, #000 0 8%, transparent 8% 12%); mask: repeating-linear-gradient(to bottom, #000 0 8%, transparent 8% 12%); }
+  .art::after { content: ""; position: absolute; left: 0; right: 0; top: 72%; bottom: 0; background: repeating-linear-gradient(90deg, transparent 0 9%, #ff71ce 9% 10%), repeating-linear-gradient(0deg, transparent 0 16%, #ff71ce 16% 19%); transform: perspective(90px) rotateX(48deg); transform-origin: top; opacity: .8; }
+  .art.v2 { background: linear-gradient(180deg, #06302f 0%, #0d6b5c 55%, #05ffa1 66%, #06171a 66%); }
+  .art.v2::before { background: linear-gradient(#e8fff5, #05ffa1 60%, #01cdfe); }
+  .art.v2::after { background: repeating-linear-gradient(90deg, transparent 0 9%, #05ffa1 9% 10%), repeating-linear-gradient(0deg, transparent 0 16%, #05ffa1 16% 19%); }
+  .art.v3 { background: linear-gradient(180deg, #1a0533 0%, #3a1470 45%, #b967ff 66%, #ff71ce 72%, #0b001a 72%); }
+  .art.v3::before { background: linear-gradient(#ffe9f6, #ff71ce 55%, #b967ff); width: 60%; top: 20%; }
+  .art.v3::after { background: repeating-linear-gradient(90deg, transparent 0 9%, #b967ff 9% 10%), repeating-linear-gradient(0deg, transparent 0 16%, #b967ff 16% 19%); }
+  .art.v4 { background: repeating-linear-gradient(135deg, #0b001a 0 14px, #241043 14px 28px); }
+  .art.v4::before { content: "LYC"; display: grid; place-items: center; top: 18%; width: 64%; aspect-ratio: auto; height: 44%; left: 18%; transform: none; border-radius: 0; background: none; -webkit-mask: none; mask: none; color: var(--pink); font: 900 clamp(22px, 5vw, 48px) var(--fd); letter-spacing: .08em; }
+  .art.v4::after { background: repeating-linear-gradient(0deg, transparent 0 5px, rgba(1,205,254,.5) 5px 7px); transform: none; opacity: .5; top: 0; }
+
+  /* ── 12-col editorial grid ─────────────────────────────────────────── */
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; padding: 24px 40px 8px; }
+  .span12 { grid-column: span 12; } .span8 { grid-column: span 8; } .span4 { grid-column: span 4; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 14px; }
+  h3 { font: 900 18px/1 var(--fd); letter-spacing: .02em; }
+  .sec-head a { font: 11px var(--fm); }
+
+  .win { background: var(--win); border: 2px solid; border-color: var(--win-hi) var(--win-dk) var(--win-dk) var(--win-hi); box-shadow: inset 1px 1px 0 var(--win-lo), 4px 4px 0 rgba(0,0,0,.3); }
+  .win-head { display: flex; justify-content: space-between; align-items: center; padding: 3px 4px 3px 8px; background: linear-gradient(90deg, var(--navy), #1084d0); color: #fff; font: 12px var(--fm); font-weight: 700; }
+  .win-ctl { display: flex; gap: 3px; }
+  .win-ctl span { display: inline-grid; place-items: center; width: 16px; height: 14px; background: var(--win); color: #000; font: 10px/1 var(--fm); border: 1px solid; border-color: var(--win-hi) var(--win-dk) var(--win-dk) var(--win-hi); }
+
+  .spot-body { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; padding: 12px; }
+  .spot-art { aspect-ratio: 16 / 9; }
+  .tag { display: inline-block; background: var(--red); color: #fff; font: 700 10px var(--fm); letter-spacing: .12em; padding: 3px 7px; margin-bottom: 10px; }
+  h2 { font: 900 clamp(24px, 2.6vw, 34px)/1.05 var(--fd); margin-bottom: 8px; }
+  .by { font: 12px var(--fm); color: var(--ink-2); margin-bottom: 10px; }
+  .spot-meta p:last-of-type { margin-bottom: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ── Community wall ───────────────────────────────────────────────── */
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { border: 2px solid var(--ink); background: transparent; padding: 5px 10px; font-weight: 700; font-size: 12px; }
+  .tabs button.on { background: var(--ink); color: #fff; }
+  .wall-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tile { background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transition: transform .15s, box-shadow .15s; }
+  .tile.hide { display: none; }
+  .tile .art { border: 0; border-bottom: 2px solid var(--ink); aspect-ratio: 4 / 3; }
+  .tile:nth-child(3n) .art { aspect-ratio: 1 / 1; }
+  .ribbon { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; font: 700 11px var(--fm); border-bottom: 1px solid var(--ink); }
+  .tile-cap { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; gap: 8px; }
+  .tile-cap b { display: block; font-size: 13px; }
+  .tile-cap small { font: 11px var(--fm); color: var(--ink-2); }
+  .star { border: 0; background: transparent; font-size: 18px; line-height: 1; color: var(--ink); }
+  .star[aria-pressed="true"] { color: var(--red); }
+  .t-sage .ribbon { background: var(--sage); } .t-salmon .ribbon { background: var(--salmon); }
+  .t-peach .ribbon { background: var(--peach); } .t-lime .ribbon { background: var(--lime); }
+  .t-sky .ribbon { background: var(--sky); } .t-steel .ribbon { background: var(--steel); }
+  .t-peri .ribbon { background: var(--peri); } .t-olive .ribbon { background: var(--olive); }
+
+  /* ── Right rail ────────────────────────────────────────────────────── */
+  .rail { display: grid; gap: 20px; align-content: start; }
+  .journal ol { list-style: none; counter-reset: j; }
+  .journal li { counter-increment: j; display: grid; grid-template-columns: 34px 1fr; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .journal li::before { content: counter(j, decimal-leading-zero); font: 900 20px var(--fd); color: var(--purple); grid-row: span 3; }
+  .journal b { font-size: 13px; }
+  .journal span { display: block; color: var(--ink-2); font-size: 12px; }
+  .journal i { font: 11px var(--fm); color: var(--ink-2); font-style: normal; }
+  table.sys { width: 100%; border-collapse: collapse; font: 12px var(--fm); }
+  table.sys td { padding: 5px 6px; border: 1px solid var(--rule); }
+  table.sys td:last-child { text-align: right; font-weight: 700; }
+  .arcade { display: flex; gap: 8px; flex-wrap: wrap; }
+  .arcade .btn { font-size: 12px; padding: 6px 10px; box-shadow: none; }
+
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 18px 40px; border-top: 3px double var(--ink); font: 11px var(--fm); color: var(--ink-2); }
+
+  /* ── ACCESS mode: larger, calmer, higher contrast ──────────────────── */
+  body.access { font-size: 17px; --ink-2: #1c1c26; }
+  body.access .tile:hover, body.access .btn:hover { transform: none; }
+
+  @media (max-width: 960px) {
+    .masthead { grid-template-columns: 1fr 1fr; }
+    .masthead > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+    .span8, .span4 { grid-column: span 12; }
+    .spot-body { grid-template-columns: 1fr; }
+    .wall-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .masthead, .grid, .foot { padding-left: 16px; padding-right: 16px; }
+    .masthead { grid-template-columns: 1fr; }
+    .cover { justify-self: start; }
+    .sysbar .crumb, .sysbar .tray > span:nth-child(2) { display: none; }
+    .sysbar { flex-wrap: wrap; row-gap: 6px; }
+  }
+  body { overflow-x: clip; }
+  @media (prefers-reduced-motion: reduce) { .btn, .tile { transition: none; } }
+</style>
+</head>
+<body>
+<div class="sysbar">
+  <span class="brand">LOVELYYELLOWCAT</span>
+  <span class="crumb">C:\OASIS\TRANG_CHU.EXE</span>
+  <span class="tray">
+    <span class="led" aria-hidden="true"></span><span>CYBERSERVER: ONLINE</span>
+    <span id="clock">--:--:--</span>
+    <button class="modebtn" data-mode="catalog" aria-pressed="true">CATALOG</button>
+    <button class="modebtn" data-mode="access" aria-pressed="false">ACCESS</button>
+  </span>
+</div>
+
+<div class="page">
+  <header class="masthead">
+    <div>
+      <div class="kicker">A CYBERNETIC OASIS · EST. 1995 · BUDGET $0</div>
+      <h1>Tạp chí<br />nghệ thuật<br /><em>Vaporwave</em></h1>
+    </div>
+    <div>
+      <p class="lede">Bước vào tiệm điện tử bỏ hoang năm 1995: màn CRT còn sáng, băng VHS vẫn quay, và trên tường là tranh do cộng đồng gửi về từ khắp nơi.</p>
+      <div class="actions">
+        <a class="btn primary" href="#wall">🖼 MỞ TRIỂN LÃM</a>
+        <a class="btn" href="#">🎨 GỬI TRANH</a>
+        <a class="btn" href="#">🐱 HỎI MÈO VÀNG</a>
+      </div>
+    </div>
+    <figure class="cover">
+      <div class="art v3" role="img" aria-label="Ảnh bìa: mặt trời vaporwave trên lưới neon"></div>
+      <figcaption>SỐ 12 · 12/1996–2026<br />BÌA: <i>Miền Nắng Hạ</i> — @neon_pets</figcaption>
+    </figure>
+  </header>
+
+  <main class="grid">
+    <section class="span12">
+      <div class="win">
+        <div class="win-head"><span>🖼 SPOTLIGHT.EXE — TÁC PHẨM TUẦN NÀY</span><span class="win-ctl"><span>—</span><span>□</span><span>✕</span></span></div>
+        <div class="spot-body">
+          <div class="art spot-art" role="img" aria-label="Tác phẩm Miền Nắng Hạ: mặt trời kẻ sọc trên lưới phối cảnh"></div>
+          <div class="spot-meta">
+            <span class="tag">★ CHỌN LỌC BỞI BIÊN TẬP</span>
+            <h2>Miền Nắng Hạ — Lưới Vô Tận</h2>
+            <p class="by">@neon_pets · Vapor Landscape · 1996 × 1080 · 2.412 lượt yêu thích</p>
+            <p>Mặt trời kẻ sọc lặn sau đường chân trời, lưới phối cảnh chạy mãi về phía trước. Một trong những tác phẩm được yêu thích nhất tháng này.</p>
+            <div class="row">
+              <a class="btn primary" href="#">MỞ RỘNG</a>
+              <button class="btn fav" aria-pressed="false">☆ YÊU THÍCH</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="span8" id="wall">
+      <div class="sec-head">
+        <h3>TƯỜNG TRANH CỘNG ĐỒNG</h3>
+        <div class="tabs" aria-label="Lọc tường tranh">
+          <button class="on" data-f="all" aria-pressed="true">TẤT CẢ · 8</button>
+          <button data-f="new" aria-pressed="false">MỚI</button>
+          <button data-f="hot" aria-pressed="false">NỔI BẬT</button>
+        </div>
+      </div>
+      <div class="wall-grid" id="wall-grid"></div>
+    </section>
+
+    <aside class="span4 rail">
+      <div class="journal">
+        <div class="sec-head"><h3>VAPOR JOURNAL</h3><a href="#">XEM TẤT CẢ →</a></div>
+        <ol>
+          <li><b>HYPERSPACE_MEMORY.EXE</b><span>Hành trình băng qua không gian ký ức Vaporwave</span><i>12/12 · 8 phút đọc · 📖 ĐỌC SAU</i></li>
+          <li><b>Windows 95: Vẻ đẹp của hệ điều hành cổ điển</b><span>Phong cách đồ họa máy tính thời kỳ đầu, cội nguồn của Vaporwave</span><i>05/12 · 6 phút đọc</i></li>
+          <li><b>Neon Dreamscape: Sự trỗi dậy của màu neon 3D</b><span>Vì sao hồng rực và xanh điện tử vẫn thống trị nghệ thuật số</span><i>28/11 · 5 phút đọc</i></li>
+        </ol>
+      </div>
+      <div>
+        <div class="sec-head"><h3>BẢNG HỆ THỐNG</h3></div>
+        <table class="sys">
+          <tr><td>UPTIME</td><td>99,9%</td></tr>
+          <tr><td>TRANH ĐANG TRƯNG BÀY</td><td>1.204</td></tr>
+          <tr><td>NGHỆ SĨ</td><td>412</td></tr>
+          <tr><td>ĐANG TRỰC TUYẾN</td><td>6</td></tr>
+        </table>
+      </div>
+      <div class="arcade">
+        <div class="sec-head" style="flex-basis:100%"><h3>ARCADE.SYS</h3></div>
+        <button class="btn">🕹 PONG</button>
+        <button class="btn">🐍 SNAKE</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span>📼 LOVELY YELLOW CAT © 1995–2026 · PHI THƯƠNG MẠI · MIT</span>
+    <span>TRANG CHỦ | TRIỂN LÃM | NGHỆ SĨ | MÈO VÀNG AI | HỆ THỐNG | ĐIỀU KHOẢN | QUYỀN RIÊNG TƯ</span>
+  </footer>
+</div>
+
+<script>
+  const ART = [
+    { t: "Miami Dusk", a: "@laser.haus", k: ["new", "hot"], tint: "sage", v: "" },
+    { t: "Cabinet Arcade", a: "@pixel_mai", k: ["hot"], tint: "salmon", v: "v2" },
+    { t: "Tape Deck 01", a: "@vhs.ghost", k: ["new"], tint: "peri", v: "v3" },
+    { t: "Hà Nội Neon", a: "@nguyen.vapor", k: ["new", "hot"], tint: "peach", v: "" },
+    { t: "Dial-up Dream", a: "@56k_boy", k: [], tint: "sky", v: "v2" },
+    { t: "Ghost in the Mall", a: "@dead_mall", k: ["hot"], tint: "steel", v: "v3" },
+    { t: "Palm Sunday", a: "@coconut.os", k: ["new"], tint: "lime", v: "" },
+    { t: "Bus Stop 3AM", a: "@last_train", k: [], tint: "olive", v: "v4" },
+  ];
+  document.getElementById("wall-grid").innerHTML = ART.map((x, i) => `
+    <article class="tile t-${x.tint}" data-k="${x.k.join(" ")}">
+      <div class="art ${x.v}" role="img" aria-label="Tác phẩm ${x.t}"></div>
+      <div class="ribbon"><span>${x.tint.toUpperCase()}</span><span>#${String(i + 1).padStart(3, "0")}</span></div>
+      <div class="tile-cap">
+        <div><b>${x.t}</b><small>${x.a}</small></div>
+        <button class="star" aria-pressed="false" aria-label="Yêu thích ${x.t}">☆</button>
+      </div>
+    </article>`).join("");
+
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach((o) => { o.classList.remove("on"); o.setAttribute("aria-pressed", "false"); });
+    b.classList.add("on"); b.setAttribute("aria-pressed", "true");
+    const f = b.dataset.f;
+    document.querySelectorAll(".tile").forEach((t) => t.classList.toggle("hide", f !== "all" && !t.dataset.k.split(" ").includes(f)));
+  }));
+  document.querySelectorAll(".star, .fav").forEach((s) => s.addEventListener("click", () => {
+    const on = s.getAttribute("aria-pressed") === "true";
+    s.setAttribute("aria-pressed", String(!on));
+    s.textContent = s.classList.contains("star") ? (on ? "☆" : "★") : (on ? "☆ YÊU THÍCH" : "★ ĐÃ YÊU THÍCH");
+  }));
+  document.querySelectorAll(".modebtn").forEach((b) => b.addEventListener("click", () => {
+    document.body.classList.toggle("access", b.dataset.mode === "access");
+    document.querySelectorAll(".modebtn").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+  }));
+  const tick = () => { document.getElementById("clock").textContent = new Date().toLocaleTimeString("vi-VN", { hour12: false }); };
+  tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

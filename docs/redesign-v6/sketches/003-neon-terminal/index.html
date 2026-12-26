@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LYC v6 · Sketch C — NEON TERMINAL (dense / tool-first)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --pink: #ff71ce; --blue: #01cdfe; --purple: #b967ff; --green: #05ffa1; --orange: #ff9a3c; --amber: #ffb000;
+    --bg: #05010f; --panel: #0b0120; --line: #2a1b4d; --fg: #d9f3ff; --dim: #7f86b8;
+    --fm: "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  body { font: 13px/1.5 var(--fm); background: var(--bg); color: var(--fg); min-height: 100vh; }
+  .scan { position: fixed; inset: 0; pointer-events: none; z-index: 9000; background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); }
+  body.nocrt .scan { display: none; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; cursor: pointer; }
+
+  .top { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .top .logo { color: var(--pink); font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
+  .top .logo::before { content: "▮▮ "; color: var(--green); }
+  .wrap { flex: 1; min-width: 0; position: relative; }
+  body { overflow-x: clip; }
+  .cmd { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid var(--line); background: #03000a; }
+  .cmd span { color: var(--green); }
+  .cmd input { flex: 1; width: 100%; min-width: 0; background: transparent; border: 0; color: var(--fg); font: inherit; outline: 0; caret-color: var(--pink); }
+  .cmd kbd { color: var(--dim); border: 1px solid var(--line); padding: 0 4px; font-size: 11px; }
+  .sug { position: absolute; z-index: 9500; top: 100%; margin-top: 4px; left: 0; right: 0; background: #03000a; border: 1px solid var(--pink); }
+  .sug button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 5px 10px; background: transparent; border: 0; color: var(--fg); text-align: left; }
+  .sug button:hover, .sug button.on { background: var(--pink); color: #000; }
+  .crtbtn { background: transparent; border: 1px solid var(--line); color: var(--fg); padding: 3px 7px; white-space: nowrap; }
+  .clock { color: var(--dim); white-space: nowrap; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; padding: 10px; }
+  .pane { grid-column: span 6; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+  .pane.s3 { grid-column: span 3; } .pane.s4 { grid-column: span 4; } .pane.s8 { grid-column: span 8; } .pane.s12 { grid-column: span 12; }
+  .ph { display: flex; gap: 12px; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--line); color: var(--pink); font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .ph .n { color: var(--dim); font-weight: 400; }
+  .ph .r { margin-left: auto; color: var(--dim); font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+  .pb { padding: 8px; }
+
+  .wall { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tile { position: relative; aspect-ratio: 1; border: 1px solid var(--line); overflow: hidden; background: #0a0420; }
+  .tile i { position: absolute; inset: 0; font-style: normal; }
+  .tile i::before { content: ""; position: absolute; left: 50%; top: 14%; width: 48%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: var(--c1); -webkit-mask: repeating-linear-gradient(to bottom, #000 0 10%, transparent 10% 15%); mask: repeating-linear-gradient(to bottom, #000 0 10%, transparent 10% 15%); }
+  .tile i::after { content: ""; position: absolute; left: -20%; right: -20%; top: 62%; bottom: 0; background: repeating-linear-gradient(90deg, transparent 0 14%, var(--c1) 14% 17%), repeating-linear-gradient(0deg, transparent 0 20%, var(--c1) 20% 26%); transform: perspective(50px) rotateX(50deg); transform-origin: top; opacity: .7; }
+  .tile b { position: absolute; left: 4px; bottom: 3px; z-index: 1; font-size: 11px; color: #fff; text-shadow: 1px 1px 0 #000; }
+  .tile small { position: absolute; right: 4px; top: 3px; z-index: 1; font-size: 10px; color: var(--dim); background: rgba(0,0,0,.5); padding: 0 3px; }
+  .tile:hover { outline: 1px solid var(--pink); }
+
+  .list { display: grid; }
+  .list a { display: grid; grid-template-columns: 2ch 1fr auto; gap: 10px; padding: 5px 4px; color: var(--fg); border-bottom: 1px dotted var(--line); }
+  .list a:hover { background: rgba(255,113,206,.12); text-decoration: none; }
+  .list .k { color: var(--green); }
+  .list .m { color: var(--dim); font-size: 11px; white-space: nowrap; }
+
+  table.t { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.t td { padding: 3px 6px; border-bottom: 1px dotted var(--line); white-space: nowrap; }
+  table.t td:last-child { text-align: right; color: var(--green); }
+  table.t tr.hi td:last-child { color: var(--pink); }
+  .spark { display: flex; align-items: flex-end; gap: 2px; height: 54px; padding: 4px; margin-top: 8px; border: 1px solid var(--line); background: #03000a; }
+  .spark i { flex: 1; background: linear-gradient(180deg, var(--pink), var(--purple)); opacity: .85; }
+
+  .chat p { margin-bottom: 6px; }
+  .chat .u { color: var(--blue); }
+  .chat .a::before { content: "🐱 "; color: var(--amber); }
+
+  .pong { position: relative; aspect-ratio: 16 / 8; background: #020; border: 1px solid var(--line); overflow: hidden; }
+  .pong::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 3px dashed rgba(5,255,161,.35); }
+  .pong .l, .pong .r { position: absolute; width: 7px; height: 32%; background: var(--green); box-shadow: 0 0 6px var(--green); animation: pl 2.4s ease-in-out infinite alternate; }
+  .pong .l { left: 8%; } .pong .r { right: 8%; animation-name: pr; }
+  @keyframes pl { from { top: 10%; } to { top: 58%; } } @keyframes pr { from { top: 56%; } to { top: 14%; } }
+  .pong .b { position: absolute; width: 8px; height: 8px; background: var(--pink); box-shadow: 0 0 10px var(--pink); animation: bl 2.4s ease-in-out infinite alternate; }
+  @keyframes bl { from { left: 12%; top: 22%; } to { left: 86%; top: 70%; } }
+  .pong .s { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); color: var(--amber); font-size: 12px; letter-spacing: .2em; }
+
+  .keys { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--dim); }
+  .keys kbd { border: 1px solid var(--line); padding: 0 5px; color: var(--fg); font: inherit; }
+  .keys .st { margin-left: auto; }
+  .keys .st b { font-weight: 400; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 5px 12px; border-top: 1px solid var(--line); background: var(--panel); font-size: 11px; color: var(--dim); }
+  .bar .ok { color: var(--green); }
+
+  @media (max-width: 1000px) { .pane, .pane.s3, .pane.s4, .pane.s8 { grid-column: span 12; } .top .clock { display: none; } }
+  @media (max-width: 560px) { .wall { grid-template-columns: repeat(2, 1fr); } .list .m { display: none; } .list a { grid-template-columns: 2ch 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .pong .l, .pong .r, .pong .b { animation: none; } }
+</style>
+</head>
+<body>
+<div class="scan" aria-hidden="true"></div>
+
+<header class="top">
+  <span class="logo">LYC://SHELL v6</span>
+  <div class="wrap">
+    <label class="cmd"><span>lyc&gt;</span><input id="cmd" autocomplete="off" spellcheck="false" placeholder="gõ lệnh hoặc tìm bài viết / tranh / nghệ sĩ…" aria-label="Lệnh hoặc tìm kiếm" /><kbd>/</kbd></label>
+    <div class="sug" id="sug" hidden></div>
+  </div>
+  <button id="crt" class="crtbtn" aria-pressed="true">📺 CRT</button>
+  <span class="clock" id="clock">--:--:--</span>
+</header>
+
+<main class="grid">
+  <section class="pane s8">
+    <div class="ph"><span class="n">[0]</span> TRIỂN LÃM.EXE <span class="r">1.204 đối tượng · sắp xếp: mới nhất</span></div>
+    <div class="pb wall">
+      <div class="tile"><i style="--c1:#ff71ce"></i><b>Miami Dusk</b><small>@laser.haus</small></div>
+      <div class="tile"><i style="--c1:#05ffa1"></i><b>Cabinet Arcade</b><small>@pixel_mai</small></div>
+      <div class="tile"><i style="--c1:#b967ff"></i><b>Tape Deck 01</b><small>@vhs.ghost</small></div>
+      <div class="tile"><i style="--c1:#ff9a3c"></i><b>Hà Nội Neon</b><small>@nguyen.vapor</small></div>
+      <div class="tile"><i style="--c1:#01cdfe"></i><b>Dial-up Dream</b><small>@56k_boy</small></div>
+      <div class="tile"><i style="--c1:#ff71ce"></i><b>Ghost in the Mall</b><small>@dead_mall</small></div>
+      <div class="tile"><i style="--c1:#05ffa1"></i><b>Palm Sunday</b><small>@coconut.os</small></div>
+      <div class="tile"><i style="--c1:#b967ff"></i><b>Bus Stop 3AM</b><small>@last_train</small></div>
+    </div>
+  </section>
+
+  <section class="pane s4">
+    <div class="ph"><span class="n">[1]</span> VAPOR JOURNAL.DOC</div>
+    <div class="pb list">
+      <a href="#"><span class="k">01</span><span>HYPERSPACE_MEMORY.EXE — Hành trình băng qua không gian ký ức Vaporwave</span><span class="m">8 phút</span></a>
+      <a href="#"><span class="k">02</span><span>Windows 95: Vẻ đẹp của hệ điều hành cổ điển</span><span class="m">6 phút</span></a>
+      <a href="#"><span class="k">03</span><span>Neon Dreamscape: Sự trỗi dậy của màu neon 3D</span><span class="m">5 phút</span></a>
+      <a href="#"><span class="k">04</span><span>Tape Loop #04: The Art of Pausing</span><span class="m">4 phút</span></a>
+      <a href="#"><span class="k">05</span><span>Dead Mall Diaries: Chương cuối</span><span class="m">7 phút</span></a>
+    </div>
+  </section>
+
+  <section class="pane s3">
+    <div class="ph"><span class="n">[2]</span> SYS MONITOR</div>
+    <div class="pb">
+      <table class="t">
+        <tr><td>UPTIME</td><td>99,9%</td></tr>
+        <tr class="hi"><td>CHỜ DUYỆT</td><td>7</td></tr>
+        <tr><td>ONLINE</td><td>6</td></tr>
+        <tr><td>LCP p75</td><td>1,9s</td></tr>
+        <tr><td>INP p75</td><td>86ms</td></tr>
+        <tr class="hi"><td>CLS</td><td>0,02</td></tr>
+      </table>
+      <div class="spark" role="img" aria-label="Lượt xem 30 ngày: tăng dần">
+        <i style="height:30%"></i><i style="height:42%"></i><i style="height:36%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:62%"></i><i style="height:58%"></i><i style="height:71%"></i><i style="height:66%"></i><i style="height:80%"></i><i style="height:74%"></i><i style="height:90%"></i>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane s3">
+    <div class="ph"><span class="n">[3]</span> ARCADE.SYS <span class="r">KỶ LỤC 12</span></div>
+    <div class="pb">
+      <div class="pong"><div class="l"></div><div class="r"></div><div class="b"></div><div class="s">PONG</div></div>
+      <div class="keys" style="margin-top:8px"><span><kbd>▶</kbd> PONG.SYS</span><span><kbd>▶</kbd> SNAKE.EXE</span></div>
+    </div>
+  </section>
+
+  <section class="pane s6">
+    <div class="ph"><span class="n">[4]</span> CAT_AI.EXE <span class="r">persona: Mèo Vàng · 🔑 key ở server</span></div>
+    <div class="pb chat">
+      <p class="a">Meow~ 👋 Hôm nay bạn muốn nghe chuyện nghệ thuật Vaporwave hay cần ý tưởng cho bức tranh mới?</p>
+      <p><span class="u">you ›</span> Vaporwave là gì, giải thích ngắn gọn nhé?</p>
+      <p class="a">Vaporwave là nhạc và hình ảnh của đồ họa cũ — neon, lưới, mặt trời kẻ sọc — lấy đồ vật của quá khứ làm chất liệu cho hiện tại 🌇</p>
+    </div>
+  </section>
+
+  <section class="pane s6">
+    <div class="ph"><span class="n">[5]</span> PHÍM TẮT / TRẠNG THÁI</div>
+    <div class="pb keys">
+      <span><kbd>Ctrl</kbd>+<kbd>K</kbd> palette</span><span><kbd>/</kbd> lệnh</span><span><kbd>←</kbd><kbd>→</kbd> ảnh</span><span><kbd>Esc</kbd> đóng overlay</span><span><kbd>J</kbd>/<kbd>K</kbd> duyệt</span>
+      <span class="st">MODE: <b style="color:var(--green)">CRT</b> · FX: <b style="color:var(--pink)">VỪA</b> · UI: <b style="color:var(--blue)">DENSE</b></span>
+    </div>
+  </section>
+</main>
+
+<div class="bar">
+  <span><span class="ok">●</span> CYBERSERVER: ONLINE</span>
+  <span>412 nghệ sĩ · 1.204 tranh · 37 bài · 2.412 ★</span>
+  <span>BEST VIEWED AT 1024×768 · LYC © 1995–2026</span>
+</div>
+
+<script>
+  const done = (msg) => { document.getElementById("cmd").value = msg; };
+  const CMDS = [
+    { k: "gallery", label: "TRIỂN LÃM.EXE — mở phòng triển lãm", run: () => done("đang mở TRIỂN LÃM.EXE…") },
+    { k: "journal", label: "VAPOR JOURNAL — mục lục bài viết", run: () => done("đang mở VAPOR JOURNAL…") },
+    { k: "arcade", label: "ARCADE.SYS — PONG / SNAKE", run: () => done("đang nạp ARCADE.SYS…") },
+    { k: "cat", label: "CAT_AI.EXE — hỏi Mèo Vàng", run: () => done("CAT_AI.EXE sẵn sàng") },
+    { k: "crt", label: "CRT — bật/tắt lớp quét", run: () => document.getElementById("crt").click() },
+    { k: "hyperspace", label: "Bài: HYPERSPACE_MEMORY.EXE", run: () => done("đang mở bài viết…") },
+  ];
+  const inp = document.getElementById("cmd"), sug = document.getElementById("sug");
+  let idx = 0;
+  function render(q) {
+    const list = CMDS.filter((c) => c.label.toLowerCase().includes(q) || c.k.includes(q));
+    idx = 0; sug.hidden = !list.length || !q;
+    sug.innerHTML = list.map((c, i) => `<button data-k="${c.k}" class="${i === 0 ? "on" : ""}"><span>${c.label}</span><span>${c.k}</span></button>`).join("");
+  }
+  inp.addEventListener("input", () => render(inp.value.trim().toLowerCase()));
+  inp.addEventListener("keydown", (e) => {
+    const items = [...sug.querySelectorAll("button")]; if (sug.hidden || !items.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); idx = (idx + 1) % items.length; }
+    else if (e.key === "ArrowUp") { e.preventDefault(); idx = (idx - 1 + items.length) % items.length; }
+    else if (e.key === "Enter") { e.preventDefault(); const k = items[idx].dataset.k; inp.value = ""; sug.hidden = true; CMDS.find((c) => c.k === k).run(); return; }
+    else if (e.key === "Escape") { inp.value = ""; sug.hidden = true; return; } else return;
+    items.forEach((b, i) => b.classList.toggle("on", i === idx));
+  });
+  sug.addEventListener("mousedown", (e) => {
+    const b = e.target.closest("button"); if (!b) return; e.preventDefault();
+    const k = b.dataset.k; inp.value = ""; sug.hidden = true; CMDS.find((c) => c.k === k).run();
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".wrap")) sug.hidden = true; });
+  document.addEventListener("keydown", (e) => { if (e.key === "/" && document.activeElement !== inp) { e.preventDefault(); inp.focus(); } });
+  document.getElementById("crt").addEventListener("click", (e) => {
+    const on = !document.body.classList.toggle("nocrt"); e.currentTarget.setAttribute("aria-pressed", String(on));
+  });
+  const tick = () => { document.getElementById("clock").textContent = new Date().toLocaleTimeString("vi-VN", { hour12: false }); };
+  tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
