@@ -175,12 +175,12 @@ export const ReactionBar: React.FC<ReactionBarProps> = ({ articleId, currentUser
       )}
 
       {/* Container thanh emoji */}
-      <div className="win95-container p-1 bg-win-gray flex items-center justify-between">
+      <div className="win95-container p-1 bg-win-gray flex flex-wrap items-center justify-between gap-1">
         <div className="win95-header py-0.5 px-2 bg-gradient-to-r from-vapor-purple to-vapor-pink mr-3">
           <span className="text-[10px]">REACTION_DECK.DLL</span>
         </div>
 
-        <div className="flex gap-2 flex-1 justify-around">
+        <div className="flex gap-1.5 sm:gap-2 flex-1 min-w-0 justify-around flex-wrap">
           {EMOJIS.map((emoji) => {
             const { count, hasReacted } = getEmojiStats(emoji);
             return (
@@ -188,7 +188,7 @@ export const ReactionBar: React.FC<ReactionBarProps> = ({ articleId, currentUser
                 key={emoji}
                 type="button"
                 onClick={(e) => handleReact(emoji, e)}
-                className={`win95-btn flex items-center gap-1.5 px-3 py-1 font-bold text-xs ${
+                className={`win95-btn flex items-center gap-1 px-2 sm:px-3 py-1 font-bold text-xs min-h-[32px] ${
                   hasReacted 
                     ? "bg-vapor-pink/20 border-vapor-pink shadow-inner text-vapor-pink scale-[0.98]" 
                     : "bg-win-gray text-black hover:bg-web-gray-panel"
@@ -208,7 +208,7 @@ export const ReactionBar: React.FC<ReactionBarProps> = ({ articleId, currentUser
       {particles.map((p) => (
         <span
           key={p.id}
-          className="fixed pointer-events-none text-lg select-none filter drop-shadow-[0_0_8px_#ff71ce] z-[99999]"
+          className="fixed pointer-events-none text-lg select-none filter drop-shadow-[0_0_8px_var(--color-vapor-pink)] z-toast"
           style={{
             left: `${p.x}px`,
             top: `${p.y}px`,

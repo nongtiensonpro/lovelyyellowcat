@@ -34,6 +34,7 @@ import {
 import { nextIndex, prevIndex, neighborUrls, autoplayProgress } from "./gallery/galleryNavigation";
 import { filterCss, VISUAL_FILTERS, type VisualFilter } from "./gallery/galleryFilters";
 import { LazyImage } from "./LazyImage";
+import { buildCloudinaryUrl } from "../ui/kernel/RetroImage";
 
 export interface Submission {
   id: string;
@@ -885,10 +886,13 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               className={`relative shrink-0 w-16 h-12 border-2 ${i === currentIndex ? "border-vapor-pink shadow-[0_0_8px_rgba(255,113,206,0.8)]" : "border-win-dark"} bg-black overflow-hidden`}
             >
               <img
-                src={s.image_url}
+                src={buildCloudinaryUrl(s.image_url, "f_auto,q_auto,w_160")}
                 alt={s.title}
+                width="64"
+                height="48"
                 className="w-full h-full object-cover"
                 loading="lazy"
+                decoding="async"
               />
               {i === currentIndex && (
                 <span className="absolute bottom-0 right-0 bg-vapor-pink text-black text-[9px] font-bold px-0.5 leading-tight">

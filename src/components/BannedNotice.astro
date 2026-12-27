@@ -104,8 +104,8 @@
 
 <style>
   .banned-screen {
-    --bn-red: #e11d2a;
-    --bn-red-dark: #7a0b12;
+    --bn-red: var(--color-sticker-red);
+    --bn-red-dark: var(--color-seal-red);
     --bn-pink: var(--color-vapor-pink);
     --bn-blue: var(--color-vapor-blue);
     position: relative;
@@ -158,40 +158,40 @@
   }
 
   .banned-titlebar, .banned-menubar, .banned-statusbar { display: flex; align-items: center; }
-  .banned-titlebar { justify-content: space-between; min-height: 29px; padding: 0.25rem 0.45rem; color: white; background: linear-gradient(90deg, #7a0b12, #e11d2a); font: 700 0.7rem var(--font-retro); }
-  .banned-title-icon { color: #fffb96; }
+  .banned-titlebar { justify-content: space-between; min-height: 29px; padding: 0.25rem 0.45rem; color: white; background: linear-gradient(90deg, var(--color-seal-red), var(--color-sticker-red)); font: 700 0.7rem var(--font-retro); }
+  .banned-title-icon { color: var(--color-vapor-yellow); }
   .banned-window-buttons { display: flex; gap: 3px; }
   .banned-window-buttons i { display: grid; place-items: center; width: 18px; height: 17px; color: black; background: var(--color-win-gray); box-shadow: inset -1px -1px 0 var(--color-win-darkest), inset 1px 1px 0 var(--color-win-light); font: 700 0.64rem Arial; font-style: normal; }
-  .banned-menubar { gap: 1rem; padding: 0.25rem 0.55rem; color: #161616; background: #d9d9d9; font: 0.55rem var(--font-mono); letter-spacing: 0.09em; }
-  .banned-menubar b { margin-left: auto; color: #9b0b14; font-size: 0.52rem; }
+  .banned-menubar { gap: 1rem; padding: 0.25rem 0.55rem; color: var(--color-cosmic-black); background: var(--color-web-gray-mid); font: 0.55rem var(--font-mono); letter-spacing: 0.09em; }
+  .banned-menubar b { margin-left: auto; color: var(--color-seal-red); font-size: 0.52rem; }
   .banned-content { position: relative; padding: clamp(2rem, 6vw, 3.2rem) clamp(1rem, 6vw, 4.5rem) 2.2rem; text-align: center; background: radial-gradient(circle at 50% 0%, rgba(225, 29, 42, 0.18), rgba(5, 0, 17, 0.98) 68%); overflow: hidden; }
   .banned-content::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.18; background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(255,255,255,0.035) 4px 5px); }
   .banned-icon-wrap { position: relative; display: inline-grid; place-items: center; width: 86px; height: 86px; margin-bottom: 1.2rem; }
   .banned-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 86px; height: 86px; border: 2px solid rgba(225, 29, 42, 0.9); border-radius: 50%; background: rgba(225, 29, 42, 0.12); box-shadow: 0 0 30px rgba(225, 29, 42, 0.35), inset 0 0 20px rgba(225, 29, 42, 0.15); font-size: 2.8rem; animation: banned-pulse 2s ease-in-out infinite; }
   .banned-icon-pulse { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(225, 29, 42, 0.4); animation: banned-ping 2s ease-out infinite; }
-  .banned-kicker { position: relative; margin: 0 0 0.8rem; color: #ff6b6b; font: 0.65rem var(--font-mono); letter-spacing: 0.14em; }
+  .banned-kicker { position: relative; margin: 0 0 0.8rem; color: var(--color-error-red); font: 0.65rem var(--font-mono); letter-spacing: 0.14em; }
   .banned-content h1 { position: relative; margin: 0; color: white; font: clamp(2.6rem, 7vw, 4.8rem)/0.85 var(--font-display); letter-spacing: -0.02em; text-transform: uppercase; text-shadow: 3px 3px 0 rgba(225, 29, 42, 0.5), -2px -2px 0 rgba(255, 113, 206, 0.3); }
-  .banned-content h1 span { color: #ff3b3b; }
+  .banned-content h1 span { color: var(--color-error-red); }
   .banned-message { position: relative; max-width: 620px; margin: 1.4rem auto 1.2rem; color: var(--color-text-secondary); font-size: 0.95rem; line-height: 1.65; }
-  .banned-message strong { color: #ff6b6b; }
+  .banned-message strong { color: var(--color-error-red); }
   .banned-details { position: relative; max-width: 560px; margin: 0 auto; border: 1px solid rgba(225, 29, 42, 0.35); background: rgba(225, 29, 42, 0.06); text-align: left; overflow: hidden; }
   .banned-details-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 1rem; border-bottom: 1px solid rgba(225, 29, 42, 0.12); font: 0.68rem var(--font-mono); }
   .banned-details-row:last-child { border-bottom: none; }
   .banned-details-label { color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.62rem; }
   .banned-details-value { color: var(--color-text-primary); text-align: right; max-width: 60%; word-break: break-word; }
-  .banned-details-value.banned-blocked { color: #ff3b3b; background: rgba(225, 29, 42, 0.15); padding: 2px 6px; border: 1px solid rgba(225, 29, 42, 0.3); font-weight: 700; letter-spacing: 0.05em; }
+  .banned-details-value.banned-blocked { color: var(--color-error-red); background: rgba(225, 29, 42, 0.15); padding: 2px 6px; border: 1px solid rgba(225, 29, 42, 0.3); font-weight: 700; letter-spacing: 0.05em; }
   .banned-actions { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; margin-top: 1.5rem; }
   .banned-actions a { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0.65rem 0.9rem; border: 1px solid; font: 700 0.68rem var(--font-mono); text-decoration: none; transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease; }
   .banned-actions a:hover { transform: translateY(-2px); }
-  .banned-primary { color: white; border-color: #e11d2a; background: #e11d2a; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35); }
-  .banned-primary:hover { background: #c5101c; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45); }
+  .banned-primary { color: white; border-color: var(--color-sticker-red); background: var(--color-sticker-red); box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35); }
+  .banned-primary:hover { background: var(--color-seal-red); box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45); }
   .banned-secondary { color: var(--color-text-secondary); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
   .banned-secondary:hover { background: rgba(255,255,255,0.12); color: white; }
   .banned-help { position: relative; display: flex; align-items: flex-start; gap: 0.65rem; max-width: 560px; margin: 1.6rem auto 0; padding: 0.85rem 0.9rem; border: 1px dashed rgba(255, 251, 150, 0.35); background: rgba(255, 251, 150, 0.06); text-align: left; }
   .banned-help-icon { color: var(--color-vapor-yellow); font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
   .banned-help p { margin: 0; color: var(--color-text-secondary); font-size: 0.74rem; line-height: 1.6; }
   .banned-help a { color: var(--color-vapor-yellow); font-weight: 700; text-decoration: underline; overflow-wrap: anywhere; }
-  .banned-statusbar { justify-content: space-between; gap: 1rem; padding: 0.3rem 0.55rem; color: #333; font: 0.52rem var(--font-mono); letter-spacing: 0.08em; background: var(--color-win-gray); display: flex; align-items: center; border-top: 1px solid var(--color-win-dark); margin: 4px -4px -4px -4px; }
+  .banned-statusbar { justify-content: space-between; gap: 1rem; padding: 0.3rem 0.55rem; color: var(--color-win-darkest); font: 0.52rem var(--font-mono); letter-spacing: 0.08em; background: var(--color-win-gray); display: flex; align-items: center; border-top: 1px solid var(--color-win-dark); margin: 4px -4px -4px -4px; }
   .banned-footer-note { position: relative; margin: 1rem 0 0; color: var(--color-text-muted); font: 0.58rem var(--font-mono); letter-spacing: 0.08em; text-align: center; }
 
   @keyframes banned-rise { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }

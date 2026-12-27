@@ -1,31 +1,54 @@
 ---
 // RetroImage.astro — phiên bản Astro (server-rendered) của kernel image policy.
-// Không cần JS: srcset/sizes/decoding/loading render tĩnh; onError fallback chỉ có ở bản React.
+// v6 (ADR-0005): transform CẢ src lẫn srcset; bắt buộc có kích thước/aspect để chống CLS.
 interface Props {
   src: string;
   alt: string;
   widths?: number[];
+  srcWidth?: number;
   aspect?: string;
   sizes?: string;
+  loading?: "lazy" | "eager";
+  fetchpriority?: "high" | "low" | "auto";
+  width?: number | string;
+  height?: number | string;
   class?: string;
 }
-const { src, alt, widths = [400, 800, 1200, 1600], aspect, sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 800px", class: className = "" } = Astro.props;
+const {
+  src,
+  alt,
+  widths = [400, 800, 1200, 1600],
+  srcWidth = 1200,
+  aspect,
+  sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 800px",
+  loading = "lazy",
+  fetchpriority,
+  width,
+  height,
+  class: className = "",
+} = Astro.props;
 
 const isCloudinary = /res\.cloudinary\.com|\/upload\//.test(src);
+const cdn = (w: number, transform: string) => {
+  if (!isCloudinary) return src;
+  const [base, tail] = src.split("/upload/");
+  return tail ? `${base}/upload/${transform}/${tail}` : src;
+};
+const sizedSrc = isCloudinary ? cdn(srcWidth, `f_auto,q_auto,w_${srcWidth}`) : src;
 const srcSet = isCloudinary
-  ? widths.map((w) => {
-      const [base, tail] = src.split("/upload/");
-      return tail ? `${base}/upload/f_auto,q_auto,w_${w}/${tail} ${w}w` : null;
-    }).filter(Boolean).join(", ")
+  ? widths.map((w) => `${cdn(w, `f_auto,q_auto,w_${w}`)} ${w}w`).join(", ")
   : "";
 ---
 <img
-  src={src}
+  src={sizedSrc}
   alt={alt}
   srcSet={srcSet || undefined}
   sizes={srcSet ? sizes : undefined}
-  loading="lazy"
+  loading={loading}
   decoding="async"
+  fetchpriority={fetchpriority}
+  width={width}
+  height={height}
   style={aspect ? `aspect-ratio: ${aspect};` : undefined}
   class:list={["w-full h-full object-cover", className]}
 />

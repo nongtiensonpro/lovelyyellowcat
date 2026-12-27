@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 // Phase 4: image policy (ADR-0003) — srcset Cloudinary sinh tự động, decoding async
-import { buildCloudinarySrcSet } from "../ui/kernel/RetroImage";
+import { buildCloudinarySrcSet, buildCloudinaryUrl } from "../ui/kernel/RetroImage";
 
 interface LazyImageProps {
   src: string;
@@ -23,6 +23,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   widths = [400, 800, 1200],
 }) => {
   const srcSet = buildCloudinarySrcSet(src, widths);
+  const sizedSrc = /res\.cloudinary\.com|\/upload\//.test(src) ? buildCloudinaryUrl(src, "f_auto,q_auto,w_800") : src;
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -77,7 +78,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
       {/* 2. Actual Image with high-end aesthetic transition */}
       <img
         ref={imgRef}
-        src={src}
+        src={sizedSrc}
         srcSet={srcSet || undefined}
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
         decoding="async"

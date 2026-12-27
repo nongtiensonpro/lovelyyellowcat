@@ -239,3 +239,46 @@
     animation: none;
   }
 }
+
+/* --- v6 Phase 3: editorial masthead, article index, reader toolbar --- */
+.editorial-masthead { padding: 1.25rem 1.25rem 1rem; color: var(--color-text-on-win); }
+.editorial-kicker { margin: 0 0 0.35rem; font-family: var(--font-retro); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: var(--color-sticker-red); text-transform: uppercase; }
+.editorial-title { margin: 0 0 0.5rem; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.25rem); line-height: 0.95; letter-spacing: 0.01em; color: var(--color-cosmic-black); text-transform: uppercase; }
+.editorial-lede { margin: 0 0 0.85rem; max-width: 65ch; font-family: var(--font-reading); font-size: 0.95rem; line-height: 1.55; color: var(--color-win-darkest); }
+.editorial-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.articles-index-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
+.article-index-card { padding: 4px; }
+.article-index-link { display: grid; grid-template-columns: 1fr; gap: 0.75rem; padding: 0.5rem; text-decoration: none; color: inherit; }
+.article-index-thumb { border: 2px solid var(--color-win-darkest); }
+.article-index-body { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.article-index-date { margin: 0 0 0.25rem; font-family: var(--font-mono); font-size: 10px; color: var(--color-win-darkest); }
+.article-index-title { margin: 0 0 0.35rem; font-family: var(--font-retro); font-size: 1rem; line-height: 1.25; color: var(--color-cosmic-black); overflow-wrap: anywhere; }
+.article-index-excerpt { margin: 0 0 0.5rem; font-family: var(--font-reading); font-size: 0.85rem; line-height: 1.5; color: var(--color-win-darkest); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.article-index-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.article-index-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--color-sticker-purple); }
+
+@media (width >= 768px) {
+  .article-index-link { grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+}
+
+/* WordPad toolbar: mot dong cuon ngang tren mobile, khong day noi dung xuong */
+#wordpad-toolbar > * { flex-shrink: 0; }
+#wordpad-toolbar { scrollbar-width: thin; }
+
+@media (width <= 767px) {
+  #wordpad-toolbar select { min-width: 0; }
+  #wordpad-document { padding: 1rem; }
+}
+
+/* --- v6 Phase 3: section bar + home masthead --- */
+.home-masthead { min-height: 320px; }
+.home-lede { text-wrap: balance; }
+.section-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; padding: 0.55rem 0.75rem; border: 2px solid var(--color-cosmic-black); font-family: var(--font-retro); box-shadow: 4px 4px 0 var(--color-cosmic-black); }
+.section-bar--purple { background: var(--color-sticker-purple); color: var(--color-win-titletext); }
+.section-bar--olive { background: var(--color-tint-olive); color: var(--color-win-titletext); }
+.section-bar-title { margin: 0; font-size: 0.95rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; overflow-wrap: anywhere; }
+.section-bar--purple .section-bar-title, .section-bar--olive .section-bar-title { text-shadow: 1px 1px 0 var(--color-cosmic-black); }
+.section-bar-link { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; color: var(--color-vapor-yellow); text-decoration: none; }
+.section-bar-link:hover { text-decoration: underline; }
+.section-bar-link--dark { color: var(--color-win-titletext); }

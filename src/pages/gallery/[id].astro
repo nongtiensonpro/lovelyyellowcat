@@ -4,6 +4,7 @@ import { createSupabaseServerClient, getCurrentUserProfile } from "../../lib/sup
 import { ReactionBar } from "../../components/ReactionBar";
 import { RealtimeComments } from "../../components/RealtimeComments";
 import { FavoriteButton } from "../../components/FavoriteButton";
+import RetroImage from "../../ui/kernel/RetroImage.astro";
 
 const { id } = Astro.params;
 
@@ -109,10 +110,14 @@ const formattedDate = new Date(submission.created_at).toLocaleDateString("vi-VN"
           <div class="absolute inset-0 opacity-10 pointer-events-none" 
                style={{ backgroundImage: 'radial-gradient(var(--color-vapor-pink) 1px, transparent 0)', backgroundSize: '30px 30px' }} />
 
-          <img
+          <RetroImage
             src={submission.image_url}
             alt={submission.title}
-            class="max-w-full max-h-[650px] object-contain filter saturate-125 contrast-105"
+            widths={[640, 960, 1280, 1600]}
+            sizes="(max-width: 1024px) 100vw, 700px"
+            loading="eager"
+            fetchpriority="high"
+            class="max-w-full max-h-[650px] object-contain filter saturate-125 contrast-105 !h-auto !w-auto"
           />
 
           {/* CRT lines overlay */}
@@ -154,7 +159,11 @@ const formattedDate = new Date(submission.created_at).toLocaleDateString("vi-VN"
             <a href={`/profile/${submission.profiles?.id}`} class="block select-none cursor-pointer">
               <img
                 src={submission.profiles?.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop"}
-                alt={submission.profiles?.full_name}
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+                decoding="async"
                 class="w-10 h-10 border border-win-dark object-cover filter saturate-150 contrast-110"
               />
             </a>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b001a"/>
+      <stop offset="0.65" stop-color="#1a003a"/>
+      <stop offset="1" stop-color="#ff71ce"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffb96"/>
+      <stop offset="0.55" stop-color="#ff9a3c"/>
+      <stop offset="1" stop-color="#ff71ce"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="24" fill="url(#bg)"/>
+  <circle cx="96" cy="88" r="48" fill="url(#sun)"/>
+  <g fill="#1a003a">
+    <rect x="48" y="80" width="96" height="5"/>
+    <rect x="48" y="92" width="96" height="7"/>
+    <rect x="48" y="106" width="96" height="9"/>
+  </g>
+  <path d="M0 140h192v52H0z" fill="#0b001a"/>
+  <text x="96" y="176" text-anchor="middle" font-family="'VT323','Courier New',monospace" font-size="34" font-weight="700" fill="#01cdfe" letter-spacing="2">LYC</text>
+</svg>

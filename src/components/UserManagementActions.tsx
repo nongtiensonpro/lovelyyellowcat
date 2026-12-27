@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { toast as pushToast } from "../ui/shell/toastService";
 
 interface UserManagementActionsProps {
   userId: string;
@@ -20,7 +21,6 @@ export function UserManagementActions({
   const [selectedRole, setSelectedRole] = useState(currentRole);
   const [banReason, setBanReason] = useState("");
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   // Batch 8: Esc đóng modal (keyboard users không kẹt)
   useEffect(() => {
@@ -38,8 +38,7 @@ export function UserManagementActions({
   const isSelf = userId === currentAdminId;
 
   const showToast = (message: string, type: "success" | "error") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
+    pushToast(message, type, 4000);
   };
 
   // ── Đổi vai trò ──
@@ -96,30 +95,6 @@ export function UserManagementActions({
 
   return (
     <div style={{ position: "relative", display: "inline-flex", gap: "4px" }}>
-      {/* Toast Notification */}
-      {toast && (
-        <div
-          style={{
-            position: "fixed",
-            top: "20px",
-            right: "20px",
-            zIndex: 9999,
-            padding: "12px 20px",
-            background: toast.type === "success" ? "#0f5132" : "#842029",
-            color: "#fff",
-            fontFamily: "'VT323', 'Courier New', monospace",
-            fontSize: "14px",
-            fontWeight: "bold",
-            border: `2px solid ${toast.type === "success" ? "#05ffa1" : "#f5c2c7"}`,
-            boxShadow: `0 0 15px ${toast.type === "success" ? "rgba(5,255,161,0.4)" : "rgba(220,53,69,0.4)"}`,
-            maxWidth: "400px",
-            animation: "toast-slide-in 0.3s ease-out",
-          }}
-        >
-          {toast.type === "success" ? "✅ " : "❌ "}{toast.message}
-        </div>
-      )}
-
       {/* Nút Đổi Vai Trò */}
       {!isSelf && (
         <button

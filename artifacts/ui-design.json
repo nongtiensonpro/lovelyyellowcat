@@ -3,29 +3,8 @@
   "note": "Baseline nợ design-system v6. --update để ghi lại sau khi migrate; gate fail nếu số nợ tăng.",
   "undefinedVars": [],
   "styleHex": {
-    "total": 49,
-    "files": [
-      {
-        "file": "src/components/ai/AiIntroLanding.astro",
-        "hex": 18
-      },
-      {
-        "file": "src/components/BannedNotice.astro",
-        "hex": 16
-      },
-      {
-        "file": "src/components/UnauthorizedAccessNotice.astro",
-        "hex": 5
-      },
-      {
-        "file": "src/pages/about.astro",
-        "hex": 9
-      },
-      {
-        "file": "src/pages/admin/announcements.astro",
-        "hex": 1
-      }
-    ]
+    "total": 0,
+    "files": []
   },
   "contrastFailures": []
 }

@@ -449,7 +449,7 @@ const {
     let pausedByViewport = false;
 
     function syncAnimationState() {
-      const shouldRun = !pausedByTab && !pausedByViewport;
+      const shouldRun = !pausedByTab && !pausedByViewport && document.documentElement.getAttribute("data-fx") !== "off";
       if (!shouldRun) {
         if (animFrameId) {
           cancelAnimationFrame(animFrameId);

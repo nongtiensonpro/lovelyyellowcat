@@ -1,4 +1,37 @@
-# CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER"
+# CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
+
+## [6.0] — 2026-12-27 — v6 "CATALOG OASIS" (ADR-0005, triển khai Phase 0–7)
+
+### Added
+- **ADR-0005** (`docs/adr/ADR-0005-v6-catalog-oasis.md`) chốt hướng A (nội dung biên tập nền tối) + B (vỏ thu gọn), C (DENSE) để sau; quyết định D1–D9.
+- **Gate mới**: `scripts/check-design-system.mjs` + `npm run check:design` (biến CSS chưa định nghĩa, hex trong `<style>`, contrast semantic) + `artifacts/ui-design.json`; `scripts/lib/ui-gates.mjs` (helper thuần, test được); `tests/unit/ui-gates.test.ts`, `tests/unit/toastService.test.ts`.
+- **Token DTCG 2025.10**: `primitives.json`/`semantic.json` chuyển sang `$type`/`$value`/`$description`, schema `/2`; thêm font `retro`/`display`/`reading`/`ui`, `text.hero`, role `focus-ring`/`overlay-backdrop`/`border-strong`/`border-subtle`/`status-info`; `textMuted` nâng `#9480b5` (≥4.5:1); 27 cặp contrast tự kiểm.
+- **Font tự chủ** (`public/fonts/`, `src/styles/fonts.css`, OFL): JetBrains Mono 400/500/700 + VT323 400 (latin/latin-ext/vietnamese); bỏ toàn bộ Google Fonts CDN.
+- **CSS tách module**: `base.css`, `components.css`, `editorial.css`, `fx.css`, `accessibility.css`, `shell.css` + `@layer` order đầu `global.css`.
+- **Shell v6**: `ShellRuntime` (một `client:idle` duy nhất) gồm `SystemPalette` (gộp SearchModal + CommandPalette, Ctrl/Cmd+K), `DialogHost`, `ToastHost` + `toastService`, `NotificationCenter`; `WMHost` chỉ admin (`wm={true}`).
+- **Preference v2**: `heroMode` (`canvas|video|off`), migrate `v1`/`vapor_crt_mode`/`hero-video-paused`, `data-hero-mode`; `data-fx` thực thi trong CSS/JS (`off` tắt animation/canvas/CRT; `low` tắt hiệu ứng nặng).
+- **Mobile**: `MobileTabBar` (5 tab dưới, sheet "Thêm" dùng Popover API); header gọn không drawer; nút CRT ở footer đi qua `preferenceStore`; audio deck chuyển vào footer (không nổi đè nội dung); consent gọn hơn.
+- **Thông báo**: `AnnouncementSlot` render `server:defer`, một dải duy nhất theo ưu tiên popup > banner > marquee; `BaseLayout` không còn `await` Supabase trước HTML.
+- **Nội dung**: trang `/articles` (mục lục tạp chí, trước đây 404); trang chủ masthead biên tập + CTA + Spotlight + Journal + ARCADE gọn; trình đọc bài có ảnh bìa Cloudinary transform/srcset (hết PNG 6,16 MB), thanh WordPad cuộn ngang trên mobile, sửa `article.id`, sửa tràn ngang 6 px; /about & /ai hết tràn hero, token hóa 49 hex trong `<style>` (về 0).
+- **Ảnh**: `RetroImage` transform cả `src` lẫn `srcset`; dùng cho bài viết, `/articles`, gallery detail, lightbox filmstrip, RibbonCard, Spotlight, LazyImage.
+- **PWA tối thiểu**: `public/manifest.webmanifest`, icon SVG 192/512, `og-default.svg`, `theme-color`, `<link rel="manifest">`.
+- **Bảo mật (D9)**: xóa `CLOUDINARY_API_KEY` khỏi `wrangler.jsonc` (thay bằng Cloudflare secret `wrangler secret put CLOUDINARY_API_KEY`; khóa cũ đã từng bị commit nên cần xoay khóa mới).
+
+### Changed
+- `check-budgets.mjs`: hydration quét toàn bộ `src/` (bỏ comment) + kiểm `bundle_files`; ratchet `client:load 0`, `client:idle 2`, `bundle_files 40`; `css_total_bytes` tạm 250.000 B theo D7 (sẽ ratchet lại 226.000 B khi CSS giảm).
+- `check-ui-policy.mjs`: đếm hex trong `<style>` (baseline 0), kiểm hạn allowlist; ratchet hex markup 142 → 130.
+- `UserManagementActions` dùng `toastService` thay toast inline.
+- Touch target: token `touch.sm` 24px, `.win95-btn` min-height 24px, nút titlebar 24px, `outline: none` = 0, thêm `@media (forced-colors: active)`.
+
+### Gates
+- `npm run typecheck` pass · `npm test` 39 file / 350 test pass · `npm run lint` pass (0 warning) · `npm run stylelint` pass · `npm run build` pass · `npm run policy:ui` pass (130/130, style 0/0) · `npm run budget:ui` pass (JS 676.536/680.000 B, chunk 208.309/210.000 B, CSS 229.678/250.000 B, bundle 40/40) · `npm run check:design` pass (0 undefined var, 0 style hex, 0 contrast fail).
+- Probe Chromium local 7 route × 2 viewport: 0 tràn ngang, 0 exception; 1–4 island/trang (shell + page), Ctrl+K mở đúng 1 SystemPalette.
+
+### Còn lại / chưa làm trong đợt này
+- DataGrid admin dùng chung (mới chuyển toast; bảng admin vẫn markup riêng), một số `<img>` phụ ở admin/profile chưa chuyển hết sang `RetroImage`.
+- GalleryGrid trì hoãn realtime subscription tới idle; Lighthouse/axe audit thủ công; DENSE mode.
+- CSS 229.678 B > 226.000 B nên giữ trần tạm 250.000 B (D7); 3 file chết (`Win95Window.tsx`, `SearchModal.tsx`, `NotificationBell.tsx`) không import nhưng bị tiến trình khóa file nên chưa xóa được.
+- Chủ dự án cần xoay khóa Cloudinary và đặt `wrangler secret put CLOUDINARY_API_KEY` trước khi deploy.
 
 ## [5.12] — Tuân thủ pháp lý 2026 (Luật BVDLCN 91/2025, Luật AI 134/2025, NĐ 17/2023)
 

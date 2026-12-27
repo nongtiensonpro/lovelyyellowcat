@@ -99,12 +99,12 @@
   }
 
   .unauthorized-titlebar, .unauthorized-menubar, .unauthorized-statusbar { display: flex; align-items: center; }
-  .unauthorized-titlebar { justify-content: space-between; min-height: 29px; padding: 0.25rem 0.45rem; color: white; background: linear-gradient(90deg, var(--color-win-titlebar), #1084d0); font: 700 0.7rem var(--font-retro); }
+  .unauthorized-titlebar { justify-content: space-between; min-height: 29px; padding: 0.25rem 0.45rem; color: white; background: linear-gradient(90deg, var(--color-win-titlebar), var(--color-vapor-blue-dark)); font: 700 0.7rem var(--font-retro); }
   .unauthorized-title-icon { color: var(--color-vapor-yellow); }
   .unauthorized-window-buttons { display: flex; gap: 3px; }
   .unauthorized-window-buttons i { display: grid; place-items: center; width: 18px; height: 17px; color: black; background: var(--color-win-gray); box-shadow: inset -1px -1px 0 var(--color-win-darkest), inset 1px 1px 0 var(--color-win-light); font: 700 0.64rem Arial; font-style: normal; }
-  .unauthorized-menubar { gap: 1rem; padding: 0.25rem 0.55rem; color: #161616; background: #d9d9d9; font: 0.55rem var(--font-mono); letter-spacing: 0.09em; }
-  .unauthorized-menubar b { margin-left: auto; color: #087a42; font-size: 0.52rem; }
+  .unauthorized-menubar { gap: 1rem; padding: 0.25rem 0.55rem; color: var(--color-cosmic-black); background: var(--color-web-gray-mid); font: 0.55rem var(--font-mono); letter-spacing: 0.09em; }
+  .unauthorized-menubar b { margin-left: auto; color: var(--color-coffee-green); font-size: 0.52rem; }
   .unauthorized-content { position: relative; padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 7vw, 5rem) 2.5rem; text-align: center; background: radial-gradient(circle at 50% 0%, rgba(36, 0, 80, 0.9), rgba(5, 0, 17, 0.98) 66%); overflow: hidden; }
   .unauthorized-content::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.18; background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(255,255,255,0.035) 4px 5px); }
   .unauthorized-cat { position: relative; display: inline-grid; place-items: center; width: 70px; height: 70px; margin-bottom: 1.1rem; border: 1px solid rgba(255, 251, 150, 0.55); border-radius: 50%; background: rgba(255, 251, 150, 0.09); box-shadow: 0 0 25px rgba(255, 251, 150, 0.16); font-size: 2.5rem; animation: unauthorized-float 3.8s ease-in-out infinite; }
@@ -124,7 +124,7 @@
   .unauthorized-secondary:hover { background: rgba(1, 205, 254, 0.17); }
   .unauthorized-help { position: relative; display: flex; align-items: center; gap: 0.65rem; max-width: 560px; margin: 1.6rem auto 0; padding: 0.75rem 0.9rem; border: 1px dashed rgba(255, 251, 150, 0.4); background: rgba(255, 251, 150, 0.05); text-align: left; }
   .unauthorized-help-icon { color: var(--color-vapor-yellow); font-size: 1.25rem; }.unauthorized-help p { margin: 0; color: var(--color-text-secondary); font-size: 0.72rem; line-height: 1.6; }.unauthorized-help a { color: var(--color-vapor-yellow); font-weight: 700; text-decoration: underline; overflow-wrap: anywhere; }
-  .unauthorized-statusbar { justify-content: space-between; gap: 1rem; padding: 0.3rem 0.55rem; color: #333; font: 0.52rem var(--font-mono); letter-spacing: 0.08em; }
+  .unauthorized-statusbar { justify-content: space-between; gap: 1rem; padding: 0.3rem 0.55rem; color: var(--color-win-darkest); font: 0.52rem var(--font-mono); letter-spacing: 0.08em; }
   .unauthorized-footer-note { position: relative; margin: 1rem 0 0; color: var(--color-text-muted); font: 0.58rem var(--font-mono); letter-spacing: 0.08em; text-align: center; }
 
   @keyframes unauthorized-rise { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }

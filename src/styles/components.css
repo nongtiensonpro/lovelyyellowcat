@@ -466,11 +466,11 @@
   /* Nút chrome nhỏ trong titlebar (16px) và chip CRT (20px)
      — thay style="min-height:16px/20px" lặp lại */
   .win95-titlebar-btn {
-    min-height: 16px;
-    min-width: 16px;
+    min-height: 24px;
+    min-width: 24px;
   }
   .win95-mini-btn {
-    min-height: 20px;
+    min-height: 24px;
   }
 
   /* CRT monitor helpers (thay arbitrary shadow/gradient trong CrtMonitorFrame) */
@@ -731,4 +731,9 @@
 @media (prefers-reduced-motion: reduce) {
   .arcade-card-art { transition: none; }
   .arcade-control-btn { transition: none; }
+}
+
+/* v6: touch target toi thieu 24px cho nut Win95 (WCAG 2.5.8 AA) */
+.win95-btn {
+  min-height: 24px;
 }

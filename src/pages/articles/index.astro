@@ -1,0 +1,96 @@
+---
+// /articles — mục lục tạp chí (v6 Phase 3, ADR-0005). Trước đây route này không tồn tại dù
+// HeaderNav/defaultCommands trỏ tới -> 404.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { createSupabaseServerClient, getCurrentUserProfile } from "../../lib/supabase";
+import RetroImage from "../../ui/kernel/RetroImage.astro";
+
+const supabase = createSupabaseServerClient({ request: Astro.request, cookies: Astro.cookies });
+const userProfile = await getCurrentUserProfile(supabase);
+
+let articles: Array<{
+  slug: string;
+  title: string;
+  excerpt: string;
+  cover: string;
+  date: string;
+  tags: string[];
+}> = [];
+try {
+  const { data } = await supabase
+    .from("articles")
+    .select("slug, title, excerpt, cover_url, created_at, published_at, tags")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+  articles = (data || []).map((a) => ({
+    slug: a.slug,
+    title: a.title,
+    excerpt: a.excerpt || "Khám phá thế giới nghệ thuật Vaporwave hoài cổ.",
+    cover: a.cover_url || "/og-default.svg",
+    date: new Date(a.published_at || a.created_at).toLocaleDateString("vi-VN"),
+    tags: Array.isArray(a.tags) ? a.tags : [],
+  }));
+} catch {
+  articles = [];
+}
+---
+
+<BaseLayout
+  title="TẠP CHÍ // VAPOR JOURNAL // LOVELYYELLOWCAT"
+  description="Mục lục bài viết của tạp chí nghệ thuật Vaporwave LovelyYellowCat: phê bình, hoài niệm máy tính cổ điển và văn hóa internet."
+  userProfile={userProfile}
+>
+  <header class="editorial-masthead win95-container mb-6">
+    <p class="editorial-kicker">VAPOR JOURNAL // MỤC LỤC TẠP CHÍ</p>
+    <h1 class="editorial-title">Tạp chí nghệ thuật Vaporwave</h1>
+    <p class="editorial-lede">
+      Phê bình, hoài niệm máy tính cổ điển và văn hóa internet — đọc trong khung WordPad, lưu lại để đọc sau.
+    </p>
+    <div class="editorial-actions">
+      <a href="/" class="win95-btn font-bold text-black no-underline min-h-[40px] px-3 py-2 text-xs">← Trang chủ</a>
+      <a href="/rss.xml" class="win95-btn font-bold text-black no-underline min-h-[40px] px-3 py-2 text-xs">📡 RSS Feed</a>
+    </div>
+  </header>
+
+  {articles.length === 0 ? (
+    <div class="win95-container bg-win-gray font-retro text-black p-6 text-center">
+      <p class="text-3xl mb-2" aria-hidden="true">📼</p>
+      <p class="font-bold">TẠP CHÍ CHƯA CÓ BÀI VIẾT NÀO.</p>
+      <p class="text-xs mt-1 text-win-dark">Quay lại sau — hoặc ghé triển lãm tranh cộng đồng.</p>
+      <a href="/gallery" class="win95-btn inline-flex mt-4 font-bold text-black no-underline min-h-[40px] px-4 py-2 text-xs">🖼️ Mở triển lãm</a>
+    </div>
+  ) : (
+    <ul class="articles-index-list" role="list">
+      {articles.map((a) => (
+        <li>
+          <article class="win95-container bg-win-gray text-black font-retro article-index-card">
+            <a href={`/articles/${a.slug}`} class="article-index-link">
+              <div class="article-index-thumb aspect-video bg-black overflow-hidden">
+                <RetroImage
+                  src={a.cover}
+                  alt=""
+                  widths={[320, 480, 800]}
+                  sizes="(max-width: 767px) 100vw, 220px"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+              <div class="article-index-body">
+                <p class="article-index-date">📅 {a.date}</p>
+                <h2 class="article-index-title">{a.title}</h2>
+                <p class="article-index-excerpt">{a.excerpt}</p>
+                <div class="article-index-tags">
+                  {a.tags.slice(0, 3).map((tag) => (
+                    <span class="article-index-tag">#{tag}</span>
+                  ))}
+                </div>
+                <span class="win95-btn inline-flex items-center font-bold text-black text-xs min-h-[32px] px-3 py-1 mt-2">
+                  Đọc bài →
+                </span>
+              </div>
+            </a>
+          </article>
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>

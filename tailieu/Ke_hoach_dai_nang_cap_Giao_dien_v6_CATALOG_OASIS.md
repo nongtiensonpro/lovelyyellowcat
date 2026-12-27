@@ -961,3 +961,25 @@ AdminLayout
 **Chưa làm / chờ duyệt:**
 - D7 (nâng tạm trần CSS lên 250.000 B) và D9 (xoay khóa Cloudinary).
 - Toàn bộ thay đổi mã nguồn của Phase 0–7.
+
+### 2026-12-27 — Chủ dự án duyệt D7 + D9; triển khai Phase 0–7 (một đợt)
+
+**Phase 0 — xong:** `docs/adr/ADR-0005-v6-catalog-oasis.md`; baseline `artifacts/ui-baseline.json` làm mới (169 file / 32.979 LOC); `scripts/lib/ui-gates.mjs` + test; `check-budgets.mjs` quét hydration toàn `src/` (bỏ comment) + kiểm `bundle_files`; `check-ui-policy.mjs` đếm hex trong `<style>` + kiểm hạn allowlist; gate mới `scripts/check-design-system.mjs` (`npm run check:design`) + `artifacts/ui-design.json`; `wrangler.jsonc` bỏ `CLOUDINARY_API_KEY` (D9).
+
+**Phase 1 — xong:** token DTCG 2025.10 (`$type`/`$value`/`$description`, schema `/2`), thêm font `retro`/`display`/`reading`/`ui`, `text.hero`, role mới; `textMuted` → `#9480b5`; contrast validator mở rộng 27 cặp; self-host JetBrains Mono + VT323 (`public/fonts/`, `fonts.css`, OFL) — 0 request Google Fonts; tách `global.css` thành `base/components/editorial/fx/accessibility/shell.css` + `@layer` order; xóa 3 `outline: none`, thêm `forced-colors`; 0 biến CSS chưa định nghĩa; hex `<style>` 51 → 0 (Phase 3 xong phần token hóa).
+
+**Phase 2 — xong:** `ShellRuntime` (một `client:idle`): `SystemPalette` (gộp SearchModal + CommandPalette, Ctrl/Cmd+K), `DialogHost` (một bản), `ToastHost` + `toastService`, `NotificationCenter`; `WMHost` chỉ admin (`wm`); bỏ 4 `client:load`; xóa `CommandPalette.tsx`, `src/ui/shell/WindowFrame.tsx`; `preferenceStore` v2 (`heroMode`, migrate legacy); `data-fx` được CSS/JS dùng thật; `AnnouncementSlot` `server:defer` một dải; `HeaderNav` SSR + `MobileTabBar` (5 tab, sheet Popover); audio vào footer, consent gọn; `defaultCommands` bỏ lệnh WM công khai. Gate: `client:load 0`, `client:idle 2`, `bundle_files 40`.
+
+**Phase 3 — xong phần chính:** trang chủ masthead biên tập + CTA + Spotlight + Journal + ARCADE gọn, ServerStatus vào `<details>`; thêm `src/pages/articles/index.astro`; trình đọc bài: `article.id`, ảnh bìa `RetroImage` (w_800/w_1200, aspect-video), toolbar cuộn ngang mobile, ẩn nút share phụ trên mobile; /about & /ai hết tràn hero; token hóa 49 hex style; `ogImage` mặc định nội bộ `/og-default.svg`.
+
+**Phase 4 — xong phần chính:** `RetroImage` transform cả `src` + `srcset`; LazyImage/GalleryLightbox filmstrip dùng Cloudinary transform; gallery detail dùng `RetroImage` + avatar kích thước; RibbonCard/Spotlight dùng `RetroImage`. Chưa làm: trì hoãn realtime GalleryGrid tới idle, thu gọn `SYSTEM_STATUS.LOG` mobile.
+
+**Phase 5 — một phần:** `UserManagementActions` dùng `toastService` (bỏ toast inline hex). Chưa làm: `RetroDataGrid` dùng chung cho 5+ bảng admin; chuyển hết `<img>` phụ ở admin/profile sang `RetroImage`; rà soát trang tài khoản.
+
+**Phase 6 — phần lớn:** touch target `touch.sm` 24px + `.win95-btn` min-height 24px + nút titlebar 24px; `ReactionBar` wrap mobile, bỏ `z-[99999]`; `forced-colors`; FX guard `data-fx=off` cho PixelText/GameDock/VaporCanvasHero; CRT overlay chỉ hiện mode CRT; mobile 7 route × 2 viewport: 0 tràn ngang, 0 exception. Chưa làm: Lighthouse/axe audit thủ công, kiểm 320px, dọn toàn bộ nút admin <24px.
+
+**Phase 7 — phần chính:** manifest + icon SVG 192/512 + theme-color; D7 giữ trần CSS 250.000 B (thực tế 229.678 B, chưa ratchet lại 226.000 B); cập nhật CHANGELOG + WAIVERS (W-3/4/5/10); CHƯA deploy (chờ chủ dự án xoay khóa Cloudinary + đặt `wrangler secret put CLOUDINARY_API_KEY`, rồi push để CI chạy 7 gate và deploy).
+
+**Gate cuối đợt:** typecheck pass · test 39 file / 350 pass · lint pass 0 warning · stylelint pass · build pass · policy 130/134 markup + 0/0 style · budget JS 676.536/680.000, chunk 208.309/210.000, CSS 229.678/250.000, bundle 40/40, hydration 0/2/14 · check:design 0/0/0.
+
+**Tồn đọng:** 3 file chết (`src/components/Win95Window.tsx`, `SearchModal.tsx`, `NotificationBell.tsx`) đã hết import nhưng bị tiến trình khóa file (EPERM) nên chưa xóa được — thử lại khi rảnh; DataGrid admin; GalleryGrid idle defer; CSS chưa về 226.000 B; Lighthouse/axe; deploy.

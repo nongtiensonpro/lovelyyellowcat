@@ -1,5 +1,6 @@
 ---
 import RetroSticker from "./RetroSticker.astro";
+import RetroImage from "../ui/kernel/RetroImage.astro";
 
 interface Props {
   title: string;
@@ -75,11 +76,13 @@ const tintClass = tintClassMap[tint] || "ribbon-tint-periwinkle";
 
     {imageUrl && (
       <div class="w-full md:w-36 h-28 shrink-0 bg-black border-2 border-black overflow-hidden shadow-sm self-center md:self-start">
-        <img
+        <RetroImage
           src={imageUrl}
           alt={imageAlt}
+          widths={[240, 400, 600]}
+          srcWidth={400}
+          sizes="(max-width: 767px) 100vw, 144px"
           class="w-full h-full object-cover filter saturate-125 contrast-105 hover:scale-105 transition-transform duration-300"
-          loading="lazy"
         />
       </div>
     )}

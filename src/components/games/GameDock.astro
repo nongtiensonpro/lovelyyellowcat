@@ -839,7 +839,7 @@ const GAMES = [
 
   function attractFrame(): void {
     requestAnimationFrame(attractFrame);
-    if (document.hidden || !attractAnyVisible) return;
+    if (document.hidden || !attractAnyVisible || document.documentElement.getAttribute("data-fx") === "off") return;
     for (const cv of document.querySelectorAll<HTMLCanvasElement>("[data-attract]")) {
       const id = cv.getAttribute("data-attract") || "";
       const st = attractState[id];
