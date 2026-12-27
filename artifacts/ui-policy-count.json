@@ -1,4 +1,5 @@
 {
  "count": 142,
- "note": "ratchet m\u1ed1c sau codemod Phase 1 (checker count: hex KH\u00d4NG tr\u00f9ng token value)"
+ "style_hex": 51,
+ "note": "ratchet v6 (ADR-0005): count = hex markup ngoài <style> (142), style_hex = hex trong <style> của .astro (51). Giảm được thì chạy cập nhật baseline."
 }

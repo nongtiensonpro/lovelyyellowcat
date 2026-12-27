@@ -41,6 +41,7 @@ function stripStyleBlocks(text) {
 }
 
 const violations = [];
+const styleHexViolations = [];
 for (const dir of UI_DIRS) {
   for (const f of listFiles(join(ROOT, dir))) {
     const rel = relative(ROOT, f).replaceAll("\\", "/");
@@ -51,7 +52,12 @@ for (const dir of UI_DIRS) {
 
     const allowEntry = allow.entries.find((e) => e.file === rel);
     let text = readFileSync(f, "utf8");
-    if (ext === ".astro") text = stripStyleBlocks(text);
+    if (ext === ".astro") {
+      // v6 (ADR-0005): đếm hex trong khối <style> riêng — trước đây bị bỏ sót hoàn toàn.
+      const styleText = (text.match(/<style\b[^>]*>[\s\S]*?<\/style>/g) || []).join("\n");
+      for (const m of styleText.matchAll(HEX)) styleHexViolations.push({ file: rel, hex: m[0] });
+      text = stripStyleBlocks(text);
+    }
     // bỏ comment
     text = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/[^\n]*/gm, "").replace(/<!--[\s\S]*?-->/g, "");
 
@@ -65,18 +71,34 @@ for (const dir of UI_DIRS) {
   }
 }
 
+// Allowlist hết hạn => FAIL (ADR-0001: ngoại lệ có owner + hạn)
+const now = new Date();
+const expired = (allow.entries || []).filter((e) => e.expires && new Date(e.expires).getTime() < now.getTime());
+if (expired.length) {
+  console.error(`check-ui-policy: FAIL — allowlist hết hạn: ${expired.map((e) => `${e.file} (${e.expires})`).join(", ")}`);
+  process.exit(1);
+}
+
+const baselinePath = join(ROOT, "artifacts", "ui-policy-count.json");
+let prev = null;
+try { prev = JSON.parse(readFileSync(baselinePath, "utf8")); } catch { /* không có baseline */ }
+const failures = [];
 if (violations.length) {
-  // Chế độ report: chỉ fail nếu số violation TĂNG so với file hiện có (ratchet)
-  const baselinePath = join(ROOT, "artifacts", "ui-policy-count.json");
-  let prev = null;
-  try { prev = JSON.parse(readFileSync(baselinePath, "utf8")); } catch { /* không làm gì — ignore có chủ đích */ }
   const current = violations.length;
   if (prev && typeof prev.count === "number" && current > prev.count) {
-    console.error(`check-ui-policy: FAIL — hex markup tăng ${prev.count} -> ${current}`);
+    failures.push(`hex markup tăng ${prev.count} -> ${current}`);
     for (const v of violations.slice(prev.count)) console.error(`  + ${v.file}: ${v.hex}`);
-    process.exit(1);
   }
-  console.log(`check-ui-policy: ${current} hex có sẵn (ratchet, giới hạn ${prev?.count ?? "∞"}) — PASS`);
-  process.exit(0);
 }
-console.log("check-ui-policy: 0 hex trong markup — PASS");
+const styleCurrent = styleHexViolations.length;
+if (prev && typeof prev.style_hex === "number" && styleCurrent > prev.style_hex) {
+  failures.push(`hex trong <style> tăng ${prev.style_hex} -> ${styleCurrent}`);
+}
+
+if (failures.length) {
+  console.error(`check-ui-policy: FAIL — ${failures.join("; ")}`);
+  process.exit(1);
+}
+console.log(`check-ui-policy: ${violations.length} hex markup có sẵn (ratchet, giới hạn ${prev?.count ?? "∞"}) — PASS`);
+console.log(`check-ui-policy: ${styleCurrent} hex trong <style> (ratchet, giới hạn ${prev?.style_hex ?? "∞"}) — PASS`);
+process.exit(0);

@@ -1,0 +1,121 @@
+{
+  "schema": "lyc.ui-design/1",
+  "note": "Baseline nợ design-system v6. --update để ghi lại sau khi migrate; gate fail nếu số nợ tăng.",
+  "undefinedVars": [
+    {
+      "name": "--color-state-error",
+      "files": [
+        "src/styles/global.css"
+      ]
+    },
+    {
+      "name": "--color-state-success",
+      "files": [
+        "src/styles/global.css"
+      ]
+    },
+    {
+      "name": "--font-display",
+      "files": [
+        "src/components/BannedNotice.astro",
+        "src/components/UnauthorizedAccessNotice.astro",
+        "src/components/ai/AiIntroLanding.astro",
+        "src/pages/about.astro",
+        "src/styles/global.css"
+      ]
+    },
+    {
+      "name": "--font-retro",
+      "files": [
+        "src/components/BannedNotice.astro",
+        "src/components/UnauthorizedAccessNotice.astro",
+        "src/components/ai/AiIntroLanding.astro",
+        "src/pages/about.astro",
+        "src/pages/admin/announcements.astro",
+        "src/styles/global.css"
+      ]
+    },
+    {
+      "name": "--text-hero",
+      "files": [
+        "src/styles/global.css"
+      ]
+    },
+    {
+      "name": "--vapor-cyan",
+      "files": [
+        "src/pages/admin/announcements.astro"
+      ]
+    },
+    {
+      "name": "--z-command",
+      "files": [
+        "src/styles/global.css"
+      ]
+    },
+    {
+      "name": "--z-modal",
+      "files": [
+        "src/pages/admin/media.astro"
+      ]
+    },
+    {
+      "name": "--z-toast",
+      "files": [
+        "src/pages/admin/media.astro",
+        "src/styles/global.css"
+      ]
+    }
+  ],
+  "styleHex": {
+    "total": 51,
+    "files": [
+      {
+        "file": "src/components/ai/AiIntroLanding.astro",
+        "hex": 18
+      },
+      {
+        "file": "src/components/BannedNotice.astro",
+        "hex": 16
+      },
+      {
+        "file": "src/components/UnauthorizedAccessNotice.astro",
+        "hex": 5
+      },
+      {
+        "file": "src/pages/about.astro",
+        "hex": 9
+      },
+      {
+        "file": "src/pages/admin/announcements.astro",
+        "hex": 3
+      }
+    ]
+  },
+  "contrastFailures": [
+    {
+      "pair": "content-muted/surface-panel",
+      "mode": "catalog",
+      "ratio": 2.6,
+      "min": 4.5
+    },
+    {
+      "pair": "content-muted/surface-panel",
+      "mode": "crt",
+      "ratio": 2.6,
+      "min": 4.5
+    },
+    {
+      "pair": "content-muted/surface-page",
+      "mode": "catalog",
+      "ratio": 2.66,
+      "min": 4.5
+    },
+    {
+      "pair": "content-muted/surface-page",
+      "mode": "crt",
+      "ratio": 2.66,
+      "min": 4.5
+    }
+  ]
+}

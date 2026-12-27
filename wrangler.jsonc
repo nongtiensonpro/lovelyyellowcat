@@ -7,7 +7,8 @@
   "vars": {
     "PUBLIC_SITE_URL": "https://lovelyyellowcat.nongtiensonpro.workers.dev",
     "PUBLIC_RECAPTCHA_SITEKEY": "6Lfn8vgsAAAAANOYL9Am9tLGE1dQteNn_3rKm8g5",
-    "CLOUDINARY_API_KEY": "799421593236332",
+    // CLOUDINARY_API_KEY không đặt ở đây (ADR-0005 D9): dùng Cloudflare Worker secret
+    // `wrangler secret put CLOUDINARY_API_KEY`; khóa cũ đã từng bị commit nên phải xoay khóa mới.
     "GMAIL_SENDER_EMAIL": "nongtiensonpro@gmail.com"
   },
   "observability": {

@@ -1,7 +1,9 @@
 // check-budgets.mjs — Phase 9 budget gate (ratchet). Chạy SAU khi build.
 // Dùng: node scripts/check-budgets.mjs  → exit 1 nếu vượt budgets (artifacts/ui-budgets.json).
+// v6: hydration quét TOÀN BỘ src/ (không chỉ src/pages) và kiểm bundle_files.
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { countHydration, countBundleFiles, countTestFiles } from "./lib/ui-gates.mjs";
 
 const root = process.cwd();
 const budgetsPath = join(root, "artifacts/ui-budgets.json");
@@ -20,22 +22,22 @@ const size = (list) => list.reduce((a, f) => a + statSync(join(dir, f)).size, 0)
 const jsTotal = size(js), cssTotal = size(css);
 const largest = js.length ? Math.max(...js.map((f) => statSync(join(dir, f)).size)) : 0;
 
-// hydration directives từ src
-let hyd = { "client:load": 0, "client:idle": 0, "client:visible": 0, "client:only": 0 };
-const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); const st = statSync(p); if (st.isDirectory()) walk(p); else if (f.endsWith(".astro")) { const t = readFileSync(p, "utf-8"); for (const k of Object.keys(hyd)) hyd[k] += (t.match(new RegExp(k, "g")) || []).length; } } };
-walk(join(root, "src/pages"));
+// hydration directives từ TOÀN BỘ src/ (pages + layouts + components + ui)
+const hyd = countHydration(join(root, "src"));
+const bundles = countBundleFiles(dir);
 
 const failures = [];
 const check = (name, actual, limit) => { const ok = actual <= limit; console.log(`${ok ? "✓" : "✗"} ${name}: ${actual} / ${limit}`); if (!ok) failures.push(name); };
 const checkMin = (name, actual, limit) => { const ok = actual >= limit; console.log(`${ok ? "✓" : "✗"} ${name}: ${actual} / >= ${limit}`); if (!ok) failures.push(name); };
+const checkExact = (name, actual, limit) => { const ok = actual === limit; console.log(`${ok ? "✓" : "✗"} ${name}: ${actual} / ${limit}`); if (!ok) failures.push(name); };
 
 check("js_total_bytes", jsTotal, budgets.js_total_bytes);
 check("js_largest_chunk_bytes", largest, budgets.js_largest_chunk_bytes);
 check("css_total_bytes", cssTotal, budgets.css_total_bytes);
 for (const [k, v] of Object.entries(budgets.hydration)) check(`hydration ${k}`, hyd[k] ?? 0, v);
+if (typeof budgets.bundle_files === "number") check("bundle_files", bundles.total, budgets.bundle_files);
 
-// tests_min: đọc số test từ vitest output là tốn — thay bằng đếm file test tồn tại
-const testFiles = (() => { let n = 0; const w = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) w(p); else if (/\.test\.tsx?$/.test(f)) n++; } }; if (existsSync(join(root, "tests"))) w(join(root, "tests")); return n; })();
+const testFiles = countTestFiles(join(root, "tests"));
 checkMin("test_files", testFiles, budgets.test_files_min ?? 20);
 if (failures.length > 0) {
   console.error("BUDGET FAIL:", failures.join(", "));

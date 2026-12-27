@@ -1,14 +1,14 @@
 {
-  "_comment": "Phase 9 budget gates (ratchet) — cập nhật cho tính năng tuân thủ pháp lý 2026 (ConsentBanner, /privacy, /ai-disclosure, /login, /report, Export/Xóa TK, BYOK modal & nhãn AI). Không thêm thư viện ngoài, giữ nguyên hydration limits. 2026-12: nới css_total_bytes 195.000 → 226.000 (+31.000) cho trang giới thiệu /ai mới (AiIntroLanding.astro, chunk ai.*.css ≈26,8KB) thay popup đăng nhập — trang tĩnh 100%, không thêm JS; ratchet test_files_min 36 → 37 (tests/unit/aiIntroData.test.ts).",
+  "_comment": "Phase 9 budget gates (ratchet). 2026-12: nới css_total_bytes 195.000 → 226.000 cho trang /ai. 2026-12-27 v6 (ADR-0005, D7): tạm nới css_total_bytes 226.000 → 250.000 cho migration v6, sẽ ratchet lại 226.000 sau Phase 7 nếu đạt; bundle_files 40 → 43 đúng thực tế build; hydration gate quét toàn src/ (không chỉ src/pages).",
   "js_total_bytes": 680000,
   "js_largest_chunk_bytes": 210000,
-  "css_total_bytes": 226000,
+  "css_total_bytes": 250000,
   "hydration": {
     "client:load": 4,
     "client:idle": 6,
     "client:visible": 16
   },
   "tests_min": 226,
-  "bundle_files": 40,
+  "bundle_files": 43,
   "test_files_min": 37
 }
