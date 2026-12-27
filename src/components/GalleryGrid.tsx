@@ -82,25 +82,45 @@ function GalleryGridInner({
       ? `favorites-realtime-${currentUser?.id || "guest"}`
       : "gallery-realtime-sync";
 
-    const channel = supabaseClient
-      .channel(channelName)
-      .on(
-        "postgres_changes",
-        isFavoritesOnly
-          ? {
-              event: "*",
-              schema: "public",
-              table: "favorites",
-              filter: `profile_id=eq.${currentUser?.id || ""}`,
-            }
-          : { event: "*", schema: "public", table: "submissions", filter: "status=eq.approved" },
-        () => fetchSubmissions(),
-      )
-      .subscribe();
+    // v6 (ADR-0005): trì hoãn realtime tới idle để giảm main-thread lúc LCP
+    let channel: ReturnType<typeof supabaseClient.channel> | null = null;
+    let idleHandle: number | ReturnType<typeof setTimeout> | null = null;
+    const startChannel = () => {
+      if (cancelled) return;
+      channel = supabaseClient
+        .channel(channelName)
+        .on(
+          "postgres_changes",
+          isFavoritesOnly
+            ? {
+                event: "*",
+                schema: "public",
+                table: "favorites",
+                filter: `profile_id=eq.${currentUser?.id || ""}`,
+              }
+            : { event: "*", schema: "public", table: "submissions", filter: "status=eq.approved" },
+          () => fetchSubmissions(),
+        )
+        .subscribe();
+    };
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      idleHandle = (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(startChannel, { timeout: 2500 });
+    } else {
+      idleHandle = setTimeout(startChannel, 1200);
+    }
 
     return () => {
       cancelled = true;
-      supabaseClient.removeChannel(channel);
+      if (idleHandle !== null) {
+        if (typeof window !== "undefined" && "cancelIdleCallback" in window) {
+          (window as unknown as { cancelIdleCallback: (h: number) => void }).cancelIdleCallback(idleHandle as number);
+        } else {
+          clearTimeout(idleHandle as ReturnType<typeof setTimeout>);
+        }
+      }
+      if (channel) {
+        try { supabaseClient.removeChannel(channel); } catch { /* ignore */ }
+      }
     };
   }, [isFavoritesOnly, currentUser?.id]);
 

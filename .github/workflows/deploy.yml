@@ -99,6 +99,11 @@ jobs:
       - name: Gate 6 — UI policy ratchet (hex/arbitrary không tăng)
         run: npm run policy:ui
 
+      # ─── GATE 6b: DESIGN SYSTEM (v6) ──────────────────────────────────────
+      # Kiểm biến CSS chưa định nghĩa, hex trong <style> và contrast semantic.
+      - name: Gate 6b — Design system (biến CSS / hex style / contrast)
+        run: npm run check:design
+
       # ─── GATE 7: UI BUDGET ────────────────────────────────────────────────
       # artifacts/ui-budgets.json ratchet — tổng JS 660KB / chunk lớn nhất 210KB /
       # CSS 192KB / hydration client:load <=4 idle <=6 visible <=16 / test files >=20.

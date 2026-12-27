@@ -239,6 +239,7 @@ if (dbArticle && relatedData && relatedData.length > 0) {
       <div class="relative">
         <select
           id="wp-font-select"
+          aria-label="Chọn kiểu chữ hiển thị bài viết"
           class="font-mono bg-white px-1.5 py-0.5 border border-win-dark text-[10px] text-black cursor-pointer outline-none appearance-none pr-4"
           title="Chọn kiểu chữ hiển thị bài viết"
           style="min-width: 115px;"
@@ -259,6 +260,7 @@ if (dbArticle && relatedData && relatedData.length > 0) {
       <!-- Font Size Selector -->
       <select
         id="wp-size-select"
+        aria-label="Chọn cỡ chữ (pt)"
         class="font-mono bg-white px-1 py-0.5 border border-win-dark text-[10px] text-black cursor-pointer outline-none"
         title="Chọn cỡ chữ (pt)"
         style="min-width: 48px;"
@@ -281,28 +283,28 @@ if (dbArticle && relatedData && relatedData.length > 0) {
         id="wp-btn-bold"
         class="wp-format-btn win95-btn py-0 px-1.5 font-bold text-black"
         title="In đậm nội dung bài viết (B)"
-        style="min-height: 22px; min-width: 22px;"
+        style="min-height: 24px; min-width: 24px;"
       >B</button>
       <button
         type="button"
         id="wp-btn-italic"
         class="wp-format-btn win95-btn py-0 px-1.5 italic text-black"
         title="In nghiêng nội dung bài viết (I)"
-        style="min-height: 22px; min-width: 22px;"
+        style="min-height: 24px; min-width: 24px;"
       >I</button>
       <button
         type="button"
         id="wp-btn-underline"
         class="wp-format-btn win95-btn py-0 px-1.5 underline text-black"
         title="Gạch chân nội dung bài viết (U)"
-        style="min-height: 22px; min-width: 22px;"
+        style="min-height: 24px; min-width: 24px;"
       >U</button>
       <button
         type="button"
         id="wp-btn-strike"
         class="wp-format-btn win95-btn py-0 px-1.5 line-through text-black"
         title="Gạch ngang nội dung bài viết (S)"
-        style="min-height: 22px; min-width: 22px;"
+        style="min-height: 24px; min-width: 24px;"
       >S</button>
 
       <!-- Separator -->
@@ -315,7 +317,7 @@ if (dbArticle && relatedData && relatedData.length > 0) {
         class="wp-align-btn win95-btn py-0 px-1.5 text-[10px] text-black win95-sunken"
         title="Căn lề trái"
         data-align="left"
-        style="min-height: 22px;"
+        style="min-height: 24px;"
       >☰ᐊ</button>
       <button
         type="button"
@@ -323,7 +325,7 @@ if (dbArticle && relatedData && relatedData.length > 0) {
         class="wp-align-btn win95-btn py-0 px-1.5 text-[10px] text-black"
         title="Căn giữa"
         data-align="center"
-        style="min-height: 22px;"
+        style="min-height: 24px;"
       >☰</button>
       <button
         type="button"
@@ -331,7 +333,7 @@ if (dbArticle && relatedData && relatedData.length > 0) {
         class="wp-align-btn win95-btn py-0 px-1.5 text-[10px] text-black"
         title="Căn lề phải"
         data-align="right"
-        style="min-height: 22px;"
+        style="min-height: 24px;"
       >ᐅ☰</button>
       <button
         type="button"
@@ -339,7 +341,7 @@ if (dbArticle && relatedData && relatedData.length > 0) {
         class="wp-align-btn win95-btn py-0 px-1.5 text-[10px] text-black"
         title="Căn đều 2 bên (Justify)"
         data-align="justify"
-        style="min-height: 22px;"
+        style="min-height: 24px;"
       >☰☰</button>
 
       <!-- Separator -->
@@ -348,6 +350,7 @@ if (dbArticle && relatedData && relatedData.length > 0) {
       <!-- Line Height -->
       <select
         id="wp-line-height"
+        aria-label="Giãn dòng"
         class="font-mono bg-white px-1 py-0.5 border border-win-dark text-[10px] text-black cursor-pointer outline-none"
         title="Giãn dòng"
         style="min-width: 40px;"
@@ -368,7 +371,7 @@ if (dbArticle && relatedData && relatedData.length > 0) {
         id="wp-btn-nightmode"
         class="win95-btn py-0 px-1.5 text-[10px] text-black flex items-center gap-0.5"
         title="Chế độ đọc ban đêm (tối giản, dễ đọc trong tối)"
-        style="min-height: 22px;"
+        style="min-height: 24px;"
       >🌙</button>
 
       <!-- Zoom Controls -->
@@ -377,7 +380,7 @@ if (dbArticle && relatedData && relatedData.length > 0) {
         id="wp-btn-zoom-out"
         class="win95-btn py-0 px-1 text-[10px] text-black font-bold"
         title="Thu nhỏ nội dung"
-        style="min-height: 22px;"
+        style="min-height: 24px;"
       >−</button>
       <span id="wp-zoom-level" class="text-[10px] font-mono font-bold text-win-darkest w-7 text-center">100%</span>
       <button
@@ -385,7 +388,7 @@ if (dbArticle && relatedData && relatedData.length > 0) {
         id="wp-btn-zoom-in"
         class="win95-btn py-0 px-1 text-[10px] text-black font-bold"
         title="Phóng to nội dung"
-        style="min-height: 22px;"
+        style="min-height: 24px;"
       >+</button>
 
       <!-- Reset All -->
@@ -394,7 +397,7 @@ if (dbArticle && relatedData && relatedData.length > 0) {
         id="wp-btn-reset"
         class="win95-btn py-0 px-1.5 text-[10px] text-black font-bold"
         title="Khôi phục toàn bộ về mặc định"
-        style="min-height: 22px;"
+        style="min-height: 24px;"
       >↺ Reset</button>
     </div>
 

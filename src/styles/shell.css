@@ -92,3 +92,33 @@
     min-height: 44px;
   }
 }
+
+/* v6 Phase 5: vùng bảng dữ liệu cuộn ngang nhận focus ring (bàn phím cuộn được) */
+.data-grid-wrap:focus-visible {
+  outline: 2px solid var(--color-vapor-blue);
+  outline-offset: 2px;
+}
+
+/* v6: chế độ DENSE tùy chọn (preference density=dense) */
+html[data-density="dense"] body { font-size: 0.94rem; }
+html[data-density="dense"] .section-bar { padding: 0.35rem 0.6rem; }
+html[data-density="dense"] .win95-container,
+html[data-density="dense"] .win95-window { padding: 2px; }
+html[data-density="dense"] #wordpad-document { padding: 0.75rem 1rem; }
+
+/* v6: vung cham toi thieu 24px cho link footer / link section bar (WCAG 2.5.8 AA) */
+footer .text-link-blue,
+footer a,
+.section-bar-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+/* v6: do cao toi thieu cho toolbar doc bai va link/button footer */
+#wordpad-toolbar select,
+#wordpad-toolbar button,
+#wordpad-toolbar span { min-height: 24px; }
+#wordpad-toolbar select { height: 26px; }
+footer button { min-height: 24px; display: inline-flex; align-items: center; }
+a[href="#top"] { min-height: 24px; display: inline-flex; align-items: center; }

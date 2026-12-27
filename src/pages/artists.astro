@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import RetroSticker from "../components/RetroSticker.astro";
 import { createSupabaseServerClient, getCurrentUserProfile } from "../lib/supabase";
+import RetroImage from "../ui/kernel/RetroImage.astro";
 
 const supabase = createSupabaseServerClient({
   request: Astro.request,
@@ -86,11 +87,12 @@ const activeArtists = artists || [];
               <!-- Banner & Cyber Avatar Block -->
               <div class="relative h-24 bg-gradient-to-r from-vapor-purple via-cosmic-black to-vapor-pink border-b-2 border-black overflow-hidden">
                 {artist.banner_url && (
-                  <img
+                  <RetroImage
                     src={artist.banner_url}
-                    alt="Banner"
+                    alt=""
+                    widths={[480, 800, 1200]}
+                    sizes="(max-width: 768px) 100vw, 640px"
                     class="w-full h-full object-cover filter saturate-125 brightness-75 contrast-105"
-                    loading="lazy"
                   />
                 )}
                 <div class="absolute inset-0 opacity-15 bg-[repeating-linear-gradient(to_bottom,transparent_0px,transparent_2px,rgba(0,0,0,0.4)_2px,rgba(0,0,0,0.4)_4px)] pointer-events-none" />
@@ -98,11 +100,13 @@ const activeArtists = artists || [];
 
               <!-- Avatar & Identity Info -->
               <div class="px-3 -mt-8 relative z-10 flex items-end gap-3 mb-2">
-                <img
-                  src={artist.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&auto=format&fit=crop"}
+                <RetroImage
+                  src={artist.avatar_url || "/favicon.svg"}
                   alt={artist.full_name}
+                  widths={[96, 160]}
+                  srcWidth={160}
+                  sizes="64px"
                   class="w-16 h-16 border-2 border-black bg-win-gray object-cover filter saturate-150 shadow-md shrink-0"
-                  loading="lazy"
                 />
                 <div class="min-w-0 pb-1 font-retro">
                   <h3 class="text-sm font-black text-black truncate uppercase">

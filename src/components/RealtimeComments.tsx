@@ -183,10 +183,14 @@ export const RealtimeComments: React.FC<RealtimeCommentsProps> = ({
       <div key={comment.id} className={`space-y-2 mt-3 ${depthClass}`}>
         <div className="p-2.5 border border-win-dark bg-white shadow-sm flex gap-3 items-start">
           {profile.id ? (
-            <a href={`/profile/${profile.id}`} className="block select-none cursor-pointer">
+            <a href={`/profile/${profile.id}`} className="block select-none cursor-pointer" aria-label={`Hồ sơ ${profile.full_name || "thành viên"}`}>
               <img
                 src={profile.avatar_url || "/images/default-avatar.png"}
-                alt={profile.full_name}
+                alt=""
+                width="28"
+                height="28"
+                loading="lazy"
+                decoding="async"
                 className="w-7 h-7 border border-win-dark object-cover filter saturate-150 contrast-110 hover:brightness-110"
               />
             </a>

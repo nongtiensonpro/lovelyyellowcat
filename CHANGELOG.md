@@ -1,5 +1,24 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.0.1] — 2026-12-28 — v6 hoàn thiện tồn đọng
+
+### Added
+- **RetroDataGrid** (`src/ui/kernel/RetroDataGrid.astro`): khung bảng dữ liệu admin dùng chung (region cuộn ngang có nhãn, focus ring), áp dụng cho 5 bảng: users (2 bảng), comments, articles, analytics.
+- **Chế độ DENSE**: lệnh "Chế độ xem DENSE" / "Mật độ COMPACT" trong SystemPalette + CSS `html[data-density="dense"]` (preference `density` thêm giá trị `dense`).
+- **Tests**: `retroImage.test.ts`, `systemPalette.test.tsx`, `manifest.test.ts`, `preferenceMigration.test.ts`, `fontPolicy.test.ts` → 44 file / 367 test.
+- **Gate CI**: thêm bước Gate 6b `npm run check:design` vào `.github/workflows/deploy.yml`. Artifact `artifacts/a11y-audit.json` (audit 8 route × 3 viewport).
+
+### Changed
+- **Gộp font variable**: JetBrains Mono 500/700 trùng byte với 400 (variable font) → còn 6 file woff2, 6 @font-face (`font-weight: 400 700`).
+- **Dọn CSS mồ côi** (input-vapor/textarea-vapor/select-vapor/btn-neon-primary/vapor-grid-bg/skeleton-win/progress-vapor/cv-auto…) → CSS build 223.436 B, **ratchet `css_total_bytes` trở lại 226.000 B** (D7 hoàn tất, W-10 resolved).
+- **Ảnh**: artists, profile, admin analytics/submissions/trash chuyển sang `RetroImage` (Cloudinary transform/srcset).
+- **Gallery**: ẩn SYSTEM_STATUS.LOG trên mobile (<640px); trì hoãn realtime subscription của GalleryGrid tới idle (`requestIdleCallback`, timeout 2,5s).
+- **A11y**: thêm aria-label cho 3 select WordPad; aria-label + kích thước avatar RealtimeComments; thêm h1 sr-only cho /submit; nút Win95 tối thiểu 26px (WCAG 2.5.8), select toolbar 24px, link footer/section 24px; footer Privacy button; chống overflow nội bộ pixel-text/aii-step.
+- **Audit tự động (Chromium 320/390/1440, 8 route)**: 0 tràn ngang root, 0 exception, 0 ảnh thiếu alt, 0 control thiếu tên, 0 heading thiếu; còn lại: link văn bản inline (miễn trừ WCAG 2.5.8), 2 phần tử internal overflow ở /artists, 2 aii-step ở /ai desktop.
+
+### Notes
+- 3 file chết `Win95Window.tsx`, `SearchModal.tsx`, `NotificationBell.tsx` vẫn bị tiến trình trên máy giữ khóa file (EPERM) — không import, có thể xóa thủ công.
+
 ## [6.0] — 2026-12-27 — v6 "CATALOG OASIS" (ADR-0005, triển khai Phase 0–7)
 
 ### Added

@@ -17,6 +17,7 @@ const recaptchaSitekey = (env as unknown as Record<string, string | undefined>)?
 ---
 
 <BaseLayout title="VAPORWAVE MAGAZINE // GỬI TRANH NGHỆ THUẬT CỘNG ĐỒNG" userProfile={currentUser}>
+  <h1 class="sr-only">Gửi tranh nghệ thuật cộng đồng</h1>
 
   <!-- Inject reCAPTCHA sitekey as window global for client-side React component -->
   <script define:vars={{ recaptchaSitekey }}>

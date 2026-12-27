@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "../../lib/supabase";
 import { env } from "cloudflare:workers";
 // Phase 7: pure admin table helpers (unit-tested)
 import { parsePage, calcPage, buildAdminUrl } from "../../components/admin/adminTable";
+import RetroDataGrid from "../../ui/kernel/RetroDataGrid.astro";
 
 const PAGE_SIZE = 20;
 
@@ -206,8 +207,7 @@ type Row = { [key: string]: unknown };
       <span class="text-[10px] text-vapor-green">TỔNG: {commentsCount || 0} BẢN GHI · TRANG {page}/{totalPages}</span>
     </div>
 
-    <div class="bg-white overflow-x-auto border-2 border-win-dark p-1">
-      <table class="w-full text-left border-collapse text-xs">
+    <RetroDataGrid label="Bảng kiểm duyệt bình luận">
         <thead>
           <tr class="bg-win-gray border-b border-win-dark">
             <th class="p-2 border-r border-win-dark font-bold w-48">NGƯỜI GỬI</th>
@@ -285,8 +285,7 @@ type Row = { [key: string]: unknown };
             ))
           )}
         </tbody>
-      </table>
-    </div>
+      </RetroDataGrid>
 
     <!-- Pagination -->
     {totalPages > 1 && (

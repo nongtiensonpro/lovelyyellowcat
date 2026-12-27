@@ -1,0 +1,25 @@
+---
+// RetroDataGrid.astro — khung bảng dữ liệu dùng chung cho admin (ADR-0005 v6 Phase 5).
+// Thay markup wrapper + table thô lặp lại: win95-sunken, cuộn ngang có nhãn/role region,
+// tabindex để bàn phím cuộn được, table win-table thống nhất.
+interface Props {
+  /** Nhãn trợ năng cho vùng cuộn (bắt buộc để screen reader phân biệt các bảng). */
+  label: string;
+  compact?: boolean;
+  class?: string;
+}
+const { label, compact = false, class: className = "" } = Astro.props;
+---
+<div
+  class:list={[
+    "data-grid-wrap win95-sunken bg-white border-2 border-win-dark p-1 overflow-x-auto",
+    className,
+  ]}
+  role="region"
+  aria-label={label}
+  tabindex="0"
+>
+  <table class:list={["win-table data-grid w-full text-left border-collapse text-xs", compact && "compact"]}>
+    <slot />
+  </table>
+</div>

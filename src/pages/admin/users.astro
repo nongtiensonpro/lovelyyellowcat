@@ -3,6 +3,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 import { createSupabaseServerClient } from "../../lib/supabase";
 import { parsePage, calcPage, buildAdminUrl } from "../../components/admin/adminTable";
 import { UserManagementActions } from "../../components/UserManagementActions";
+import RetroDataGrid from "../../ui/kernel/RetroDataGrid.astro";
 
 // ============================================================
 // 🔍 SERVER-SIDE: Trang Quản Lý Người Dùng (chỉ Admin)
@@ -240,8 +241,7 @@ type Row = { [key: string]: unknown };
     </div>
 
     <!-- Desktop Table -->
-    <div class="bg-white overflow-x-auto border-2 border-win-dark p-1 hidden md:block">
-      <table class="w-full text-left border-collapse text-xs">
+    <RetroDataGrid label="Bảng người dùng" class="hidden md:block">
         <thead>
           <tr class="bg-win-gray border-b border-win-dark">
             <th class="p-2 border-r border-win-dark font-bold">NGƯỜI DÙNG</th>
@@ -328,8 +328,7 @@ type Row = { [key: string]: unknown };
             ))
           )}
         </tbody>
-      </table>
-    </div>
+      </RetroDataGrid>
 
     <!-- Mobile Card View -->
     <div class="md:hidden bg-win-gray p-2 space-y-2">
@@ -432,7 +431,7 @@ type Row = { [key: string]: unknown };
           CHƯA CÓ NHẬT KÝ HÀNH ĐỘNG NÀO.
         </div>
       ) : (
-        <table class="w-full text-left border-collapse text-xs">
+        <RetroDataGrid label="Nhật ký hành động quản trị">
           <thead>
             <tr class="bg-win-gray border-b border-win-dark">
               <th class="p-2 border-r border-win-dark font-bold">THỜI GIAN</th>
@@ -471,7 +470,7 @@ type Row = { [key: string]: unknown };
               </tr>
             ))}
           </tbody>
-        </table>
+        </RetroDataGrid>
       )}
     </div>
   </div>

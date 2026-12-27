@@ -983,3 +983,12 @@ AdminLayout
 **Gate cuối đợt:** typecheck pass · test 39 file / 350 pass · lint pass 0 warning · stylelint pass · build pass · policy 130/134 markup + 0/0 style · budget JS 676.536/680.000, chunk 208.309/210.000, CSS 229.678/250.000, bundle 40/40, hydration 0/2/14 · check:design 0/0/0.
 
 **Tồn đọng:** 3 file chết (`src/components/Win95Window.tsx`, `SearchModal.tsx`, `NotificationBell.tsx`) đã hết import nhưng bị tiến trình khóa file (EPERM) nên chưa xóa được — thử lại khi rảnh; DataGrid admin; GalleryGrid idle defer; CSS chưa về 226.000 B; Lighthouse/axe; deploy.
+
+### 2026-12-28 — Hoàn thiện tồn đọng
+
+- **Phase 4:** GalleryGrid trì hoãn realtime tới idle; ẩn SYSTEM_STATUS.LOG trên mobile; ảnh admin/profile/artists chuyển sang RetroImage/transform.
+- **Phase 5:** thêm `RetroDataGrid.astro` và áp dụng cho 5 bảng admin (users ×2, comments, articles, analytics); toast chung đã xong từ đợt trước.
+- **Phase 6:** audit a11y tự động 8 route × 320/390/1440 (`artifacts/a11y-audit.json`): 0 tràn ngang root, 0 exception, 0 ảnh thiếu alt, 0 control thiếu tên; sửa select WordPad (aria-label), avatar RealtimeComments, h1 /submit, nút Win95 26px, toolbar 24px, link footer/section 24px.
+- **Phase 7:** gộp font variable (6 file woff2), dọn CSS mồ côi → CSS 223.436 B, **ratchet css_total_bytes về 226.000 B** (D7 xong, W-10 resolved); thêm DENSE mode (lệnh palette + CSS); thêm Gate 6b `check:design` vào deploy.yml; tests 44 file / 367 test; manifest/og/icons đã có.
+- **Gate cuối:** typecheck pass · test 44 file / 367 pass · lint pass 0 warning · stylelint pass · build pass · policy 130/130 markup + 0/0 style · budget JS 677.300/680.000, chunk 208.309/210.000, CSS 223.436/226.000, hydration 0/2/14, bundle 40/40, test files 44/≥37 · check:design 0/0/0.
+- **Còn lại:** 3 file chết bị khóa file trên máy chưa xóa được (không import); vài internal overflow nhỏ ở /artists & /ai (root không tràn); cần chủ dự án xoay khóa Cloudinary + `wrangler secret put CLOUDINARY_API_KEY` rồi push để CI deploy (chưa deploy).

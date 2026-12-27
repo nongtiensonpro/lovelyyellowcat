@@ -282,3 +282,8 @@
 .section-bar-link { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; color: var(--color-vapor-yellow); text-decoration: none; }
 .section-bar-link:hover { text-decoration: underline; }
 .section-bar-link--dark { color: var(--color-win-titletext); }
+
+/* v6: chong tran ngang noi bo cho pixel text / home masthead / aii-step */
+.pixel-text-wrapper { max-width: 100%; overflow: hidden; }
+.home-masthead .relative { min-width: 0; }
+.aii-step { min-width: 0; overflow-wrap: anywhere; }

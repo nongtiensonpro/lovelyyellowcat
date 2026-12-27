@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from "../../lib/supabase";
 import { deleteArticleWithRelations, deleteSubmissionWithRelations } from "../../lib/adminModeration";
 import { logAdminAction } from "../../lib/adminAudit";
 import { env } from "cloudflare:workers";
+import RetroImage from "../../ui/kernel/RetroImage.astro";
 
 const runtimeEnv = env as unknown as Record<string, string | undefined>;
 
@@ -193,7 +194,7 @@ type Row = { [key: string]: unknown };
         ) : (
           trashedSubmissions.map((s: Row) => (
             <div class="flex items-center gap-3 px-2 py-2 hover:bg-web-gray-input">
-              <img src={s.image_url} alt="" loading="lazy" class="w-10 h-8 object-cover border border-win-dark shrink-0" />
+              <RetroImage src={s.image_url} alt="" widths={[80, 160]} srcWidth={160} sizes="40px" class="w-10 h-8 object-cover border border-win-dark shrink-0" />
               <div class="min-w-0 flex-1">
                 <p class="font-bold text-xs truncate">{s.title || "Tác phẩm không tên"}</p>
                 <p class="text-[10px] text-win-dark">

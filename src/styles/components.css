@@ -139,9 +139,6 @@
   }
 
   /* iOS Safari tự zoom khi focus input < 16px — ép cỡ chữ tối thiểu */
-  .input-vapor,
-  .textarea-vapor,
-  .select-vapor,
   input[type="text"],
   input[type="number"],
   input[type="date"],
@@ -166,10 +163,6 @@
     inset -1px -1px 0 var(--color-win-light),
     inset 2px 2px 0 var(--color-win-dark),
     inset -2px -2px 0 var(--color-win-gray);
-}
-
-.win95-flat {
-  border: 1px solid var(--color-win-dark);
 }
 
 /* ══════════════════════════════════════════
@@ -280,111 +273,6 @@
     inset -1px -1px 0 var(--color-win-light);
   min-width: 90px;
   text-align: center;
-}
-
-/* Thanh tiến trình lõm + fill neon kẻ sọc */
-.progress-vapor {
-  height: 16px;
-  width: 100%;
-  background: var(--color-win-gray);
-  overflow: hidden;
-  box-shadow:
-    inset 1px 1px 0 var(--color-win-darkest),
-    inset -1px -1px 0 var(--color-win-light),
-    inset 2px 2px 0 var(--color-win-dark);
-}
-
-.progress-vapor > .progress-fill {
-  height: 100%;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--color-vapor-pink) 0 12px,
-    var(--color-vapor-purple) 12px 24px
-  );
-  transition: width 0.25s ease;
-}
-
-/* Skeleton loading kiểu dithered Win95 */
-.skeleton-win {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-cosmic-mid);
-  min-height: 40px;
-}
-
-.skeleton-win::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(232, 213, 255, 0.08), transparent);
-  animation: skeleton-sweep 1.4s ease-in-out infinite;
-}
-
-@keyframes skeleton-sweep {
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-win::after {
-    animation: none;
-  }
-}
-
-/* Trạng thái form lỗi / hợp lệ */
-.input-vapor.input-error,
-.textarea-vapor.input-error {
-  box-shadow:
-    inset 1px 1px 0 var(--color-win-darkest),
-    inset -1px -1px 0 var(--color-win-light),
-    inset 2px 2px 0 var(--color-win-dark),
-    0 0 0 2px var(--color-error-red),
-    0 0 8px rgba(255, 68, 68, 0.35);
-}
-
-.input-vapor.input-ok,
-.textarea-vapor.input-ok {
-  box-shadow:
-    inset 1px 1px 0 var(--color-win-darkest),
-    inset -1px -1px 0 var(--color-win-light),
-    inset 2px 2px 0 var(--color-win-dark),
-    0 0 0 2px var(--color-vapor-green);
-}
-
-.select-vapor {
-  appearance: none;
-  background: var(--color-cosmic-black);
-  color: var(--color-text-primary);
-  border: none;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  padding: 8px 28px 8px 12px;
-  min-height: 40px;
-  width: 100%;
-  box-shadow:
-    inset 1px 1px 0 var(--color-win-darkest),
-    inset -1px -1px 0 var(--color-win-light),
-    inset 2px 2px 0 var(--color-win-dark);
-  cursor: pointer;
-  background-image:
-    linear-gradient(135deg, transparent 50%, var(--color-text-primary) 50%),
-    linear-gradient(225deg, transparent 50%, var(--color-text-primary) 50%);
-  background-position:
-    calc(100% - 16px) 55%,
-    calc(100% - 10px) 55%;
-  background-size: 6px 6px;
-  background-repeat: no-repeat;
-}
-
-.select-vapor:focus {
-  box-shadow:
-    inset 1px 1px 0 var(--color-win-darkest),
-    inset -1px -1px 0 var(--color-win-light),
-    inset 2px 2px 0 var(--color-win-dark),
-    0 0 0 2px var(--color-vapor-blue),
-    0 0 8px rgba(1, 205, 254, 0.4);
 }
 
 .checkbox-vapor {
@@ -505,23 +393,6 @@
 @container (min-width: 320px) {
   .cq-card .cq-stack {
     flex-direction: row;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   v5 PHASE 8 — content-visibility (perf): trình duyệt bỏ qua
-   render offscreen section cho tới khi cuộn tới. Fallback tự nhiên:
-   trình duyệt cũ không hỗ trợ = render bình thường (progressive enhancement).
-   ═══════════════════════════════════════════════════════════ */
-@layer utilities {
-  .cv-auto {
-    content-visibility: auto;
-    /* chứa intrinsic size dự phòng để scrollbar không nhảy khi section render */
-    contain-intrinsic-size: auto 500px;
-  }
-  .cv-auto-tall {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 1000px;
   }
 }
 
@@ -733,7 +604,10 @@
   .arcade-control-btn { transition: none; }
 }
 
-/* v6: touch target toi thieu 24px cho nut Win95 (WCAG 2.5.8 AA) */
+/* v6: touch target toi thieu 26px (WCAG 2.5.8 AA) — !important de thang inline style cu (16-24px) con sot */
 .win95-btn {
-  min-height: 24px;
+  min-height: 26px !important;
+  min-width: 26px !important;
 }
+
+.server-tab-btn { min-height: 28px !important; }

@@ -4,6 +4,7 @@ import { logAdminAction } from "../../lib/adminAudit";
 import { createSupabaseServerClient } from "../../lib/supabase";
 import { sendSubmissionApprovedEmail, sendSubmissionRejectedEmail } from "../../lib/emailNotification";
 import { env } from "cloudflare:workers";
+import RetroImage from "../../ui/kernel/RetroImage.astro";
 
 const runtimeEnv = env;
 
@@ -379,10 +380,12 @@ type Row = { [key: string]: unknown };
                 </span>
               </div>
               <div class="relative overflow-hidden border border-win-dark bg-black h-48 flex items-center justify-center">
-                <img 
-                  src={sub.image_url} 
-                  alt={sub.title} 
-                  class="w-full h-full object-contain filter saturate-150 contrast-110" 
+                <RetroImage
+                  src={sub.image_url}
+                  alt={sub.title}
+                  widths={[480, 800, 1200]}
+                  sizes="(max-width: 768px) 100vw, 480px"
+                  class="w-full h-full object-contain filter saturate-150 contrast-110"
                 />
               </div>
               <div class="p-2 space-y-1">

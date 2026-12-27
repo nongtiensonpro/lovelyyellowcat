@@ -1,6 +1,8 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
 import { createSupabaseServerClient } from "../../lib/supabase";
+import RetroDataGrid from "../../ui/kernel/RetroDataGrid.astro";
+import RetroImage from "../../ui/kernel/RetroImage.astro";
 
 const supabase = createSupabaseServerClient({
   request: Astro.request,
@@ -157,8 +159,7 @@ type Row = { [key: string]: unknown };
         <span>🏆 TOP_ARTICLES.DLL</span>
         <a href="/admin/analytics?export=top_articles" class="win95-btn text-[10px] font-bold py-0 px-2 no-underline text-black">⬇ CSV</a>
       </div>
-      <div class="m-1 border-2 border-win-dark bg-white overflow-x-auto p-1">
-        <table class="win-table compact">
+      <RetroDataGrid label="Bảng top bài viết" compact class="m-1">
           <thead><tr><th>#</th><th>Tiêu đề</th><th class="w-16 text-right">👁 Xem</th></tr></thead>
           <tbody>
             {!topArticles || topArticles.length === 0 ? (
@@ -176,8 +177,7 @@ type Row = { [key: string]: unknown };
               ))
             )}
           </tbody>
-        </table>
-      </div>
+        </RetroDataGrid>
     </div>
 
     <!-- Nghệ sĩ tích cực -->
@@ -217,9 +217,10 @@ type Row = { [key: string]: unknown };
               <span class="absolute top-1 left-1 z-10 text-sm" aria-hidden="true">{["🥇", "🥈", "🥉"][i] || "⭐"}</span>
               <a href={`/gallery/${t.submission_id}`} target="_blank" rel="noopener" class="block aspect-square overflow-hidden">
                 {t.image_url && (
-                  <img src={t.image_url} alt={t.title || "Tác phẩm"} loading="lazy"
+                  <RetroImage src={t.image_url} alt={t.title || "Tác phẩm"}
+                    widths={[320, 480, 800]} sizes="(max-width: 768px) 50vw, 240px"
                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                    style="filter: saturate(1.4) contrast(1.05);" />
+                    style={{ filter: "saturate(1.4) contrast(1.05)" }} />
                 )}
               </a>
               <div class="p-2">

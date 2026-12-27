@@ -64,6 +64,15 @@ Giao diện giờ chạy trên một **retro OS kernel thật** — không chỉ
 
 Chi tiết kiến trúc: `docs/adr/` (4 ADR) · hướng dẫn migrate component: `src/ui/MIGRATION.md` · rollback: `docs/runbooks/ROLLBACK.md` · QA thủ công: `docs/runbooks/DOGFOOD.md` · lịch sử: `CHANGELOG.md`
 
+## 🧭 V6 UI — "CATALOG OASIS" (2026-12)
+
+- **Một shell duy nhất**: `ShellRuntime` (client:idle) gồm SystemPalette (Ctrl/Cmd+K — tìm kiếm + lệnh), DialogHost, ToastHost, NotificationCenter; WMHost chỉ admin.
+- **Design token DTCG 2025.10** + font tự chủ (JetBrains Mono variable + VT323, không Google Fonts CDN); CSS tách module theo layer.
+- **Nội dung biên tập**: trang chủ masthead + CTA, `/articles` mục lục tạp chí, trình đọc WordPad gọn trên mobile, ảnh Cloudinary `RetroImage` (src + srcset + aspect-ratio).
+- **Mobile**: thanh tab dưới 5 mục + sheet "Thêm"; `data-fx` thực thi FXBudget (off/low/medium/high); chế độ DENSE tùy chọn.
+- **Gates**: thêm `npm run check:design` (biến CSS/hex style/contrast); `client:load 0`, `client:idle 2`; CSS ≤ 226 KB; JS ≤ 680 KB.
+- Chi tiết: `tailieu/Ke_hoach_dai_nang_cap_Giao_dien_v6_CATALOG_OASIS.md` · `docs/adr/ADR-0005-v6-catalog-oasis.md`.
+
 ## 1️⃣ ĐÂY LÀ CÁI GÌ?
 
 Hãy tưởng tượng bạn bước vào một **tiệm điện tử bỏ hoang năm 1995** — màn hình CRT còn sáng, băng VHS vẫn quay, và trên tường treo đầy tranh do cộng đồng mạng gửi về từ khắp nơi. Đó chính là LovelyYellowCat: một **tạp chí nghệ thuật số** nơi mọi người đăng tranh Vaporwave, đọc bài viết thẩm mỹ, trò chuyện realtime — và toàn bộ hạ tầng vận hành với **chi phí 0 đồng/tháng**.

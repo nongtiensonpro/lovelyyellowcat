@@ -1,8 +1,8 @@
 {
-  "_comment": "Phase 9 budget gates (ratchet). 2026-12: nới css_total_bytes 195.000 → 226.000 cho trang /ai. 2026-12-27 v6 (ADR-0005): D7 tạm nới css_total_bytes 226.000 → 250.000 cho migration v6 (ratchet lại 226.000 sau Phase 7 nếu đạt); D8 sau Phase 2: client:load 4 → 0, client:idle 6 → 2, bundle_files 43 → 40; gate quét hydration toàn src/ và bỏ comment.",
+  "_comment": "Phase 9 budget gates (ratchet). 2026-12: nới css_total_bytes 195.000 → 226.000 cho trang /ai. 2026-12-27/28 v6 (ADR-0005): D7 tạm 250.000 trong lúc migrate rồi ratchet lại 226.000 sau khi gộp font variable + dọn CSS mồ côi (thực tế ~223 KB); D8: client:load 0, client:idle 2, bundle_files 40; hydration quét toàn src/ bỏ comment.",
   "js_total_bytes": 680000,
   "js_largest_chunk_bytes": 210000,
-  "css_total_bytes": 250000,
+  "css_total_bytes": 226000,
   "hydration": {
     "client:load": 0,
     "client:idle": 2,

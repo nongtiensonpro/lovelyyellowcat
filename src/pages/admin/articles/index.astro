@@ -3,6 +3,7 @@ import AdminLayout from "../../../layouts/AdminLayout.astro";
 import { createSupabaseServerClient } from "../../../lib/supabase";
 import { parsePage, calcPage, buildAdminUrl } from "../../../components/admin/adminTable";
 import { logAdminAction } from "../../../lib/adminAudit";
+import RetroDataGrid from "../../../ui/kernel/RetroDataGrid.astro";
 
 const PAGE_SIZE = 20;
 
@@ -402,8 +403,7 @@ type Row = { [key: string]: unknown };
       <button type="submit" name="action" value="bulk_delete" disabled class="win95-btn bulk-action font-bold text-[10px] py-1 px-2 btn-danger">🗑 BỎ VÀO THÙNG RÁC</button>
     </div>
 
-    <div class="bg-white overflow-x-auto border-2 border-win-dark p-1">
-      <table class="win-table compact">
+    <RetroDataGrid label="Bảng bài viết" compact>
         <thead>
           <tr>
             <th class="w-8 text-center">
@@ -499,8 +499,7 @@ type Row = { [key: string]: unknown };
             })
           )}
         </tbody>
-      </table>
-    </div>
+      </RetroDataGrid>
 
     <script is:inline>
       (function () {

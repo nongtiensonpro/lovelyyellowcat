@@ -5,7 +5,7 @@
 
 export type UiMode = "catalog" | "crt" | "access";
 export type MotionPref = "system" | "on" | "off";
-export type Density = "compact" | "cozy" | "touch";
+export type Density = "compact" | "cozy" | "dense" | "touch";
 export type HeroMode = "canvas" | "video" | "off";
 
 export interface Preferences {

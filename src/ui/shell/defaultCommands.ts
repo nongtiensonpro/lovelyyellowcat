@@ -1,6 +1,11 @@
 // defaultCommands.ts — lệnh mặc định đăng ký cho mọi trang (ADR-0002 §3.5, v6 Phase 2).
 import { registerCommand } from "./commands";
-import { setUiMode, type UiMode } from "../services/preferenceStore";
+import { setUiMode, setPreferences, type UiMode, type Density } from "../services/preferenceStore";
+
+function applyDensity(d: Density) {
+  setPreferences({ density: d });
+  document.documentElement.setAttribute("data-density", d);
+}
 
 function applyMode(mode: UiMode) {
   const w = window as unknown as { __lycSetUiMode?: (m: UiMode) => void };
@@ -25,6 +30,10 @@ export function registerDefaultCommands(): () => void {
     registerCommand({ id: "mode-crt", label: "Bật chế độ CRT", icon: "📺", keywords: ["crt", "scanline", "retro"], action: () => applyMode("crt") }),
     registerCommand({ id: "mode-catalog", label: "Chế độ CATALOG (mặc định)", icon: "📖", keywords: ["catalog", "mặc định"], action: () => applyMode("catalog") }),
     registerCommand({ id: "mode-access", label: "Chế độ ACCESS (tiếp cận)", icon: "♿", keywords: ["access", "a11y", "reduced"], action: () => applyMode("access") }),
+
+    // ── Mật độ (DENSE mode, ADR-0005) ──
+    registerCommand({ id: "density-dense", label: "Chế độ xem DENSE (mật độ cao)", icon: "▦", keywords: ["dense", "dày", "density"], action: () => applyDensity("dense") }),
+    registerCommand({ id: "density-compact", label: "Mật độ COMPACT (mặc định)", icon: "▤", keywords: ["compact", "mặc định", "density"], action: () => applyDensity("compact") }),
   ];
   return () => { for (const u of unsubs) u(); registered = false; };
 }
