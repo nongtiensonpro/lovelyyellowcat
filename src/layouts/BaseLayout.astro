@@ -1,13 +1,12 @@
 ---
 import "../styles/global.css";
-import { createSupabaseServerClient } from "../lib/supabase";
 import HeaderNav from "../components/HeaderNav.astro";
 import BootSplash from "../components/BootSplash.astro";
-import MarqueeTicker from "../components/MarqueeTicker.astro";
 import CassettePlayer from "../components/CassettePlayer.astro";
 import AppShell from "../ui/shell/AppShell.astro";
-import DialogHost from "../ui/wm95/DialogHost";
 import ConsentBanner from "../components/ConsentBanner.astro";
+import AnnouncementSlot from "../components/shell/AnnouncementSlot.astro";
+import MobileTabBar from "../components/shell/MobileTabBar.astro";
 
 interface Props {
   title: string;
@@ -15,14 +14,14 @@ interface Props {
   ogImage?: string;
   canonicalUrl?: string;
   articleJsonLd?: Record<string, unknown>;
-  userProfile?: { role?: string } | null;
+  userProfile?: { id?: string; role?: string; full_name?: string; avatar_url?: string } | null;
   showMarquee?: boolean;
 }
 
 const {
   title,
   description = "Tạp chí nghệ thuật số phong cách Vaporwave cổ điển // A Cybernetic Oasis",
-  ogImage = "https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=1200&h=630&fit=crop",
+  ogImage = "/og-default.svg",
   canonicalUrl,
   articleJsonLd,
   userProfile = null,
@@ -30,46 +29,11 @@ const {
 } = Astro.props;
 
 const currentUrl = canonicalUrl || Astro.url.href;
-
-// ── Thông báo toàn site (WinPopup Station) ──
-// Fetch tối đa 10 announcement active trong hạn, phân loại qua pure module:
-// marquee → LIVE.SYS ticker; banner → dải nổi bật; popup → cửa sổ 1 lần/session.
-import {
-  partitionByType,
-  dismissKey,
-  safeIdToken,
-  accentClassFor,
-  fxClassFor,
-  iconFor,
-  type AnnouncementLike,
-} from "../lib/announcementUtils";
-import AnnouncementPopup from "../components/AnnouncementPopup.astro";
-
-let annPartition: ReturnType<typeof partitionByType> = { marquee: null, banner: null, popup: null };
-try {
-  const annSupabase = createSupabaseServerClient({
-    request: Astro.request,
-    cookies: Astro.cookies,
-  });
-  const { data } = await annSupabase
-    .from("site_announcements")
-    .select("id, title, body, type, is_active, end_at, created_at")
-    .eq("is_active", true)
-    .gt("end_at", new Date().toISOString())
-    .order("created_at", { ascending: false })
-    .limit(10);
-  annPartition = partitionByType((data || []) as AnnouncementLike[]);
-} catch {
-  // Chưa chạy migration upgrade_v3 → bỏ qua
-}
-const { marquee: marqueeAnn, banner: siteAnnouncement, popup: popupAnn } = annPartition;
-// ANNOUNCE.FX v2 — class màu/hiệu ứng cho banner (null → hành vi cũ).
-const bannerAccentClass = siteAnnouncement ? accentClassFor(siteAnnouncement.accent) : "";
-const bannerFxClass = siteAnnouncement ? fxClassFor(siteAnnouncement.fx) : "";
-const bannerHasFx = Boolean(bannerAccentClass || bannerFxClass);
-const bannerIcon = siteAnnouncement ? iconFor(siteAnnouncement) : "🚩";
-const bannerDismissKey = siteAnnouncement ? dismissKey(siteAnnouncement.id) : "";
-const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
+const role: "public" | "auth" | "admin" = userProfile
+  ? userProfile.role === "admin"
+    ? "admin"
+    : "auth"
+  : "public";
 ---
 
 <html lang="vi">
@@ -80,6 +44,7 @@ const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b001a" />
 
     <!-- SEO Canonical -->
     <link rel="canonical" href={currentUrl} />
@@ -111,7 +76,7 @@ const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
       )
     }
 
-    <!-- Google reCAPTCHA Library — Chỉ nạp tại trang gửi tranh KHI người dùng đã đồng ý qua Consent Banner (Tuân thủ Luật 91/2025) -->
+    <!-- Google reCAPTCHA Library — chỉ nạp tại /submit khi người dùng đã đồng ý qua Consent Banner (Luật 91/2025) -->
     {
       Astro.url.pathname.startsWith("/submit") && (
         <script is:inline>
@@ -149,105 +114,20 @@ const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
   >
     <!-- Boot BIOS cho khách lần đầu (1 lần · bỏ qua được · reduced-motion tự ẩn) -->
     <BootSplash />
-    <!-- Skip-to-content: điều hướng bàn phím/screen reader -->
-    <AppShell
-      crt={true}
-      role={Astro.props.userProfile && Astro.props.userProfile.role === "admin"
-        ? "admin"
-        : Astro.props.userProfile
-          ? "auth"
-          : "public"}
-    />
-    <DialogHost client:idle />
+    <!-- AppShell: preload font, FXBootstrap, CRT overlay, một ShellRuntime duy nhất -->
+    <AppShell crt={true} role={role} userId={userProfile?.id ?? null} />
     <a class="skip-link" href="#main-content">⏭ Bỏ qua tới nội dung chính</a>
 
     <!-- Outer Black Page Frame (DESIGN-dell-1996 Enterprise Catalog Style) -->
-    <div class="min-h-screen bg-cosmic-black">
+    <div class="min-h-screen bg-cosmic-black has-mobile-tabs">
       <div
         class="w-full flex flex-col min-h-screen justify-between bg-gradient-to-b from-cosmic-black via-cosmic-deep to-cosmic-black px-2 sm:px-4 md:px-6 lg:px-8 relative z-10"
       >
-        <!-- Top Banner: Marquee Ticker (ưu tiên thông báo type=marquee đang phát) -->
-        {
-          showMarquee && (
-            <div class="mb-3">
-              <MarqueeTicker announcement={marqueeAnn} />
-            </div>
-          )
-        }
-
-        <!-- Thanh điều hướng responsive chuẩn hóa Windows 95 Taskbar -->
+        <!-- Thanh điều hướng responsive -->
         <HeaderNav userProfile={userProfile} />
 
-        <!-- Banner thông báo toàn site (WinPopUp Station) — dismiss theo session -->
-        {
-          siteAnnouncement && (
-            <div
-              id={`ann-banner-${bannerIdToken}`}
-              class="win95-container mb-3 font-retro text-black"
-              role="status"
-              data-dismiss-key={bannerDismissKey}
-            >
-              <div class="flex items-stretch">
-                <div
-                  class="win95-header bg-gradient-to-r from-vapor-orange to-vapor-pink px-3 py-2 flex items-center gap-2 shrink-0"
-                >
-                  <span aria-hidden="true">{bannerIcon}</span>
-                  <span class="font-bold">THÔNG BÁO</span>
-                </div>
-                <div class="flex-1 bg-win-gray px-3 py-2 min-w-0 flex items-center gap-2">
-                  <!-- Có FX: title thành "màn hình CRT mini" nền tối, chữ accent + hiệu ứng -->
-                  {
-                    bannerHasFx ? (
-                      <p
-                        class:list={[
-                          "win95-sunken bg-cosmic-black px-2 py-0.5 text-xs font-bold truncate sm:whitespace-normal flex-1",
-                          bannerAccentClass,
-                          bannerFxClass,
-                        ]}
-                        title={siteAnnouncement.body || siteAnnouncement.title}
-                      >
-                        {siteAnnouncement.title}
-                        {siteAnnouncement.body && (
-                          <span class="hidden md:inline font-normal text-[10px] text-win-light/70">
-                            {" "}— {siteAnnouncement.body}
-                          </span>
-                        )}
-                      </p>
-                    ) : (
-                      <p
-                        class="text-xs font-bold truncate sm:whitespace-normal flex-1"
-                        title={siteAnnouncement.body || siteAnnouncement.title}
-                      >
-                        {siteAnnouncement.title}
-                        {siteAnnouncement.body && (
-                          <span class="hidden md:inline font-normal text-[10px] text-black/70">
-                            {" "}— {siteAnnouncement.body}
-                          </span>
-                        )}
-                      </p>
-                    )
-                  }
-                  <button
-                    type="button"
-                    class="win95-btn px-1.5 py-0 text-[10px] font-bold shrink-0"
-                    data-ann-banner-close
-                    aria-label="Ẩn thông báo này"
-                    style="min-height: 22px; min-width: 22px;"
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            </div>
-          )
-        }
-
-        <!-- Popup thông báo type=popup — một lần mỗi session -->
-        {
-          popupAnn && (
-            <AnnouncementPopup announcement={popupAnn} />
-          )
-        }
+        <!-- Thông báo toàn site (một dải duy nhất, server:defer để không chặn TTFB) -->
+        {showMarquee && <AnnouncementSlot server:defer />}
 
         <!-- Nội dung chính -->
         <main id="main-content" class="flex-grow w-full py-2">
@@ -280,10 +160,10 @@ const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
             <div class="flex flex-wrap items-center gap-3">
               <button
                 id="toggle-crt-btn"
-                class="win95-btn text-[10px] py-0 px-2 font-bold"
-                style="min-height: 22px;"
+                type="button"
+                class="win95-btn text-[10px] py-0 px-2 font-bold min-h-[24px]"
               >
-                📺 CRT: BẬT
+                📺 CRT: TẮT
               </button>
               <a href="/" class="text-link-blue hover:underline font-bold">Trang Chủ</a>
               <span class="text-win-dark">|</span>
@@ -339,8 +219,7 @@ const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
               href="https://github.com/nongtiensonpro/lovelyyellowcat"
               target="_blank"
               rel="noopener noreferrer"
-              class="win95-btn font-bold text-[10px] py-1 px-2.5 flex items-center gap-1.5 text-black no-underline bg-white shrink-0 hover:bg-vapor-yellow/30"
-              style="min-height: 26px;"
+              class="win95-btn font-bold text-[10px] py-1 px-2.5 flex items-center gap-1.5 text-black no-underline bg-white shrink-0 hover:bg-vapor-yellow/30 min-h-[26px]"
             >
               <span>🐙</span> GitHub Repository
             </a>
@@ -372,80 +251,28 @@ const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
               </button>
             </div>
           </div>
-        </footer>
 
-        <!-- Floating Compact Cassette Player Widget on Bottom-Right -->
-        <aside class="fixed bottom-4 right-4 z-40 hidden md:block" aria-label="Audio Player Widget">
-          <CassettePlayer />
-        </aside>
+          <!-- Audio deck: không còn nổi đè nội dung; nằm trong footer, ẩn trên mobile -->
+          <div class="hidden md:flex justify-end bg-win-gray border-t border-win-dark p-2">
+            <div class="w-[240px]">
+              <CassettePlayer />
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
 
-    <!-- Script điều khiển CRT Overlay Toggle -->
-    <script>
-      const crtBtn = document.getElementById("toggle-crt-btn");
-      const crtLayer = document.getElementById("crt-overlay-layer");
-      const crtLine = document.getElementById("crt-animated-line");
-
-      let crtEnabled = localStorage.getItem("vapor_crt_mode") !== "disabled";
-
-      function updateCrtDisplay() {
-        if (crtLayer && crtLine && crtBtn) {
-          if (crtEnabled) {
-            crtLayer.classList.remove("crt-disabled");
-            crtLine.classList.remove("hidden");
-            crtBtn.textContent = "📺 CRT: BẬT";
-          } else {
-            crtLayer.classList.add("crt-disabled");
-            crtLine.classList.add("hidden");
-            crtBtn.textContent = "📺 CRT: TẮT";
-          }
-        }
-      }
-
-      if (crtBtn) {
-        crtBtn.addEventListener("click", () => {
-          crtEnabled = !crtEnabled;
-          localStorage.setItem("vapor_crt_mode", crtEnabled ? "enabled" : "disabled");
-          updateCrtDisplay();
-        });
-      }
-
-      // Khởi tạo trạng thái ban đầu
-      updateCrtDisplay();
-    </script>
+    <!-- Mobile tab bar (chỉ < 768px) -->
+    <MobileTabBar userProfile={userProfile} currentPath={Astro.url.pathname} />
 
     <!-- 🎮 Easter egg: Konami Code → VAPOR MODE -->
-    <script>
+    <script is:inline>
       (function () {
         const SEQUENCE = [
-          "ArrowUp",
-          "ArrowUp",
-          "ArrowDown",
-          "ArrowDown",
-          "ArrowLeft",
-          "ArrowRight",
-          "ArrowLeft",
-          "ArrowRight",
-          "b",
-          "a",
+          "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft",
+          "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a",
         ];
         let progress = 0;
-
-        function showToast(text) {
-          const el = document.createElement("div");
-          el.className = "win95-container";
-          el.style.cssText =
-            "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);" +
-            "z-index:10001;padding:3px;font-family:'MS Sans Serif',Tahoma;font-size:12px;" +
-            "font-weight:bold;color:#000;box-shadow:4px 4px 0 rgba(0,0,0,.6)";
-          el.textContent = text;
-          document.body.appendChild(el);
-          setTimeout(function () {
-            el.remove();
-          }, 2600);
-        }
-
         document.addEventListener("keydown", function (e) {
           const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
           if (key === SEQUENCE[progress]) {
@@ -453,7 +280,7 @@ const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
             if (progress === SEQUENCE.length) {
               progress = 0;
               const on = document.documentElement.classList.toggle("vapor-mode");
-              showToast(on ? "🎮 KONAMI CODE — VAPOR MODE: ON 🌈" : "🎮 VAPOR MODE: OFF");
+              window.dispatchEvent(new CustomEvent("lyc-toast", { detail: { message: on ? "🎮 KONAMI CODE — VAPOR MODE: ON 🌈" : "🎮 VAPOR MODE: OFF" } }));
             }
           } else {
             progress = key === SEQUENCE[0] ? 1 : 0;
@@ -461,33 +288,32 @@ const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
         });
       })();
     </script>
-    <script>
-      // Banner dismiss: sessionStorage theo id announcement (một lần mỗi session).
-      (function () {
-        document.querySelectorAll<HTMLElement>("[data-ann-banner-close]").forEach(function (btn) {
-          const banner = btn.closest<HTMLElement>("[data-dismiss-key]");
-          if (!banner) return;
-          const key = banner.getAttribute("data-dismiss-key") || "";
-          try {
-            if (key && sessionStorage.getItem(key) === "1") {
-              banner.remove();
-              return;
-            }
-          } catch {
-            /* storage bị chặn — vẫn hiện */
-          }
-          btn.addEventListener("click", function () {
-            banner.remove();
-            try {
-              if (key) sessionStorage.setItem(key, "1");
-            } catch {
-              /* ignore */
-            }
-          });
-        });
-      })();
-    </script>
+
     <!-- Consent Management Banner & Privacy Settings Modal (Luật 91/2025) -->
     <ConsentBanner />
+    <script>
+      // Nút CRT duy nhất — đi qua preferenceStore + fxBootstrap (không còn khóa legacy vapor_crt_mode)
+      import { getPreferences, subscribePreferences, type UiMode } from "../ui/services/preferenceStore";
+      import { toast } from "../ui/shell/toastService";
+      const crtBtn = document.getElementById("toggle-crt-btn");
+      function syncCrtBtn() {
+        if (!crtBtn) return;
+        const p = getPreferences();
+        crtBtn.textContent = p.uiMode === "crt" ? "📺 CRT: BẬT" : "📺 CRT: TẮT";
+        crtBtn.setAttribute("aria-pressed", p.uiMode === "crt" ? "true" : "false");
+      }
+      crtBtn?.addEventListener("click", () => {
+        const next: UiMode = getPreferences().uiMode === "crt" ? "catalog" : "crt";
+        const w = window as unknown as { __lycSetUiMode?: (m: UiMode) => void };
+        w.__lycSetUiMode?.(next);
+      });
+      subscribePreferences(syncCrtBtn);
+      // Konami toast đi qua toastService (một hệ thông báo duy nhất)
+      window.addEventListener("lyc-toast", (e) => {
+        const msg = (e as CustomEvent<{ message?: string }>).detail?.message;
+        if (msg) toast(msg, "info");
+      });
+      syncCrtBtn();
+    </script>
   </body>
 </html>

@@ -251,88 +251,43 @@ type Row = { [key: string]: unknown };
 </BaseLayout>
 
 <script>
-  // ─── Hero Background Controller: chu kỳ CANVAS → VIDEO → OFF ───
+  import { getPreferences, setHeroMode, subscribePreferences, type HeroMode } from "../ui/services/preferenceStore";
+  // Hero Background Controller: CANVAS -> VIDEO -> OFF qua preferenceStore.heroMode (ADR-0005, bo khoa legacy hero-video-paused)
   (function initHeroVideo() {
-    const video = document.getElementById("hero-video-bg") as HTMLVideoElement;
+    const video = document.getElementById("hero-video-bg") as HTMLVideoElement | null;
     const toggleBtn = document.getElementById("hero-video-toggle");
     if (!video || !toggleBtn) return;
-
-    function mode(): "canvas" | "video" | "off" {
-      const v = localStorage.getItem("hero-video-paused");
-      if (v === "video") return "video";
-      if (v === "off") return "off";
-      return "canvas";
-    }
-
+    const isMobile = () => window.matchMedia("(max-width: 767px)").matches;
     function apply() {
-      const m = mode();
-      if (m === "video") {
+      const m = getPreferences().heroMode;
+      const fx = document.documentElement.getAttribute("data-fx") || "medium";
+      const canVideo = !isMobile() && fx !== "off" && fx !== "low" && m === "video";
+      if (canVideo) {
         video.style.opacity = "0.35";
         video.play().catch(() => {});
-        toggleBtn.textContent = "📼 VHS: ON";
+        toggleBtn.textContent = "VHS: ON";
       } else {
         video.pause();
         video.style.opacity = "0";
-        toggleBtn.textContent = m === "off" ? "🎨 FX: OFF" : "📼 VHS: OFF";
+        toggleBtn.textContent = m === "off" ? "FX: OFF" : "VHS: OFF";
       }
       window.dispatchEvent(new CustomEvent("lyc-hero-mode"));
     }
-
     toggleBtn.addEventListener("click", () => {
-      const m = mode();
-      const next = m === "canvas" ? "video" : m === "video" ? "off" : "canvas";
-      localStorage.setItem("hero-video-paused", next);
+      const m = getPreferences().heroMode;
+      const next: HeroMode = m === "canvas" ? "video" : m === "video" ? "off" : "canvas";
+      setHeroMode(next);
       apply();
     });
-
-    // Save-Data: không bao giờ giữ chế độ video nặng
-    const connection = (navigator as { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
-    if (connection?.saveData && mode() === "video") {
-      localStorage.setItem("hero-video-paused", "canvas");
-    }
-
+    subscribePreferences(apply);
     apply();
-
-    // Video tạm dừng khi hero cuộn khỏi viewport
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(
-        ([entry]) => {
-          if (mode() !== "video") return;
-          if (!entry.isIntersecting) video.pause();
-          else video.play().catch(() => {});
-        },
-        { threshold: 0.1 }
-      ).observe(video.closest("section") || video);
+      new IntersectionObserver(([entry]) => {
+        if (getPreferences().heroMode !== "video") return;
+        if (!entry.isIntersecting) video.pause();
+        else if (!isMobile() && getPreferences().heroMode === "video") video.play().catch(() => {});
+      }, { threshold: 0.1 }).observe(video.closest("section") || video);
     }
   })();
 </script>
-
-    <!-- v5 Phase 2: hero video policy dựa trên preference + capability (ADR-0003) -->
-    <script>
-      (function () {
-        try {
-          // computeFxLevel (duplicated inline để tránh import build)
-          const STORAGE_KEY = "lyc_prefs_v1";
-          let parsed = null;
-          try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) parsed = JSON.parse(raw); } catch {}
-          const uiMode = (parsed && parsed.uiMode) || "catalog";
-          const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          let saveData = false;
-          const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-          if (conn) saveData = conn.saveData || false;
-          const fxOff = uiMode === "access" || reducedMotion || saveData;
-          const videoEl = document.getElementById("hero-video-bg");
-          if (!videoEl) return;
-          if (fxOff) {
-            videoEl.style.display = "none";
-          } else {
-            videoEl.style.display = "";
-            const play = videoEl.play ? videoEl.play() : Promise.resolve();
-            if (play) { play.catch(function() {}); }
-          }
-        } catch {
-          // graceful degradation: video hiện với preload mặc định
-        }
-      })();
-    </script>
 

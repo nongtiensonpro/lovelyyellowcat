@@ -1,0 +1,64 @@
+---
+// MobileTabBar.astro — thanh tab dưới cho mobile (<768px), ADR-0005 v6 Phase 2.
+// 5 mục: Trang chủ / Triển lãm / Tạp chí / AI / Thêm (sheet dùng Popover API, không cần JS).
+interface Props {
+  currentPath?: string;
+  userProfile?: { id?: string; role?: string; full_name?: string } | null;
+}
+const { currentPath = "/", userProfile = null } = Astro.props;
+const isAdmin = userProfile?.role === "admin" || userProfile?.role === "editor";
+const isActive = (href: string) =>
+  href === "/" ? currentPath === "/" : currentPath === href || currentPath.startsWith(href + "/");
+const tabs = [
+  { href: "/", icon: "🏠", label: "Trang chủ" },
+  { href: "/gallery", icon: "🖼️", label: "Triển lãm" },
+  { href: "/articles", icon: "📰", label: "Tạp chí" },
+  { href: "/ai", icon: "🐱", label: "AI" },
+];
+---
+
+<nav class="mobile-tabbar md:hidden" aria-label="Điều hướng chính (di động)">
+  {tabs.map((t) => (
+    <a
+      href={t.href}
+      class:list={["mobile-tab", isActive(t.href) && "is-active"]}
+      aria-current={isActive(t.href) ? "page" : undefined}
+    >
+      <span aria-hidden="true" class="mobile-tab-icon">{t.icon}</span>
+      <span class="mobile-tab-label">{t.label}</span>
+    </a>
+  ))}
+  <button type="button" class="mobile-tab" popovertarget="mobile-more-sheet" aria-controls="mobile-more-sheet">
+    <span aria-hidden="true" class="mobile-tab-icon">☰</span>
+    <span class="mobile-tab-label">Thêm</span>
+  </button>
+
+  <div id="mobile-more-sheet" popover class="mobile-more-sheet win95-container font-retro text-black">
+    <div class="win95-header mb-2">
+      <span>LOVELY_YELLOW_CAT.EXE — MENU</span>
+      <button type="button" class="win95-btn px-1.5 py-0 text-[10px] font-bold min-h-[24px]" popovertarget="mobile-more-sheet" popovertargetaction="hide" aria-label="Đóng menu">✕</button>
+    </div>
+    <nav class="mobile-more-links" aria-label="Liên kết thêm">
+      <a href="/submit" class="win95-btn min-h-[44px] px-3 py-2 text-black no-underline font-bold flex items-center gap-2">🎨 Gửi tranh</a>
+      <a href="/artists" class="win95-btn min-h-[44px] px-3 py-2 text-black no-underline font-bold flex items-center gap-2">👥 Nghệ sĩ</a>
+      <a href="/favorites" class="win95-btn min-h-[44px] px-3 py-2 text-black no-underline font-bold flex items-center gap-2">💜 Yêu thích</a>
+      <a href="/bookmarks" class="win95-btn min-h-[44px] px-3 py-2 text-black no-underline font-bold flex items-center gap-2">🔖 Bài đã lưu</a>
+      <a href="/about" class="win95-btn min-h-[44px] px-3 py-2 text-black no-underline font-bold flex items-center gap-2">🛰️ Hệ thống</a>
+      {isAdmin && (
+        <a href="/admin" class="win95-btn min-h-[44px] px-3 py-2 text-black no-underline font-bold flex items-center gap-2">⚙️ Quản trị</a>
+      )}
+      {userProfile ? (
+        <>
+          <a href={`/profile/${userProfile.id}`} class="win95-btn min-h-[44px] px-3 py-2 text-black no-underline font-bold flex items-center gap-2">👤 Hồ sơ</a>
+          <form action="/api/auth/signout" method="POST" class="m-0">
+            <button type="submit" class="win95-btn min-h-[44px] w-full px-3 py-2 text-black font-bold flex items-center gap-2">🚪 Đăng xuất</button>
+          </form>
+        </>
+      ) : (
+        <a href="/api/auth/signin" class="win95-btn min-h-[44px] px-3 py-2 text-black no-underline font-bold flex items-center gap-2 bg-white">🔑 Đăng nhập</a>
+      )}
+      <button type="button" data-shell-action="search" class="win95-btn min-h-[44px] px-3 py-2 text-black font-bold flex items-center gap-2">🔍 Tìm kiếm (Ctrl+K)</button>
+    </nav>
+    <p class="mt-2 text-center text-[10px] text-win-dark">LovelyYellowCat · Vaporwave Art Journal</p>
+  </div>
+</nav>

@@ -310,3 +310,23 @@ html.vapor-mode body {
     animation: none;
   }
 }
+
+/* v6 (ADR-0005): CRT overlay chi hien o che do CRT; catalog/access sach scanline */
+html:not([data-ui-mode="crt"]) .crt-overlay,
+html:not([data-ui-mode="crt"]) .crt-scanline-animated {
+  display: none;
+}
+
+/* FXBudget: off tat toan bo animation/transition; low tat hieu ung nang */
+html[data-fx="off"] *,
+html[data-fx="off"] *::before,
+html[data-fx="off"] *::after {
+  animation: none !important;
+  transition-duration: 0s !important;
+}
+html[data-fx="off"] .crt-overlay,
+html[data-fx="off"] .crt-scanline-animated,
+html[data-fx="low"] .crt-overlay,
+html[data-fx="low"] .crt-scanline-animated {
+  display: none !important;
+}

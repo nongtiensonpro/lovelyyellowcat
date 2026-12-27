@@ -26,7 +26,10 @@ export function countHydration(srcRoot) {
       const st = statSync(p);
       if (st.isDirectory()) walk(p);
       else if (name.endsWith(".astro")) {
-        const text = readFileSync(p, "utf-8");
+        // bỏ comment để không đếm directive trong chú thích
+        const text = readFileSync(p, "utf-8")
+          .replace(/<!--[\s\S]*?-->/g, "")
+          .replace(/^\s*\/\/[^\n]*/gm, "");
         for (const k of Object.keys(hyd)) {
           hyd[k] += (text.match(new RegExp(k.replace(":", "\\:"), "g")) || []).length;
         }

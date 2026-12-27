@@ -1,50 +1,47 @@
 ---
-// AppShell.astro — shell policy chung cho public + admin (kế hoạch §3.2, ADR-0003).
+// AppShell.astro — shell policy chung cho public + admin (ADR-0005: một island ShellRuntime duy nhất).
 // Mount bằng cách đặt <AppShell /> trong <head> + sau <body> của layout.
-// Tự gắn: preconnect font, font link, FXBootstrap (early), CRT overlay, DialogHost, SkipLink.
-import DialogHost from "../wm95/DialogHost";
-import { CommandPalette } from "./CommandPalette";
-import { WMHost } from "../wm95/WMHost";
-import "./defaultCommands"; // side-effect: tự đăng ký lệnh Ctrl+K
+// Tự gắn: preload font nội bộ, FXBootstrap (early), CRT overlay, ShellRuntime (palette + dialog + toast + notifications + WM admin).
+import { ShellRuntime } from "./ShellRuntime";
 import { FM_FONT_PRELOADS } from "./fonts";
 import { CRT_ENABLED_DEFAULT } from "./crt";
-// Side-effect: đăng ký FXBootstrap. Vite sẽ bundle nó vào trong client.js,
-// nhưng inline <script> sẽ chạy nó synchronously ở đầu trang — chống FOUC.
+// Side-effect: đăng ký FXBootstrap. Vite bundle vào client.js; inline <script> chạy đồng bộ ở đầu trang — chống FOUC.
 import "./fxBootstrap";
 
 interface Props {
-  /** Có dùng CRT overlay không (admin/desktop có thể tắt). Mặc định bật để giữ bản sắc. */
+  /** Có render lớp CRT overlay không (chỉ hiện khi data-ui-mode="crt"). */
   crt?: boolean;
-  /** Có mount DialogHost island không (mặc định: 2 layout cần). */
-  dialogHost?: boolean;
   /** Tiêu đề trang (chỉ dùng cho skip link / a11y debug). */
   title?: string;
   /** Vai trò người dùng hiện tại — lọc command palette theo quyền. */
   role?: "public" | "auth" | "admin";
+  /** id người dùng (cho NotificationCenter) — không bắt buộc. */
+  userId?: string | null;
+  /** Có mount WMHost (cửa sổ WM/95) không — chỉ admin / cửa sổ tiện ích. */
+  wm?: boolean;
 }
 
-const { crt = CRT_ENABLED_DEFAULT, dialogHost = true, title = "", role = "public" } = Astro.props;
+const { crt = CRT_ENABLED_DEFAULT, title = "", role = "public", userId = null, wm = false } = Astro.props;
 ---
 <!-- =================== <head> injections =================== -->
 {FM_FONT_PRELOADS.map((href) => (
   <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
 ))}
-<!-- v5: chạy sớm để chống FOUC cho ui-mode + FX level -->
+<!-- v6: chạy sớm để chống FOUC cho ui-mode + FX level + hero mode -->
 <script>import "../shell/fxBootstrap";</script>
 
-<!-- =================== CRT overlay (bật/tắt qua data-attr) =================== -->
+<!-- =================== CRT overlay (chỉ hiện ở data-ui-mode="crt") =================== -->
 {crt && (
-  <div id="crt-overlay-layer" class="crt-overlay" data-ui-mode-active="" aria-hidden="true">
-    <div class="crt-scanlines"></div>
-    <div class="crt-vignette"></div>
-  </div>
-  <div id="crt-animated-line" class="crt-scanline-animated" data-ui-mode-active="" aria-hidden="true"></div>
+  <>
+    <div id="crt-overlay-layer" class="crt-overlay" data-ui-mode-active="" aria-hidden="true">
+      <div class="crt-scanlines"></div>
+      <div class="crt-vignette"></div>
+    </div>
+    <div id="crt-animated-line" class="crt-scanline-animated" data-ui-mode-active="" aria-hidden="true"></div>
+  </>
 )}
 
-<!-- =================== Skip link + Dialog host =================== -->
+<!-- =================== Skip link + một ShellRuntime duy nhất =================== -->
 {title && <a class="skip-link" href="#main-content">⏭ Bỏ qua tới nội dung chính</a>}
-{dialogHost && <DialogHost client:idle />}
-<CommandPalette client:idle role={role} />
-<WMHost client:idle />
-<script>import "./defaultCommands";</script>
+<ShellRuntime client:idle role={role} userId={userId} wm={wm} />
 <script>import "./telemetryBootstrap";</script>

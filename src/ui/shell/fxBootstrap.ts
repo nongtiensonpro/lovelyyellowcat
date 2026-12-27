@@ -17,6 +17,8 @@ import { computeFxLevel, readCapability, fxLevelToClass } from "../services/fxAb
   document.documentElement.style.setProperty("--user-font-scale", String(p.fontScale));
   // 3) density
   document.documentElement.setAttribute("data-density", p.density);
+  // 3b) hero mode (thay khóa legacy hero-video-paused — ADR-0005)
+  document.documentElement.setAttribute("data-hero-mode", p.heroMode);
   // 4) FXBudget level
   const level = computeFxLevel({
     uiMode: p.uiMode,
@@ -32,6 +34,8 @@ import { computeFxLevel, readCapability, fxLevelToClass } from "../services/fxAb
     setUiMode(m);
     const next = getPreferences();
     document.documentElement.setAttribute("data-ui-mode", next.uiMode);
+    document.documentElement.setAttribute("data-hero-mode", next.heroMode);
+    document.documentElement.style.setProperty("--user-font-scale", String(next.fontScale));
     const nextLevel = computeFxLevel({
       uiMode: next.uiMode,
       motionPref: next.motion,

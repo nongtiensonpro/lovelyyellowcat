@@ -21,6 +21,7 @@
 
     const section = canvas.closest("section");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fxIsLow = () => document.documentElement.getAttribute("data-fx") === "low";
 
     let W = 0, H = 0, dpr = 1;
     let stars = [];
@@ -31,11 +32,12 @@
     let last = performance.now();
 
     function currentMode() {
-      try {
-        const v = localStorage.getItem("hero-video-paused");
-        if (v === "video") return "video";
-        if (v === "off") return "off";
-      } catch {}
+      // v6 (ADR-0005): doc preference qua data-hero-mode; ton trong FXBudget
+      const fx = document.documentElement.getAttribute("data-fx") || "medium";
+      if (fx === "off") return "off";
+      const v = document.documentElement.getAttribute("data-hero-mode");
+      if (v === "video") return "video";
+      if (v === "off") return "off";
       return "canvas";
     }
 
@@ -172,7 +174,8 @@
         currentMode() === "canvas" &&
         inViewport &&
         !document.hidden &&
-        !reducedMotion;
+        !reducedMotion &&
+        !fxIsLow();
 
       if (shouldRun && !running) {
         running = true;
@@ -197,6 +200,7 @@
     }
 
     window.addEventListener("lyc-hero-mode", syncState);
+    window.addEventListener("lyc-fx-change", syncState);
     window.addEventListener("storage", syncState);
     document.addEventListener("visibilitychange", syncState);
 

@@ -5,7 +5,7 @@
 <!-- Consent Banner Floating Window (Mặc định ẩn, client script sẽ kiểm tra localStorage) -->
 <div
   id="privacy-consent-banner"
-  class="fixed bottom-3 left-3 right-3 sm:left-6 sm:right-auto sm:max-w-xl z-50 font-retro text-black hidden"
+  class="fixed bottom-3 left-3 right-3 sm:left-6 sm:right-auto sm:max-w-md z-50 font-retro text-black hidden"
   role="region"
   aria-label="Thông báo chấp thuận dữ liệu cá nhân"
 >
@@ -19,14 +19,14 @@
     </div>
 
     <!-- Content Body -->
-    <div class="p-3 text-xs space-y-2.5 bg-white border border-win-dark m-1">
+    <div class="p-2 text-[11px] space-y-1.5 bg-white border border-win-dark m-1">
       <div class="flex items-start gap-2">
         <span class="text-2xl shrink-0">🛡️</span>
         <div class="space-y-1">
           <p class="font-bold text-[11px] uppercase text-black">
             Lựa chọn quyền riêng tư & Dữ liệu kỹ thuật
           </p>
-          <p class="text-[11px] leading-relaxed text-win-dark">
+          <p class="text-[10px] leading-snug text-win-dark">
             LovelyYellowCat chỉ thu thập dữ liệu kỹ thuật khi có sự chấp thuận chủ động của bạn:
             <strong>Google reCAPTCHA</strong> (chống bot spam tại form gửi bài) và <strong>Telemetry</strong> (đo lường hiệu năng Web Vitals không chứa PII).
             Xem chi tiết tại <a href="/privacy" class="text-link-blue underline font-bold" target="_blank">Chính Sách Quyền Riêng Tư</a>.
@@ -38,19 +38,19 @@
       <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-win-dark/30">
         <button
           id="consent-accept-all-btn"
-          class="win95-btn bg-vapor-green/20 text-black font-bold text-[11px] px-3 py-1 flex items-center gap-1 hover:bg-vapor-green/40"
+          class="win95-btn bg-vapor-green/20 text-black font-bold text-[10px] px-2 py-1 flex items-center gap-1 hover:bg-vapor-green/40 min-h-[28px]"
         >
           ✅ Đồng ý tất cả
         </button>
         <button
           id="consent-customize-btn"
-          class="win95-btn bg-win-gray text-black font-bold text-[11px] px-2.5 py-1 hover:bg-win-light"
+          class="win95-btn bg-win-gray text-black font-bold text-[10px] px-2 py-1 hover:bg-win-light min-h-[28px]"
         >
           ⚙️ Tùy chỉnh
         </button>
         <button
           id="consent-essential-only-btn"
-          class="win95-btn bg-win-gray text-black font-normal text-[11px] px-2.5 py-1 text-win-dark hover:bg-win-light"
+          class="win95-btn bg-win-gray text-black font-normal text-[10px] px-2 py-1 text-win-dark hover:bg-win-light min-h-[28px]"
         >
           Chỉ chấp nhận thiết yếu
         </button>

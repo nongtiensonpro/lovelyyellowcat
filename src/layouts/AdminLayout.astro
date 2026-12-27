@@ -14,7 +14,7 @@ interface NavItem {
 
 interface Props {
   title: string;
-  userProfile?: { role?: string } | null;
+  userProfile?: { id?: string; role?: string } | null;
   activePath?: string;
 }
 
@@ -67,7 +67,7 @@ const crumbSection = activeItem?.section || "MISSION_CONTROL";
     <meta name="robots" content="noindex, nofollow" />
   </head>
   <body class="min-h-screen text-white font-body antialiased bg-cosmic-black">
-<AppShell crt={true} dialogHost={true} role={isAdmin ? "admin" : "auth"} />
+<AppShell crt={true} role={isAdmin ? "admin" : "auth"} userId={userProfile?.id ?? null} wm={true} />
     <a class="skip-link" href="#admin-main">⏭ Bỏ qua tới nội dung chính</a>
 
     <div class="min-h-screen flex flex-col bg-cosmic-black">

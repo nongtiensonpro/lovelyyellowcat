@@ -10,7 +10,7 @@ describe("ui-gates helper (ADR-0005)", () => {
     try {
       mkdirSync(join(root, "pages"), { recursive: true });
       mkdirSync(join(root, "components"), { recursive: true });
-      writeFileSync(join(root, "pages", "a.astro"), '<A client:load /><B client:visible />');
+      writeFileSync(join(root, "pages", "a.astro"), '<A client:load /><B client:visible />\n// comment client:idle should not count');
       writeFileSync(join(root, "components", "Header.astro"), '<S client:load /><S client:load /><N client:idle />');
       const h = countHydration(root);
       expect(h["client:load"]).toBe(3);

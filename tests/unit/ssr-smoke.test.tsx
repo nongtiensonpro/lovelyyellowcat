@@ -6,7 +6,8 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { renderToString } from "react-dom/server";
 import { WMHost } from "../../src/ui/wm95/WMHost";
 import { DialogHost } from "../../src/ui/wm95/DialogHost";
-import { CommandPalette } from "../../src/ui/shell/CommandPalette";
+import { SystemPalette } from "../../src/ui/shell/SystemPalette";
+import { ShellRuntime } from "../../src/ui/shell/ShellRuntime";
 
 describe("SSR smoke — islands phải render được trên server", () => {
   it("WMHost render không throw (useSyncExternalStore có getServerSnapshot)", () => {
@@ -17,9 +18,13 @@ describe("SSR smoke — islands phải render được trên server", () => {
     const html = renderToString(React.createElement(DialogHost));
     expect(typeof html).toBe("string");
   });
-  it("CommandPalette render không throw (trả null khi đóng)", () => {
-    const html = renderToString(React.createElement(CommandPalette, { role: "public" }));
-    expect(html).toBe(""); // palette đóng => không render gì
+  it("SystemPalette render không throw (trả null khi đóng)", () => {
+    const html = renderToString(React.createElement(SystemPalette, { role: "public", open: false, onOpen: () => {}, onClose: () => {} }));
+    expect(html).toBe("");
+  });
+  it("ShellRuntime render không throw", () => {
+    const html = renderToString(React.createElement(ShellRuntime, { role: "public" }));
+    expect(typeof html).toBe("string");
   });
 });
 

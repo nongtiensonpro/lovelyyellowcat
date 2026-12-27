@@ -1,0 +1,119 @@
+---
+// AnnouncementSlot.astro — dải thông báo toàn site, render bằng server island (server:defer)
+// để layout không phải await Supabase trước khi in HTML (ADR-0005 v6 Phase 2).
+// Chỉ hiển thị MỘT dải theo ưu tiên: popup > banner > marquee.
+import { createSupabaseServerClient } from "../../lib/supabase";
+import {
+  partitionByType,
+  dismissKey,
+  safeIdToken,
+  accentClassFor,
+  fxClassFor,
+  iconFor,
+  type AnnouncementLike,
+} from "../../lib/announcementUtils";
+import AnnouncementPopup from "../AnnouncementPopup.astro";
+import MarqueeTicker from "../MarqueeTicker.astro";
+
+let annPartition: ReturnType<typeof partitionByType> = { marquee: null, banner: null, popup: null };
+try {
+  const supabase = createSupabaseServerClient({ request: Astro.request, cookies: Astro.cookies });
+  const { data } = await supabase
+    .from("site_announcements")
+    .select("id, title, body, type, is_active, end_at, created_at")
+    .eq("is_active", true)
+    .gt("end_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .limit(10);
+  annPartition = partitionByType((data || []) as AnnouncementLike[]);
+} catch {
+  // Chưa chạy migration hoặc lỗi mạng — không có thông báo
+}
+const { marquee: marqueeAnn, banner: siteAnnouncement, popup: popupAnn } = annPartition;
+const bannerAccentClass = siteAnnouncement ? accentClassFor(siteAnnouncement.accent) : "";
+const bannerFxClass = siteAnnouncement ? fxClassFor(siteAnnouncement.fx) : "";
+const bannerHasFx = Boolean(bannerAccentClass || bannerFxClass);
+const bannerIcon = siteAnnouncement ? iconFor(siteAnnouncement) : "🚩";
+const bannerDismissKey = siteAnnouncement ? dismissKey(siteAnnouncement.id) : "";
+const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
+---
+{popupAnn ? (
+  <AnnouncementPopup announcement={popupAnn} />
+) : siteAnnouncement ? (
+  <div
+    id={`ann-banner-${bannerIdToken}`}
+    class="win95-container mb-3 font-retro text-black"
+    role="status"
+    data-dismiss-key={bannerDismissKey}
+  >
+    <div class="flex items-stretch">
+      <div class="win95-header bg-gradient-to-r from-vapor-orange to-vapor-pink px-3 py-2 flex items-center gap-2 shrink-0">
+        <span aria-hidden="true">{bannerIcon}</span>
+        <span class="font-bold">THÔNG BÁO</span>
+      </div>
+      <div class="flex-1 bg-win-gray px-3 py-2 min-w-0 flex items-center gap-2">
+        {bannerHasFx ? (
+          <p
+            class:list={[
+              "win95-sunken bg-cosmic-black px-2 py-0.5 text-xs font-bold truncate sm:whitespace-normal flex-1",
+              bannerAccentClass,
+              bannerFxClass,
+            ]}
+            title={siteAnnouncement.body || siteAnnouncement.title}
+          >
+            {siteAnnouncement.title}
+            {siteAnnouncement.body && (
+              <span class="hidden md:inline font-normal text-[10px] text-win-light/70"> — {siteAnnouncement.body}</span>
+            )}
+          </p>
+        ) : (
+          <p class="text-xs font-bold truncate sm:whitespace-normal flex-1" title={siteAnnouncement.body || siteAnnouncement.title}>
+            {siteAnnouncement.title}
+            {siteAnnouncement.body && (
+              <span class="hidden md:inline font-normal text-[10px] text-black/70"> — {siteAnnouncement.body}</span>
+            )}
+          </p>
+        )}
+        <button
+          type="button"
+          class="win95-btn px-1.5 py-0 text-[10px] font-bold shrink-0 min-h-[24px] min-w-[24px]"
+          data-ann-banner-close
+          aria-label="Ẩn thông báo này"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
+) : marqueeAnn ? (
+  <div class="mb-3">
+    <MarqueeTicker announcement={marqueeAnn} />
+  </div>
+) : null}
+
+<script>
+  // Banner dismiss: sessionStorage theo id announcement (một lần mỗi session).
+  (function () {
+    document.querySelectorAll<HTMLElement>("[data-ann-banner-close]").forEach(function (btn) {
+      const banner = btn.closest<HTMLElement>("[data-dismiss-key]");
+      if (!banner) return;
+      const key = banner.getAttribute("data-dismiss-key") || "";
+      try {
+        if (key && sessionStorage.getItem(key) === "1") {
+          banner.remove();
+          return;
+        }
+      } catch {
+        /* storage bị chặn — vẫn hiện */
+      }
+      btn.addEventListener("click", function () {
+        banner.remove();
+        try {
+          if (key) sessionStorage.setItem(key, "1");
+        } catch {
+          /* ignore */
+        }
+      });
+    });
+  })();
+</script>
