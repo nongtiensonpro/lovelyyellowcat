@@ -12,7 +12,7 @@ const allow = JSON.parse(readFileSync(join(ROOT, "src", "ui", "tokens", "token-a
 
 // Màu token hợp lệ (primitives.color values) — hex nằm trong đây không tính violation
 const primitives = JSON.parse(readFileSync(join(ROOT, "src", "ui", "tokens", "primitives.json"), "utf8"));
-const TOKEN_VALUES = new Set(Object.values(primitives.color).map((c) => c.value.toLowerCase()));
+const TOKEN_VALUES = new Set(Object.values(primitives.color).map((c) => String(c.$value ?? c.value).toLowerCase()));
 
 const HEX = /#[0-9a-fA-F]{3,8}\b/g;
 

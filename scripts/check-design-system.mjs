@@ -36,6 +36,8 @@ const styleHex = [];
 for (const f of files) {
   const rel = relative(ROOT, f).replaceAll("\\", "/");
   let text = readFileSync(f, "utf8");
+  // bỏ comment để không bắt nhầm var(...) trong chú thích
+  text = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/[^\n]*/gm, "").replace(/<!--[\s\S]*?-->/g, "");
   if (extname(f) === ".css") {
     for (const m of text.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)) declared.add(m[1]);
   }
@@ -43,7 +45,8 @@ for (const f of files) {
     // Khai báo --x trong <style> và trong style="" / JS setProperty
     for (const m of text.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)) declared.add(m[1]);
     for (const m of text.matchAll(/setProperty\(\s*["'](--[a-zA-Z0-9_-]+)["']/g)) declared.add(m[1]);
-    for (const block of text.match(/<style\b[^>]*>[\s\S]*?<\/style>/g) || []) {
+    const rawForStyle = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const block of rawForStyle.match(/<style\b[^>]*>[\s\S]*?<\/style>/g) || []) {
       const hexes = block.match(/#[0-9a-fA-F]{3,8}\b/g) || [];
       if (hexes.length) styleHex.push({ file: rel, hex: hexes.length });
     }
@@ -77,7 +80,10 @@ const lum = ([r, g, b]) => {
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 };
 const ratio = (a, b) => { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
-const colorVal = (name) => primitives.color?.[name]?.value;
+const colorVal = (name) => {
+  const def = primitives.color?.[name];
+  return def ? (def.$value ?? def.value) : undefined;
+};
 const PAIRS = [
   ["content-primary", "surface-page", 4.5],
   ["content-primary", "surface-panel", 4.5],

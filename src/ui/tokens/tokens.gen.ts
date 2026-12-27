@@ -73,6 +73,17 @@ export const COLOR_TOKENS = {
   winFace: "var(--color-win-face)",
 } as const;
 
+export const FONT_TOKENS = {
+  pixel: "var(--font-pixel)",
+  terminal: "var(--font-terminal)",
+  body: "var(--font-body)",
+  system: "var(--font-system)",
+  retro: "var(--font-retro)",
+  display: "var(--font-display)",
+  reading: "var(--font-reading)",
+  ui: "var(--font-ui)",
+} as const;
+
 export const Z_INDEX = {
   base: "var(--z-index-base)" as const,
   raised: "var(--z-index-raised)" as const,

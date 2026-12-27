@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "schema": "lyc.tokens.semantic/1",
+    "schema": "lyc.tokens.semantic/2",
     "note": "Roles mà component được phép dùng. Ref: ADR-0001."
   },
   "modes": [
@@ -98,6 +98,31 @@
       "catalog": "subtle",
       "crt": "hero",
       "access": "none"
+    },
+    "focus-ring": {
+      "catalog": "vaporBlue",
+      "crt": "vaporBlue",
+      "access": "vaporBlue"
+    },
+    "overlay-backdrop": {
+      "catalog": "cosmicBlack",
+      "crt": "cosmicBlack",
+      "access": "cosmicBlack"
+    },
+    "border-strong": {
+      "catalog": "winDarkest",
+      "crt": "winDarkest",
+      "access": "winDarkest"
+    },
+    "border-subtle": {
+      "catalog": "winDark",
+      "crt": "winDark",
+      "access": "winDark"
+    },
+    "status-info": {
+      "catalog": "vaporBlue",
+      "crt": "vaporBlue",
+      "access": "vaporBlue"
     }
   }
 }

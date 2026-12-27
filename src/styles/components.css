@@ -1,0 +1,734 @@
+/* ══════════════════════════════════════════
+   HỆ THỐNG KHUNG CỬA SỔ WIN95 CHUẨN
+   ══════════════════════════════════════════ */
+.win95-window {
+  background: var(--color-win-gray);
+  padding: 3px;
+  box-shadow:
+    inset -1px -1px 0 var(--color-win-darkest),
+    inset 1px 1px 0 var(--color-win-light),
+    inset -2px -2px 0 var(--color-win-dark),
+    inset 2px 2px 0 var(--color-win-gray);
+}
+
+.win95-container {
+  background-color: var(--color-win-gray);
+  box-shadow:
+    inset -1px -1px 0 var(--color-win-darkest),
+    inset 1px 1px 0 var(--color-win-light),
+    inset -2px -2px 0 var(--color-win-dark),
+    inset 2px 2px 0 var(--color-win-gray);
+  padding: 3px;
+}
+
+.win95-header {
+  background: linear-gradient(to right, var(--color-win-titlebar), #1084d0);
+  color: var(--color-win-titletext);
+  font-family: var(--font-retro);
+  font-weight: bold;
+  font-size: 11px;
+  padding: 3px 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+
+.win95-header-inactive {
+  background: #808080;
+  color: #c0c0c0;
+}
+
+.win95-menubar {
+  display: flex;
+  gap: 0;
+  font: 11px var(--font-retro);
+  color: var(--color-text-on-win);
+  padding: 2px 0;
+  border-bottom: 1px solid var(--color-win-dark);
+  background: var(--color-win-gray);
+}
+
+.win95-menubar span,
+.win95-menubar a {
+  padding: 2px 8px;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.win95-menubar span:hover,
+.win95-menubar a:hover {
+  background: var(--color-win-titlebar);
+  color: #ffffff;
+}
+
+.win95-statusbar {
+  font: 11px var(--font-retro);
+  color: var(--color-text-on-win);
+  padding: 2px 4px;
+  border-top: 1px solid var(--color-win-dark);
+  display: flex;
+  gap: 6px;
+  background: var(--color-win-gray);
+  align-items: center;
+}
+
+.win95-statusbar-panel {
+  padding: 1px 6px;
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-dark),
+    inset -1px -1px 0 var(--color-win-light);
+  font-size: 10px;
+}
+
+/* Biến thể Vapor Neon Window */
+.vapor-window {
+  background: var(--color-cosmic-deep);
+  border: 1px solid var(--color-vapor-purple);
+  box-shadow:
+    0 0 10px rgba(185, 103, 255, 0.3),
+    0 0 30px rgba(185, 103, 255, 0.1),
+    inset 0 0 20px rgba(11, 0, 26, 0.8);
+}
+
+.vapor-window .win95-header {
+  background: linear-gradient(135deg, var(--color-vapor-purple), var(--color-vapor-pink));
+  color: #ffffff;
+}
+
+/* Nút chuẩn Win95 */
+.win95-btn {
+  background-color: var(--color-win-gray);
+  color: var(--color-text-on-win);
+  font-family: var(--font-retro);
+  font-weight: bold;
+  font-size: 11px;
+  border: none;
+  cursor: pointer;
+  box-shadow:
+    inset -1px -1px 0 var(--color-win-darkest),
+    inset 1px 1px 0 var(--color-win-light),
+    inset -2px -2px 0 var(--color-win-dark),
+    inset 2px 2px 0 var(--color-win-gray);
+  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-decoration: none;
+  user-select: none;
+}
+
+.win95-btn:active,
+.win95-btn[aria-pressed="true"],
+.win95-btn.active {
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light);
+  padding: 3px 7px 1px 9px;
+}
+
+/* Nút bấm cảm ứng thân thiện hơn */
+@media (pointer: coarse) {
+  .win95-btn,
+  button,
+  a.win95-btn {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+
+  /* iOS Safari tự zoom khi focus input < 16px — ép cỡ chữ tối thiểu */
+  .input-vapor,
+  .textarea-vapor,
+  .select-vapor,
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="search"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+.win95-raised {
+  box-shadow:
+    inset -1px -1px 0 var(--color-win-darkest),
+    inset 1px 1px 0 var(--color-win-light),
+    inset -2px -2px 0 var(--color-win-dark),
+    inset 2px 2px 0 var(--color-win-gray);
+}
+
+.win95-sunken {
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light),
+    inset 2px 2px 0 var(--color-win-dark),
+    inset -2px -2px 0 var(--color-win-gray);
+}
+
+.win95-flat {
+  border: 1px solid var(--color-win-dark);
+}
+
+/* ══════════════════════════════════════════
+   DESIGN SYSTEM v2 — TABLE / BADGE / PAGINATION / FORM STATES
+   ══════════════════════════════════════════ */
+
+/* Bảng dữ liệu chuẩn Windows 95 (ListView) */
+.win-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-retro);
+  font-size: 13px;
+  color: var(--color-text-on-win);
+}
+
+.win-table thead th {
+  text-align: left;
+  font-weight: bold;
+  padding: 4px 8px;
+  background: var(--color-win-gray);
+  box-shadow:
+    inset -1px -1px 0 var(--color-win-dark),
+    inset 1px 1px 0 var(--color-win-light);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.win-table tbody td {
+  padding: 4px 8px;
+  background: #ffffff;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.win-table tbody tr:nth-child(even) td {
+  background: #f5f5f5;
+}
+
+.win-table tbody tr:hover td {
+  background: rgba(0, 0, 128, 0.08);
+}
+
+.win-table tbody tr.is-selected td {
+  background: var(--color-win-titlebar);
+  color: #ffffff;
+}
+
+.win-table.compact {
+  font-size: 12px;
+}
+
+.win-table.compact thead th,
+.win-table.compact tbody td {
+  padding: 2px 6px;
+}
+
+/* Badge ngữ cảnh nhỏ (success/error/warning/info) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-retro);
+  font-weight: bold;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border: 1px solid;
+  line-height: 1.5;
+}
+
+.badge-success {
+  color: #067a52;
+  background: rgba(5, 255, 161, 0.14);
+  border-color: rgba(5, 255, 161, 0.55);
+}
+.badge-error {
+  color: #b91c1c;
+  background: rgba(255, 68, 68, 0.12);
+  border-color: rgba(255, 68, 68, 0.5);
+}
+.badge-warning {
+  color: #8a6d00;
+  background: rgba(255, 251, 150, 0.2);
+  border-color: rgba(200, 170, 0, 0.55);
+}
+.badge-info {
+  color: #0369a1;
+  background: rgba(1, 205, 254, 0.12);
+  border-color: rgba(1, 205, 254, 0.5);
+}
+
+/* Thanh phân trang Win95 */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-family: var(--font-retro);
+  font-size: 11px;
+  color: var(--color-text-on-win);
+}
+
+.pagination-bar .page-info {
+  padding: 2px 10px;
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-dark),
+    inset -1px -1px 0 var(--color-win-light);
+  min-width: 90px;
+  text-align: center;
+}
+
+/* Thanh tiến trình lõm + fill neon kẻ sọc */
+.progress-vapor {
+  height: 16px;
+  width: 100%;
+  background: var(--color-win-gray);
+  overflow: hidden;
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light),
+    inset 2px 2px 0 var(--color-win-dark);
+}
+
+.progress-vapor > .progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-vapor-pink) 0 12px,
+    var(--color-vapor-purple) 12px 24px
+  );
+  transition: width 0.25s ease;
+}
+
+/* Skeleton loading kiểu dithered Win95 */
+.skeleton-win {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-cosmic-mid);
+  min-height: 40px;
+}
+
+.skeleton-win::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(232, 213, 255, 0.08), transparent);
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-win::after {
+    animation: none;
+  }
+}
+
+/* Trạng thái form lỗi / hợp lệ */
+.input-vapor.input-error,
+.textarea-vapor.input-error {
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light),
+    inset 2px 2px 0 var(--color-win-dark),
+    0 0 0 2px var(--color-error-red),
+    0 0 8px rgba(255, 68, 68, 0.35);
+}
+
+.input-vapor.input-ok,
+.textarea-vapor.input-ok {
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light),
+    inset 2px 2px 0 var(--color-win-dark),
+    0 0 0 2px var(--color-vapor-green);
+}
+
+.select-vapor {
+  appearance: none;
+  background: var(--color-cosmic-black);
+  color: var(--color-text-primary);
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 8px 28px 8px 12px;
+  min-height: 40px;
+  width: 100%;
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light),
+    inset 2px 2px 0 var(--color-win-dark);
+  cursor: pointer;
+  background-image:
+    linear-gradient(135deg, transparent 50%, var(--color-text-primary) 50%),
+    linear-gradient(225deg, transparent 50%, var(--color-text-primary) 50%);
+  background-position:
+    calc(100% - 16px) 55%,
+    calc(100% - 10px) 55%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.select-vapor:focus {
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light),
+    inset 2px 2px 0 var(--color-win-dark),
+    0 0 0 2px var(--color-vapor-blue),
+    0 0 8px rgba(1, 205, 254, 0.4);
+}
+
+.checkbox-vapor {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  background: #ffffff;
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-dark),
+    inset -1px -1px 0 var(--color-win-light),
+    inset 2px 2px 0 var(--color-win-gray);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.checkbox-vapor:checked::after {
+  content: "✓";
+  color: #000000;
+  font-family: var(--font-retro);
+  font-weight: bold;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.checkbox-vapor:focus-visible {
+  outline: 2.5px solid var(--color-vapor-blue);
+  outline-offset: 2px;
+}
+
+/* Skip-to-content link — chỉ hiện khi focus bằng bàn phím */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: var(--z-index-toast);
+  background: var(--color-win-gray);
+  color: var(--color-text-on-win);
+  font-family: var(--font-retro);
+  font-weight: bold;
+  font-size: 12px;
+  padding: 8px 14px;
+}
+
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+  outline: 2.5px solid var(--color-vapor-blue);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   v5 KERNEL HELPERS — @layer components (ADR-0001/0003)
+   Class dùng lại thay cho arbitrary value/hex lặp lại.
+   Utilities Tailwind vẫn override được vì layer components < utilities.
+   ═══════════════════════════════════════════════════════════ */
+@layer components {
+  /* Glow chuẩn hóa (thay shadow-[0_0_6px_rgba(...)] lặp lại) */
+  .glow-pink {
+    box-shadow: 0 0 6px rgb(255 113 206 / 0.6);
+  }
+  .glow-green {
+    box-shadow: 0 0 6px rgb(5 255 161 / 0.6);
+  }
+
+  /* z-index qua token (thay z-[var(--z-command)] ad-hoc) */
+  .z-command {
+    z-index: var(--z-index-command);
+  }
+  .z-modal {
+    z-index: var(--z-index-modal);
+  }
+  .z-toast {
+    z-index: var(--z-index-toast);
+  }
+
+  /* Nút chrome nhỏ trong titlebar (16px) và chip CRT (20px)
+     — thay style="min-height:16px/20px" lặp lại */
+  .win95-titlebar-btn {
+    min-height: 16px;
+    min-width: 16px;
+  }
+  .win95-mini-btn {
+    min-height: 20px;
+  }
+
+  /* CRT monitor helpers (thay arbitrary shadow/gradient trong CrtMonitorFrame) */
+  .crt-bezel-shadow {
+    box-shadow:
+      inset -3px -3px 0 var(--color-win-darkest),
+      inset 3px 3px 0 var(--color-win-light),
+      6px 6px 0 rgb(0 0 0 / 0.8);
+  }
+  .crt-tube-deep {
+    box-shadow: inset 0 0 20px rgb(0 0 0 / 0.9);
+  }
+  .crt-scanlines-repeating {
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgb(0 0 0 / 0.25) 2px,
+      rgb(0 0 0 / 0.25) 4px
+    );
+  }
+  .crt-vignette-glass {
+    background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.65) 100%);
+  }
+
+  /* Container query mẫu: card gallery tự co theo bề rộng container (ADR-0003) */
+  .cq-card {
+    container-type: inline-size;
+  }
+}
+
+@container (min-width: 320px) {
+  .cq-card .cq-stack {
+    flex-direction: row;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   v5 PHASE 8 — content-visibility (perf): trình duyệt bỏ qua
+   render offscreen section cho tới khi cuộn tới. Fallback tự nhiên:
+   trình duyệt cũ không hỗ trợ = render bình thường (progressive enhancement).
+   ═══════════════════════════════════════════════════════════ */
+@layer utilities {
+  .cv-auto {
+    content-visibility: auto;
+    /* chứa intrinsic size dự phòng để scrollbar không nhảy khi section render */
+    contain-intrinsic-size: auto 500px;
+  }
+  .cv-auto-tall {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1000px;
+  }
+}
+
+/* ── Announcement marquee: pause khi hover/focus (WCAG 2.2.2) + reduced motion ── */
+.marquee-pausable:hover,
+.marquee-pausable:focus-within {
+  animation-play-state: paused;
+}
+
+/* ══════════════════════════════════════════
+   ARCADE.SYS — dock game retro + overlay toàn màn hình
+   ══════════════════════════════════════════ */
+
+.arcade-dock {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 0 auto 34px;
+  padding: 0;
+}
+
+.arcade-card {
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-retro, monospace);
+}
+
+.arcade-card:hover .arcade-card-art { transform: translateY(-2px); }
+.arcade-card:focus-visible { outline: 2px dashed var(--color-vapor-green); outline-offset: 2px; }
+
+.arcade-card-art {
+  position: relative;
+  display: block;
+  height: auto;
+  background: var(--color-cosmic-black);
+  border-bottom: 2px solid var(--color-win-darkest);
+  transition: transform 0.15s ease;
+}
+
+.arcade-attract {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  image-rendering: pixelated;
+}
+
+.arcade-card-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 38px;
+  filter: drop-shadow(0 0 10px rgba(255, 113, 206, 0.75));
+  pointer-events: none;
+}
+
+.arcade-card-title { display: flex; align-items: center; gap: 6px; font-weight: 900; letter-spacing: 0.08em; }
+.arcade-card-desc { font-family: var(--font-mono); font-size: 9.5px; line-height: 1.5; color: var(--color-win-darkest); }
+
+/* Overlay toàn màn hình */
+.arcade-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 0, 26, 0.9);
+  backdrop-filter: blur(3px);
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.arcade-overlay.is-open { display: flex; }
+
+.arcade-window {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1280px);
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+}
+.arcade-canvas-wrap {
+  background: var(--color-cosmic-black);
+  padding: 8px;
+}
+.arcade-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.arcade-instructions {
+  margin: 0;
+  padding: 5px 8px 3px;
+  color: var(--color-vapor-yellow);
+  background: rgba(11, 0, 26, 0.92);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.arcade-touch-controls {
+  display: none;
+  justify-content: center;
+  gap: 10px;
+  padding: 7px 8px 8px;
+  background: rgba(11, 0, 26, 0.92);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.arcade-pong-controls {
+  width: min(100%, 260px);
+  margin: 0 auto;
+}
+.arcade-pong-controls .arcade-control-btn {
+  flex: 1 1 0;
+}
+.arcade-snake-controls {
+  display: none;
+  grid-template-columns: repeat(3, 58px);
+  grid-template-rows: repeat(3, 58px);
+  gap: 5px;
+  margin: 0 auto;
+}
+.arcade-control-btn {
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0;
+  font-family: var(--font-retro, monospace);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.arcade-control-up { grid-column: 2; grid-row: 1; }
+.arcade-control-left { grid-column: 1; grid-row: 2; }
+.arcade-control-center {
+  display: grid;
+  grid-column: 2;
+  grid-row: 2;
+  place-items: center;
+  color: var(--color-vapor-purple);
+  font-size: 18px;
+}
+.arcade-control-right { grid-column: 3; grid-row: 2; }
+.arcade-control-down { grid-column: 2; grid-row: 3; }
+.arcade-action-btn {
+  min-height: 36px;
+  padding: 3px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.arcade-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--color-vapor-green);
+  background: rgba(11, 0, 26, 0.92);
+  border-top: 1px solid var(--color-win-dark);
+}
+.arcade-score-help {
+  color: var(--color-vapor-yellow);
+  font-size: 9px;
+}
+
+/* Mobile: thẻ game compact — tiết kiệm chiều cao cuộn */
+@media (width <= 640px) {
+  .arcade-dock { gap: 10px; margin-bottom: 22px; }
+  .arcade-card-icon { font-size: 26px; }
+  .arcade-card .arcade-card-desc { display: none; }
+  .arcade-card-title { font-size: 0.7rem; letter-spacing: 0.04em; }
+  .arcade-window { width: 100%; }
+  .arcade-hud { gap: 5px 7px; justify-content: center; font-size: 9px; }
+  .arcade-score-help { display: none; }
+  .arcade-action-btn { min-height: 40px; padding: 3px 6px; }
+  .arcade-instructions { font-size: 8px; }
+}
+
+@media (pointer: coarse), (width <= 640px) {
+  .arcade-touch-controls { display: flex; }
+  .arcade-snake-controls { display: grid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-card-art { transition: none; }
+  .arcade-control-btn { transition: none; }
+}

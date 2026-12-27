@@ -1,0 +1,277 @@
+/* ══════════════════════════════════════════
+   THIẾT LẬP NỀN TẢNG & SCROLLBAR
+   ══════════════════════════════════════════ */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Root fluid: chữ nền to rõ trên màn lớn, không quá to trên mobile.
+   Browser zoom (Ctrl +/−) vẫn nhân thêm trên giá trị này. */
+html {
+  font-size: clamp(15px, 14px + 0.2vw, 17.5px);
+}
+
+body {
+  background-color: var(--color-cosmic-black);
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-cosmic-black) 0%,
+    var(--color-cosmic-deep) 100%
+  );
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  line-height: 1.7;
+  overflow-x: hidden;
+  min-height: 100vh;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom retro cursors on hover-capable devices */
+@media (hover: hover) {
+  body {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpolygon points='0,0 0,16 4,12 6,18 8,17 6,11 11,11' fill='%23c0c0c0' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E")
+        0 0,
+      auto;
+  }
+
+  a,
+  button,
+  [role="button"],
+  label[for],
+  select,
+  summary {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M6 1 L6 14 L9 11 L11 16 L13 15 L11 10 L15 10 Z' fill='%23ff71ce' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E")
+        0 0,
+      pointer;
+  }
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-win-gray) var(--color-cosmic-deep);
+}
+
+/* Chrome/Edge/Safari scrollbar hoài cổ Windows 95 */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #e0e0e0;
+  background-image:
+    radial-gradient(#c0c0c0 25%, transparent 25%), radial-gradient(#c0c0c0 25%, transparent 25%);
+  background-size: 4px 4px;
+  background-position:
+    0 0,
+    2px 2px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-win-gray);
+  box-shadow:
+    inset -1px -1px 0 var(--color-win-darkest),
+    inset 1px 1px 0 var(--color-win-light),
+    inset -2px -2px 0 var(--color-win-dark),
+    inset 2px 2px 0 var(--color-win-gray);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #d8d8d8;
+}
+
+::-webkit-scrollbar-thumb:active {
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light);
+}
+
+/* ══════════════════════════════════════════
+   NÚT & FORM INPUT CHUẨN
+   ══════════════════════════════════════════ */
+.btn-neon-primary {
+  background: var(--color-vapor-pink);
+  color: var(--color-cosmic-black);
+  border: 1px solid var(--color-vapor-pink);
+  box-shadow:
+    0 0 8px rgba(255, 113, 206, 0.6),
+    0 0 16px rgba(255, 113, 206, 0.3);
+  font-family: var(--font-retro);
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 14px;
+  text-decoration: none;
+  min-height: 36px;
+}
+
+.btn-neon-primary:hover {
+  box-shadow:
+    0 0 12px rgba(255, 113, 206, 0.9),
+    0 0 24px rgba(255, 113, 206, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-ghost-neon {
+  background: transparent;
+  color: var(--color-vapor-blue);
+  border: 1px solid var(--color-vapor-blue);
+  box-shadow: 0 0 6px rgba(1, 205, 254, 0.3);
+  font-family: var(--font-retro);
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 14px;
+  text-decoration: none;
+  min-height: 36px;
+}
+
+.btn-ghost-neon:hover {
+  background: rgba(1, 205, 254, 0.1);
+  box-shadow: 0 0 12px rgba(1, 205, 254, 0.6);
+}
+
+.btn-danger {
+  background: var(--color-win-gray);
+  color: var(--color-error-red);
+  box-shadow:
+    inset -1px -1px 0 var(--color-win-darkest),
+    inset 1px 1px 0 var(--color-win-light),
+    inset -2px -2px 0 var(--color-win-dark),
+    inset 2px 2px 0 var(--color-win-gray);
+  font-family: var(--font-retro);
+  font-weight: bold;
+}
+
+.input-vapor {
+  background: var(--color-cosmic-black);
+  color: var(--color-text-primary);
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 8px 12px;
+  width: 100%;
+  min-height: 40px;
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light),
+    inset 2px 2px 0 var(--color-win-dark);
+  caret-color: var(--color-vapor-green);
+}
+
+.input-vapor:focus {
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light),
+    inset 2px 2px 0 var(--color-win-dark),
+    0 0 0 2px var(--color-vapor-blue),
+    0 0 8px rgba(1, 205, 254, 0.4);
+}
+
+.input-vapor::placeholder {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.textarea-vapor {
+  background: var(--color-cosmic-black);
+  color: var(--color-text-primary);
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 8px 12px;
+  width: 100%;
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.6;
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light),
+    inset 2px 2px 0 var(--color-win-dark);
+  caret-color: var(--color-vapor-green);
+  scrollbar-color: var(--color-vapor-purple) var(--color-cosmic-deep);
+}
+
+.textarea-vapor:focus {
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darkest),
+    inset -1px -1px 0 var(--color-win-light),
+    inset 2px 2px 0 var(--color-win-dark),
+    0 0 0 2px var(--color-vapor-blue),
+    0 0 8px rgba(1, 205, 254, 0.4);
+}
+
+.label-vapor {
+  font-family: var(--font-retro);
+  font-weight: bold;
+  font-size: 11px;
+  color: var(--color-vapor-blue);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ══════════════════════════════════════════
+   VAPORWAVE GRAPHIC STYLES & PERSPECTIVE GRID
+   ══════════════════════════════════════════ */
+.hero-title {
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  line-height: 1.05;
+  letter-spacing: 0.05em;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    var(--color-vapor-pink) 60%,
+    var(--color-vapor-purple) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 15px rgba(255, 113, 206, 0.4));
+  text-transform: uppercase;
+}
+
+.vapor-grid-bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.vapor-grid-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--color-vapor-purple) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-vapor-purple) 1px, transparent 1px);
+  background-size: 45px 45px;
+  background-position: center;
+  opacity: 0.15;
+  transform: perspective(400px) rotateX(60deg) scaleX(2.5);
+  transform-origin: bottom center;
+}
+
+.vapor-grid-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--color-cosmic-black) 0%,
+    transparent 35%,
+    transparent 75%,
+    var(--color-cosmic-black) 100%
+  );
+}

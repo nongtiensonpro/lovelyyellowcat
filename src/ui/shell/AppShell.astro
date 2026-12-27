@@ -6,7 +6,7 @@ import DialogHost from "../wm95/DialogHost";
 import { CommandPalette } from "./CommandPalette";
 import { WMHost } from "../wm95/WMHost";
 import "./defaultCommands"; // side-effect: tự đăng ký lệnh Ctrl+K
-import { fmFontHref } from "./fonts";
+import { FM_FONT_PRELOADS } from "./fonts";
 import { CRT_ENABLED_DEFAULT } from "./crt";
 // Side-effect: đăng ký FXBootstrap. Vite sẽ bundle nó vào trong client.js,
 // nhưng inline <script> sẽ chạy nó synchronously ở đầu trang — chống FOUC.
@@ -26,8 +26,9 @@ interface Props {
 const { crt = CRT_ENABLED_DEFAULT, dialogHost = true, title = "", role = "public" } = Astro.props;
 ---
 <!-- =================== <head> injections =================== -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href={fmFontHref} rel="stylesheet" />
+{FM_FONT_PRELOADS.map((href) => (
+  <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+))}
 <!-- v5: chạy sớm để chống FOUC cho ui-mode + FX level -->
 <script>import "../shell/fxBootstrap";</script>
 

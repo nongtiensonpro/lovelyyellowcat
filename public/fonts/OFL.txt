@@ -1,0 +1,14 @@
+Fonts self-hosted in this directory (ADR-0005, v6):
+
+- JetBrains Mono (400, 500, 700) — Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono)
+  Licensed under the SIL Open Font License, Version 1.1.
+
+- VT323 (400) — Copyright 2011 The VT323 Project Authors
+  (https://github.com/phoikoi/VT323)
+  Licensed under the SIL Open Font License, Version 1.1.
+
+Files are the latin, latin-ext and vietnamese woff2 subsets served by Google Fonts,
+stored locally so the site makes no third-party font requests.
+
+SIL Open Font License 1.1 full text: https://openfontlicense.org/open-font-license-official-text/

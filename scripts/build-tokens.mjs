@@ -39,14 +39,17 @@ function contrast(a, b) {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-// ── validate primitives ──
+// ── validate primitives (DTCG 2025.10: $type + $value; chấp nhận legacy .value để migrate dần) ──
 const errors = [];
 const colorValues = {};
+const valOf = (def) => (def && (def.$value !== undefined ? def.$value : def.value));
 for (const [group, entries] of Object.entries(primitives)) {
   if (group.startsWith("_")) continue;
   for (const [name, def] of Object.entries(entries)) {
-    if (!def || typeof def.value !== "string") errors.push(group + "." + name + ": thiếu .value");
-    if (group === "color") colorValues[name] = def.value;
+    const val = valOf(def);
+    if (!def || typeof val !== "string") errors.push(group + "." + name + ": thiếu $value");
+    if (!def || !def.$type) errors.push(group + "." + name + ": thiếu $type (DTCG)");
+    if (group === "color") colorValues[name] = val;
   }
 }
 
@@ -58,12 +61,17 @@ for (const [role, perMode] of Object.entries(semantic.roles)) {
     if (!(mode in perMode)) errors.push("semantic." + role + ": thiếu mode '" + mode + "'");
   }
 }
-// Contrast pairs bắt buộc: (chữ, nền, min ratio)
+// Contrast pairs bắt buộc: (chữ, nền, min ratio) — v6 mở rộng theo gate check:design
 const CONTRAST_PAIRS = [
   ["content-primary", "surface-page", 4.5],
+  ["content-primary", "surface-panel", 4.5],
   ["content-secondary", "surface-panel", 4.5],
+  ["content-muted", "surface-panel", 4.5],
+  ["content-muted", "surface-page", 4.5],
   ["content-on-win", "surface-win", 7.0],
   ["chrome-titletext", "chrome-titlebar", 4.5],
+  ["interactive-accent", "surface-page", 4.5],
+  ["interactive-info", "surface-page", 4.5],
 ];
 const contrastReport = [];
 for (const [fgRole, bgRole, min] of CONTRAST_PAIRS) {
@@ -96,21 +104,21 @@ css.push("@theme {");
 css.push("  /* ── primitives.color ── */");
 for (const [name, def] of Object.entries(primitives.color)) {
   if (name.startsWith("_")) continue;
-  css.push("  --color-" + kebab(name) + ": " + def.value + ";");
+  css.push("  --color-" + kebab(name) + ": " + valOf(def) + ";");
 }
-for (const group of ["space", "touchTarget", "radius", "zIndex", "duration", "easing", "shadowGlow"]) {
+for (const group of ["space", "touchTarget", "radius", "zIndex", "duration", "easing", "shadowGlow", "text"]) {
   css.push("  /* ── primitives." + group + " ── */");
   for (const [name, def] of Object.entries(primitives[group] || {})) {
     if (name.startsWith("_")) continue;
     // CSS custom property khong chap nhan "." — escape thanh "-half"
     const safe = kebab(name).replaceAll(".", "-half");
-    css.push("  --" + kebab(group).replace("touch-target", "touch") + "-" + safe + ": " + def.value + ";");
+    css.push("  --" + kebab(group).replace("touch-target", "touch") + "-" + safe + ": " + valOf(def) + ";");
   }
 }
 css.push("  /* ── primitives.font ── */");
 for (const [name, def] of Object.entries(primitives.font)) {
   if (name.startsWith("_")) continue;
-  css.push("  --font-" + kebab(name) + ": " + def.value + ";");
+  css.push("  --font-" + kebab(name) + ": " + valOf(def) + ";");
 }
 css.push("");
 css.push("}");
@@ -149,6 +157,13 @@ ts.push("export const COLOR_TOKENS = {");
 for (const name of Object.keys(primitives.color)) {
   if (name.startsWith("_")) continue;
   ts.push("  " + name + ': "var(--color-' + kebab(name) + ')",');
+}
+ts.push("} as const;");
+ts.push("");
+ts.push("export const FONT_TOKENS = {");
+for (const name of Object.keys(primitives.font || {})) {
+  if (name.startsWith("_")) continue;
+  ts.push("  " + name + ': "var(--font-' + kebab(name) + ')",');
 }
 ts.push("} as const;");
 ts.push("");

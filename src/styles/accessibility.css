@@ -1,0 +1,66 @@
+/* ══════════════════════════════════════════
+   ACCESSIBILITY & PRINT UTILITIES
+   ══════════════════════════════════════════ */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2.5px solid var(--color-vapor-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: initial !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* v6 (ADR-0005): forced-colors — viền/focus không phụ thuộc box-shadow */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .win95-container,
+  .win95-window {
+    border: 1px solid CanvasText;
+  }
+  .win95-btn,
+  button,
+  summary {
+    border: 1px solid ButtonText;
+  }
+  .win95-header {
+    border-bottom: 1px solid ButtonText;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .crt-overlay,
+  .crt-scanline-animated,
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  .win95-window,
+  .win95-container,
+  .ribbon-card {
+    box-shadow: none !important;
+    border: 1px solid #000000 !important;
+  }
+}

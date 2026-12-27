@@ -465,7 +465,7 @@ const pageUsed = resources.length - pageOrphans;
   </form>
 
   <!-- Overlay chi tiết ảnh -->
-  <div id="media-detail" hidden class="fixed inset-0 bg-black/80 z-[var(--z-modal)] flex items-center justify-center p-4 backdrop-blur-sm">
+  <div id="media-detail" hidden class="fixed inset-0 bg-black/80 z-[var(--z-index-modal)] flex items-center justify-center p-4 backdrop-blur-sm">
     <div role="dialog" aria-modal="true" aria-label="Chi tiết ảnh" class="win95-container max-w-2xl w-full max-h-[90vh] overflow-y-auto font-retro text-black max-h-[92vh] overflow-y-auto">
       <div class="win95-header">
         <span>🖼️ FILE_PROPERTIES.EXE</span>
@@ -492,7 +492,7 @@ const pageUsed = resources.length - pageOrphans;
     </div>
   </div>
 
-  <div id="media-toast" hidden class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[var(--z-toast)] win95-container font-retro text-xs px-4 py-2 bg-win-gray text-black font-bold shadow-xl">
+  <div id="media-toast" hidden class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[var(--z-index-toast)] win95-container font-retro text-xs px-4 py-2 bg-win-gray text-black font-bold shadow-xl">
     ✅ Đã copy vào clipboard!
   </div>
 

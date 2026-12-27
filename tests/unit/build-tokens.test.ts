@@ -42,8 +42,16 @@ describe("build-tokens pipeline", () => {
   it("token JSON có schema meta", () => {
     const p = JSON.parse(readFileSync(join(ROOT, "src", "ui", "tokens", "primitives.json"), "utf8"));
     const s = JSON.parse(readFileSync(join(ROOT, "src", "ui", "tokens", "semantic.json"), "utf8"));
-    expect(p._meta.schema).toBe("lyc.tokens.primitives/1");
-    expect(s._meta.schema).toBe("lyc.tokens.semantic/1");
+    expect(p._meta.schema).toBe("lyc.tokens.primitives/2");
+    expect(s._meta.schema).toBe("lyc.tokens.semantic/2");
+    // DTCG 2025.10: mọi token phải có $type + $value
+    for (const group of Object.keys(p)) {
+      if (group.startsWith("_")) continue;
+      for (const [name, def] of Object.entries(p[group])) {
+        expect(def, `${group}.${name} có $value`).toHaveProperty("$value");
+        expect(def, `${group}.${name} có $type`).toHaveProperty("$type");
+      }
+    }
     expect(s.modes).toEqual(["catalog", "crt", "access"]);
   });
 });

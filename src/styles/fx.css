@@ -1,0 +1,312 @@
+/* ══════════════════════════════════════════
+   HIỆU ỨNG CRT & SCANLINES
+   ══════════════════════════════════════════ */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 0.3s ease;
+}
+
+.crt-overlay.crt-disabled {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.08) 2px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
+  opacity: 0.65;
+}
+
+.crt-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(11, 0, 26, 0.55) 100%);
+}
+
+.crt-scanline-animated {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 120px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 113, 206, 0),
+    rgba(255, 113, 206, 0.04) 50%,
+    rgba(255, 113, 206, 0)
+  );
+  z-index: 9998;
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════
+   HIỆU ỨNG CHUYỂN ĐỘNG / GLITCH / MARQUEE
+   ══════════════════════════════════════════ */
+@keyframes scanline-move {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes crt-flicker {
+  0% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.96;
+  }
+  94% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 0.98;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes glitch-soft {
+  0%,
+  90%,
+  100% {
+    text-shadow: none;
+    transform: none;
+  }
+  91% {
+    text-shadow:
+      2px 0 var(--color-vapor-pink),
+      -2px 0 var(--color-vapor-blue);
+    transform: translate(1px, 0);
+  }
+  93% {
+    text-shadow:
+      -3px 0 var(--color-vapor-pink),
+      3px 0 var(--color-vapor-blue);
+    transform: translate(-1px, 0);
+  }
+  95% {
+    text-shadow: none;
+    transform: translate(0, 1px);
+  }
+}
+
+@keyframes glitch-strong {
+  0%,
+  85%,
+  100% {
+    clip-path: none;
+    transform: none;
+  }
+  86% {
+    clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+    transform: translate(-4px, 0);
+    color: var(--color-vapor-blue);
+  }
+  88% {
+    clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+    transform: translate(4px, 0);
+    color: var(--color-vapor-pink);
+  }
+  90% {
+    clip-path: none;
+    transform: none;
+    color: inherit;
+  }
+}
+
+@keyframes neon-pulse {
+  0%,
+  100% {
+    text-shadow:
+      0 0 4px currentColor,
+      0 0 10px currentColor,
+      0 0 18px rgba(255, 113, 206, 0.4);
+  }
+  50% {
+    text-shadow:
+      0 0 2px currentColor,
+      0 0 6px currentColor,
+      0 0 10px rgba(255, 113, 206, 0.2);
+  }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes cassette-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 25s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-cassette-spin {
+  animation: cassette-spin 4s linear infinite;
+}
+
+.cassette-paused {
+  animation-play-state: paused;
+}
+
+/* ══════════════════════════════════════════
+   TỐI ƯU HÓA HIỆU NĂNG THEO THIẾT BỊ (TIERS)
+   ══════════════════════════════════════════ */
+body {
+  animation: none;
+}
+
+.crt-scanline-animated {
+  animation: none;
+}
+
+.text-glitch-soft {
+  text-shadow:
+    1px 0 0 var(--color-vapor-pink),
+    -1px 0 0 var(--color-vapor-blue);
+}
+
+.text-neon-pulse {
+  text-shadow: 0 0 6px currentColor;
+}
+
+/* Tier 3: Thiết bị desktop/đủ mạnh & được phép chuyển động */
+@media (prefers-reduced-motion: no-preference) {
+  .text-neon-pulse {
+    animation: neon-pulse 2.5s ease-in-out infinite;
+  }
+
+  .text-glitch-soft {
+    animation: glitch-soft 4s infinite;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body {
+    animation: crt-flicker 10s infinite;
+  }
+
+  .crt-scanline-animated {
+    animation: scanline-move 9s linear infinite;
+  }
+}
+
+/* ══════════════════════════════════════════
+   KONAMI VAPOR MODE (easter egg ↑↑↓↓←→←→BA)
+   ══════════════════════════════════════════ */
+@keyframes vapor-hue {
+  0% {
+    filter: hue-rotate(0deg) saturate(1.15);
+  }
+  50% {
+    filter: hue-rotate(180deg) saturate(1.35);
+  }
+  100% {
+    filter: hue-rotate(360deg) saturate(1.15);
+  }
+}
+
+html.vapor-mode body {
+  animation: vapor-hue 9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-pausable {
+    animation: none;
+  }
+}
+
+/* ══════════════════════════════════════════
+   ANNOUNCE.FX v2 — hiệu ứng chữ thông báo
+   Màu glow dùng currentColor (theo accent class), không hex mới.
+   ══════════════════════════════════════════ */
+
+/* neon: quầng sáng theo chính màu chữ */
+.ann-fx-neon {
+  text-shadow:
+    0 0 5px currentColor,
+    0 0 14px currentColor;
+}
+
+/* chromatic: tách kênh CRT đỏ / xanh lục */
+.ann-fx-chromatic {
+  text-shadow:
+    2px 0 rgba(255, 0, 80, 0.75),
+    -2px 0 rgba(0, 255, 200, 0.75);
+}
+
+/* rainbow: xoay sắc độ liên tục */
+.ann-fx-rainbow {
+  animation: ann-rainbow 6s linear infinite;
+}
+
+@keyframes ann-rainbow {
+  from {
+    filter: hue-rotate(0deg);
+  }
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
+/* blink: nhấp nháy Win95 dịu bằng opacity steps */
+.ann-fx-blink {
+  animation: ann-blink 1.2s steps(2, jump-none) infinite;
+}
+
+@keyframes ann-blink {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.35;
+  }
+}
+
+/* Admin: tile chọn icon — input ẩn, khi checked tô nền accent */
+.ann-icon-tile:has(input:checked) {
+  background: var(--color-vapor-yellow);
+  box-shadow: inset 1px 1px 0 var(--color-win-darkest);
+}
+
+/* Tôn trọng người dùng giảm chuyển động: tắt fx động, giữ glow tĩnh */
+@media (prefers-reduced-motion: reduce) {
+  .ann-fx-rainbow,
+  .ann-fx-blink {
+    animation: none;
+  }
+}
