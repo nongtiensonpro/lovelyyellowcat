@@ -284,6 +284,7 @@ export function SystemPalette({ open, onOpen, onClose, role = "public" }: System
                     key={o.key}
                     id={`palette-opt-${i}`}
                     role="option"
+                    tabIndex={-1}
                     aria-selected={isSel}
                     className={[
                       "flex items-center gap-2 px-2 py-2 text-xs cursor-pointer",

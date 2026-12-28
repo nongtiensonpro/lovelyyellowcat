@@ -17,7 +17,6 @@ const { label, compact = false, class: className = "" } = Astro.props;
   ]}
   role="region"
   aria-label={label}
-  tabindex="0"
 >
   <table class:list={["win-table data-grid w-full text-left border-collapse text-xs", compact && "compact"]}>
     <slot />

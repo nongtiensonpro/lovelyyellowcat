@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from "react";
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect } from "vitest";
 import { renderToString } from "react-dom/server";
 import { SystemPalette } from "../../src/ui/shell/SystemPalette";
 import { ShellRuntime } from "../../src/ui/shell/ShellRuntime";

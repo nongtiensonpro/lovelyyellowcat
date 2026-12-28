@@ -29,7 +29,6 @@ const bundles = countBundleFiles(dir);
 const failures = [];
 const check = (name, actual, limit) => { const ok = actual <= limit; console.log(`${ok ? "✓" : "✗"} ${name}: ${actual} / ${limit}`); if (!ok) failures.push(name); };
 const checkMin = (name, actual, limit) => { const ok = actual >= limit; console.log(`${ok ? "✓" : "✗"} ${name}: ${actual} / >= ${limit}`); if (!ok) failures.push(name); };
-const checkExact = (name, actual, limit) => { const ok = actual === limit; console.log(`${ok ? "✓" : "✗"} ${name}: ${actual} / ${limit}`); if (!ok) failures.push(name); };
 
 check("js_total_bytes", jsTotal, budgets.js_total_bytes);
 check("js_largest_chunk_bytes", largest, budgets.js_largest_chunk_bytes);

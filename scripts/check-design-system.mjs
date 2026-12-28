@@ -4,7 +4,7 @@
 //   2) Hex trong khối <style> của .astro không được tăng so với baseline artifacts/ui-design.json
 //   3) Contrast các cặp semantic chính (3 mode) đạt ngưỡng; số cặp fail không được tăng
 // Dùng: node scripts/check-design-system.mjs [--update]  (--update ghi baseline sau khi migrate xong)
-import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { join, dirname, relative, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 

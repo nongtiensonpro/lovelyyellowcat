@@ -1,15 +1,7 @@
 {
   "_meta": {
     "schema": "lyc.tokens.allowlist/1",
-    "note": "Ngoại lệ được phép tồn tại tạm thời. Hết hạn => check-ui-policy FAIL.",
-    "entries": []
+    "note": "Ngoại lệ được phép tồn tại tạm thời (file + hex + owner + hạn). Hết hạn => check-ui-policy FAIL. v6: global.css đã tách module và token hóa nên không còn ngoại lệ nào."
   },
-  "entries": [
-    {
-      "file": "src/styles/global.css",
-      "reason": "Legacy theme definitions - đang di trú dần sang tokens.gen.css",
-      "owner": "v5-migration",
-      "expires": "2026-12-31"
-    }
-  ]
+  "entries": []
 }
