@@ -28,6 +28,8 @@ import {
 import {
   mergeModelUsage, formatGeminiContents,
   isLocationError, isPolicyError, isPolicyFinishReason, isRecoverableStreamFailure,
+  isOverloadError, isQuotaError, isAuthErrorStatus, isRetryableModelFailure,
+  orderModelsByCooldown, MODEL_COOLDOWN_MS, modelFailureReply,
   parseSseLine, splitSseBuffer, buildContinuationContents, clampTemperature,
   readErrorBody,
   CLIENT_MAX_OUTPUT_TOKENS, CLIENT_INITIAL_RESPONSE_TIMEOUT_MS, CLIENT_STREAM_IDLE_TIMEOUT_MS,
@@ -75,6 +77,7 @@ export interface ChatSession {
 
 const STORAGE_KEY = "vapor_ai_chat_sessions_v2"; // legacy, chỉ dùng để migrate 1 lần rồi xóa
 const API_KEY_STORAGE = "user_gemini_api_key";
+const modelCooldownUntil: Record<string, number> = {};
 // Phát âm thanh retro 8-bit đơn giản qua Web Audio API
 function playRetroBeep(freq = 440, type: OscillatorType = "sine", duration = 0.08) {
   try {
@@ -113,12 +116,10 @@ async function executeClientDirectChatStream(
 ): Promise<{ success: boolean; model: string; durationMs: number; usage?: ModelUsage; finishReason?: string; incomplete?: boolean; incompleteReason?: string; hasQuotaError?: boolean; isLocationBlocked?: boolean; reply?: string; errorDetail?: string; error?: string }> {
   const systemPrompt = personaSystemPrompt(persona, buildSiteKnowledgePrompt(messages));
   const liveOrder = modelOrder.length > 0 ? modelOrder : FALLBACK_MODEL_ORDER;
-  let modelsToTry: string[] = [];
-  if (preferredModel && preferredModel !== "auto") {
-    modelsToTry = allowFallback ? [preferredModel, ...liveOrder.filter(m => m !== preferredModel)] : [preferredModel];
-  } else {
-    modelsToTry = [...liveOrder];
-  }
+  const healthyOrder = orderModelsByCooldown(liveOrder, modelCooldownUntil);
+  const modelsToTry = preferredModel && preferredModel !== "auto"
+    ? (allowFallback ? [preferredModel, ...healthyOrder.filter(m => m !== preferredModel)] : [preferredModel])
+    : healthyOrder;
   const formattedContents = formatGeminiContents(messages);
   const attemptLogs: Array<{ model: string; status: number; error: string }> = [];
   const startTime = Date.now();
@@ -127,7 +128,7 @@ async function executeClientDirectChatStream(
   // Phase 6: classifiers + SSE helpers qua pure module (unit-tested)
   const buildContinuation = (partialText: string) => buildContinuationContents(formattedContents, partialText);
 
-  for (const model of modelsToTry) {
+  modelsLoop: for (const model of modelsToTry) {
     const maxAttempts = allowFallback ? CLIENT_MAX_MODEL_RETRIES : 1;
     for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
       let partialText = "";
@@ -262,6 +263,7 @@ async function executeClientDirectChatStream(
             failureReason = `Gemini kết thúc với finishReason: ${finishReason}.`;
             policyBlocked = isPolicyFinishReason(finishReason);
           } else {
+            delete modelCooldownUntil[model];
             return {
               success: true,
               model,
@@ -294,8 +296,13 @@ async function executeClientDirectChatStream(
       const hasPartialText = Boolean(partialText);
       if (failureReason) {
         attemptLogs.push({ model, status: failureStatus, error: failureReason });
+        if (isOverloadError(failureStatus, failureReason) || isQuotaError(failureStatus, failureReason)) {
+          modelCooldownUntil[model] = Date.now() + MODEL_COOLDOWN_MS;
+        }
       }
-      if (hasPartialText && (policyBlocked || attempt === maxAttempts - 1)) {
+      const retryable = isRetryableModelFailure(failureStatus, failureReason);
+      if (hasPartialText && (policyBlocked || !retryable || attempt === maxAttempts - 1)) {
+        delete modelCooldownUntil[model];
         return {
           success: true,
           model,
@@ -306,23 +313,22 @@ async function executeClientDirectChatStream(
           incompleteReason: failureReason || "Stream bị ngắt trước khi hoàn tất.",
         };
       }
-      if (isLocationError(failureReason)) break;
+      if (isLocationError(failureReason) || isAuthErrorStatus(failureStatus)) break modelsLoop;
+      if (!retryable) break;
     }
   }
   const logDetails = attemptLogs.map((a, i) => `${i + 1}. [${a.model}] (HTTP ${a.status}): ${a.error}`).join("\n");
-  const hasQuotaError = attemptLogs.some(a => /quota|rate.?limit/i.test(a.error) || a.status === 429);
+  const hasQuotaError = attemptLogs.some(a => isQuotaError(a.status, a.error));
+  const hasOverload = attemptLogs.some(a => isOverloadError(a.status, a.error));
   const locationBlocked = attemptLogs.some(a => isLocationError(a.error));
+  const lastModel = attemptLogs.length > 0 ? attemptLogs[attemptLogs.length - 1].model : preferredModel;
   return {
     success: false,
-    model: attemptLogs.length > 0 ? attemptLogs[attemptLogs.length - 1].model : preferredModel,
+    model: lastModel,
     durationMs: Date.now() - startTime,
     hasQuotaError,
     isLocationBlocked: locationBlocked,
-    reply: locationBlocked
-      ? "Meow~! Key cá nhân cũng đang bị Google từ chối theo vị trí mạng (`User location not supported`). Hãy kiểm tra giới hạn khu vực của key hoặc thử mạng khác nhé! 🐱🌐"
-      : hasQuotaError
-      ? "Meow~! Hạn mức miễn phí của API Key BYOK hiện đang bị quá tải. Bạn hãy thử model khác hoặc nhập một API Key Gemini khác trong Cài đặt nhé! 🐱💾"
-      : "Meow~! Mạng nơ-ron Google AI Studio gặp lỗi phản hồi. Bạn hãy mở chi tiết lỗi bên dưới để xem thêm nhé! 🐱💾",
+    reply: modelFailureReply(locationBlocked, hasQuotaError, hasOverload, lastModel),
     errorDetail: `[CLIENT-SIDE STREAM]\nChi tiết từng model:\n${logDetails}`,
   };
 }
@@ -1263,11 +1269,11 @@ const AiChatStationInner: React.FC = () => {
             <div className="p-4 bg-win-gray space-y-3">
               <div className="bg-vapor-yellow/40 border border-win-dark p-2 text-[11px] leading-relaxed">
                 {isFirstSetup ? (
-                  <p><strong>Chào mừng!</strong> Để đảm bảo <strong>E2EE bắt buộc</strong>, bạn cần đặt <strong>mật khẩu mã hóa</strong> (≥8 ký tự). Mật khẩu này dùng để dẫn xuất khóa mã hóa lịch sử. <strong>Quên = mất dữ liệu</strong> — hãy ghi nhớ hoặc lưu khóa khôi phục sẽ hiện sau khi tạo.</p>
+                  <p><strong>Chào mừng!</strong> <strong>E2EE bắt buộc</strong>: đặt <strong>mật khẩu mã hóa</strong> (≥8 ký tự) để dẫn xuất khóa. <strong>Quên = mất dữ liệu</strong> — hãy lưu khóa khôi phục hiện sau khi tạo.</p>
                 ) : (
                   <p>Nhập <strong>mật khẩu mã hóa</strong> để mở khóa lịch sử. Máy chủ <strong>không bao giờ</strong> thấy mật khẩu hay nội dung chat.</p>
                 )}
-                <p className="mt-2 text-[10px] text-win-dark">Chỉ tài khoản hoạt động mới được sử dụng AI. Dữ liệu lưu tối đa 6 tháng theo tài khoản, tuân thủ <a href="/terms" target="_blank" className="underline text-vapor-purple">/terms</a> & <a href="/privacy" target="_blank" className="underline text-vapor-purple">/privacy</a>.</p>
+                <p className="mt-2 text-[10px] text-win-dark">Chỉ tài khoản hoạt động được dùng AI; dữ liệu lưu tối đa 6 tháng (<a href="/terms" target="_blank" className="underline text-vapor-purple">/terms</a>, <a href="/privacy" target="_blank" className="underline text-vapor-purple">/privacy</a>).</p>
               </div>
               <input
                 type="password"
@@ -1399,7 +1405,7 @@ const AiChatStationInner: React.FC = () => {
               <div className="text-5xl">🔐</div>
               <h2 className="font-bold text-sm">VUI LÒNG ĐĂNG NHẬP ĐỂ TIẾP TỤC</h2>
               <p className="text-xs leading-relaxed max-w-md mx-auto">
-                Trạm AI yêu cầu <strong>tài khoản hoạt động</strong> (E2EE bắt buộc). Toàn bộ hội thoại được mã hóa <strong>AES-GCM 256</strong> ngay trên trình duyệt và lưu <strong>tối đa 6 tháng theo tài khoản</strong>. Vui lòng đăng nhập bằng Google để mở khóa.
+                Cần <strong>tài khoản hoạt động</strong> (E2EE bắt buộc): hội thoại mã hóa <strong>AES-GCM 256</strong> trên trình duyệt, lưu <strong>tối đa 6 tháng</strong>. Đăng nhập Google để mở khóa.
               </p>
               <div className="flex flex-col sm:flex-row gap-2 justify-center">
                 <a href="/api/auth/signin" className="win95-btn px-6 py-3 bg-white font-bold no-underline text-sm flex items-center justify-center gap-2">🔑 ĐĂNG NHẬP VỚI GOOGLE</a>
@@ -1709,7 +1715,7 @@ const AiChatStationInner: React.FC = () => {
                     <div className="text-center py-16 space-y-3">
                       <p className="text-4xl">🔐</p>
                       <p className="font-bold text-sm">Phiên đang khóa — E2EE bắt buộc</p>
-                      <p className="text-xs text-win-dark max-w-md mx-auto">Lịch sử được mã hóa AES-GCM 256 và lưu tối đa 6 tháng theo tài khoản. Chỉ bạn với mật khẩu mới giải mã được. Admin không thể đọc (cam kết /terms & /privacy).</p>
+                      <p className="text-xs text-win-dark max-w-md mx-auto">Lịch sử mã hóa AES-GCM 256, lưu tối đa 6 tháng; chỉ bạn giải mã được (/terms, /privacy).</p>
                       <button type="button" onClick={() => setShowPassphraseModal(true)} className="win95-btn px-6 py-2 bg-vapor-purple text-white font-bold">🔓 MỞ KHÓA ĐỂ XEM</button>
                       {isE2EELoading && <p className="text-xs">⏳ Đang giải mã...</p>}
                     </div>
@@ -1844,7 +1850,7 @@ const AiChatStationInner: React.FC = () => {
                             <div className="bg-vapor-yellow/60 border border-win-dark p-2.5 space-y-2 rounded-xs">
                               <div className="flex items-center justify-between">
                                 <span className="font-bold text-xs text-vapor-purple flex items-center gap-1">
-                                  <span>🔑</span> NHẬP API KEY GEMINI ĐỂ THỬ LẠI
+                                  <span>🔑</span> THỬ LẠI HOẶC ĐỔI API KEY
                                 </span>
                                 <a
                                   href="https://aistudio.google.com/"
@@ -1856,7 +1862,7 @@ const AiChatStationInner: React.FC = () => {
                                 </a>
                               </div>
                               <p className="text-[11px] text-black font-body leading-tight">
-                                Mỗi lượt chat được gọi trực tiếp từ trình duyệt bằng key bạn cung cấp; website không gửi key này qua máy chủ riêng.
+                                Request gọi trực tiếp từ trình duyệt bằng key của bạn; key không qua máy chủ.
                               </p>
                               <div className="flex flex-col sm:flex-row gap-1.5">
                                 <input
@@ -2130,9 +2136,9 @@ const AiChatStationInner: React.FC = () => {
                   <div className="p-3 border-2 border-vapor-purple bg-lilac-soft/50 space-y-2">
                     <h4 className="font-bold text-vapor-purple uppercase flex items-center gap-1">🔐 Trạng thái Mã hóa E2EE</h4>
                     <div className="text-[11px] leading-relaxed space-y-1">
-                      <p><strong>Chế độ:</strong> BẮT BUỘC — mọi phiên và tin nhắn được mã hóa AES-GCM 256 trước khi lưu Supabase.</p>
-                      <p><strong>Lưu trữ:</strong> Tối đa 6 tháng theo tài khoản (tự động xóa phiên quá hạn), chỉ bạn giải mã được. Admin <strong>không thể đọc</strong> (cam kết /terms & /privacy).</p>
-                      <p><strong>Yêu cầu:</strong> Chỉ tài khoản hoạt động (không bị chặn) mới được dùng.</p>
+                      <p><strong>Chế độ:</strong> BẮT BUỘC — mã hóa AES-GCM 256 trước khi lưu Supabase.</p>
+                      <p><strong>Lưu trữ:</strong> Tối đa 6 tháng (quá hạn tự xóa), chỉ bạn giải mã được; admin <strong>không đọc được</strong> (/terms, /privacy).</p>
+                      <p><strong>Yêu cầu:</strong> Tài khoản hoạt động, không bị chặn.</p>
                       <p className="flex items-center gap-2">Trạng thái: {isUnlocked ? <span className="bg-vapor-green text-black px-1 font-bold">🔓 ĐÃ MỞ KHÓA</span> : <span className="bg-red-600 text-white px-1 font-bold">🔒 ĐANG KHÓA</span>}
                         {isUnlocked && <button type="button" onClick={handleLock} className="win95-btn text-[10px] py-1 px-2 bg-red-100 text-red-700">Khóa lại</button>}
                         {!isUnlocked && <button type="button" onClick={() => setShowPassphraseModal(true)} className="win95-btn text-[10px] py-1 px-2 bg-vapor-yellow">Mở khóa</button>}
@@ -2140,7 +2146,7 @@ const AiChatStationInner: React.FC = () => {
                     </div>
                     <div className="flex gap-2 flex-wrap">
                       <button type="button" onClick={async () => {
-                        const ok = await uiConfirm("Xóa TOÀN BỘ lịch sử mã hóa trên Supabase? Không thể khôi phục nếu không có khóa khôi phục.");
+                        const ok = await uiConfirm("Xóa TOÀN BỘ lịch sử mã hóa trên Supabase? Không thể khôi phục!");
                         if (!ok) return;
                         try {
                           const res = await fetch("/api/ai/sessions");
@@ -2165,7 +2171,7 @@ const AiChatStationInner: React.FC = () => {
                   {/* Model Choice */}
                   <div className="space-y-1.5">
                     <label htmlFor="ai-model-select" className="font-bold uppercase tracking-wide block">
-                      ⚡ Lựa chọn Model Google AI Studio:
+                      ⚡ Model Google AI Studio:
                     </label>
                     <select
                       id="ai-model-select"
@@ -2205,7 +2211,7 @@ const AiChatStationInner: React.FC = () => {
                         className="cursor-pointer"
                       />
                       <span className="font-bold">
-                        Tự động chuyển tiếp (Fallback) sang Model khác nếu Model được chọn bị lỗi Quota / quá tải
+                        Tự động chuyển model khác nếu lỗi quota / quá tải
                       </span>
                     </label>
                   </div>
@@ -2214,7 +2220,7 @@ const AiChatStationInner: React.FC = () => {
                   <div className="p-3 bg-vapor-yellow/30 border-2 border-win-dark space-y-2">
                     <div className="flex justify-between items-center">
                       <label htmlFor="ai-custom-key" className="font-bold uppercase tracking-wide text-vapor-purple flex items-center gap-1.5">
-                        <span>🔑</span> API KEY GEMINI (GỌI TRỰC TIẾP):
+                        <span>🔑</span> API KEY GEMINI:
                       </label>
                       <a
                         href="https://aistudio.google.com/"
@@ -2222,12 +2228,12 @@ const AiChatStationInner: React.FC = () => {
                         rel="noopener noreferrer"
                         className="text-[10px] text-blue-700 underline font-bold"
                       >
-                        Lấy API Key Miễn Phí ↗
+                        Lấy API Key ↗
                       </a>
                     </div>
                     <p className="text-[11px] text-black leading-relaxed font-body">
-                      Trạm AI cho phép dùng Key hệ thống hoặc <strong>Key cá nhân (BYOK)</strong> để request đi thẳng tới Google. Key riêng chỉ lưu trong trình duyệt của bạn, máy chủ không bao giờ lưu. 
-                      <strong className="text-red-700"> Khuyến nghị:</strong> Bạn nên dùng <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" className="underline text-blue-700 font-bold">API Key miễn phí (Google AI Studio Free Tier)</a> để không phát sinh chi phí ngoài ý muốn. <a href="/ai-disclosure" target="_blank" className="underline text-vapor-purple font-bold">Xem Điều khoản BYOK ↗</a>
+                      Dùng key hệ thống hoặc <strong>Key cá nhân (BYOK)</strong> — request đi thẳng tới Google, key chỉ lưu trong trình duyệt (máy chủ không lưu). 
+                      <strong className="text-red-700"> Khuyến nghị:</strong> dùng <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" className="underline text-blue-700 font-bold">API Key miễn phí (AI Studio Free Tier)</a> để tránh phát sinh chi phí. <a href="/ai-disclosure" target="_blank" className="underline text-vapor-purple font-bold">Điều khoản BYOK ↗</a>
                     </p>
                     <div className="flex gap-2">
                       <input

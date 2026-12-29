@@ -4,6 +4,8 @@ import {
   isLocationError, isPolicyError, isPolicyFinishReason, isRecoverableStreamFailure,
   parseSseLine, splitSseBuffer, buildContinuationContents, clampTemperature,
   CLIENT_MAX_OUTPUT_TOKENS, CLIENT_MAX_CONTINUATIONS,
+  MODEL_COOLDOWN_MS, isOverloadError, isQuotaError, isAuthErrorStatus,
+  isRetryableModelFailure, orderModelsByCooldown, modelFailureReply,
 } from "../../src/components/ai/aiStreamCore";
 
 describe("mergeModelUsage", () => {
@@ -145,5 +147,53 @@ describe("constants", () => {
   it("giá trị khớp bản cũ", () => {
     expect(CLIENT_MAX_OUTPUT_TOKENS).toBe(4096);
     expect(CLIENT_MAX_CONTINUATIONS).toBe(2);
+  });
+});
+
+describe("overload 503 / cooldown model", () => {
+  it("isOverloadError nhận 503 và thông điệp high demand", () => {
+    expect(isOverloadError(503, "This model is currently experiencing high demand.")).toBe(true);
+    expect(isOverloadError(0, "UNAVAILABLE: overloaded")).toBe(true);
+    expect(isOverloadError(429, "RESOURCE_EXHAUSTED quota")).toBe(false);
+    expect(isOverloadError(200, "ok")).toBe(false);
+  });
+  it("isQuotaError / isAuthErrorStatus", () => {
+    expect(isQuotaError(429, "")).toBe(true);
+    expect(isQuotaError(400, "rate limit exceeded")).toBe(true);
+    expect(isQuotaError(503, "high demand")).toBe(false);
+    expect(isAuthErrorStatus(401)).toBe(true);
+    expect(isAuthErrorStatus(403)).toBe(true);
+    expect(isAuthErrorStatus(503)).toBe(false);
+  });
+  it("isRetryableModelFailure chỉ retry lỗi mạng/stream tạm thời", () => {
+    expect(isRetryableModelFailure(503, "UNAVAILABLE")).toBe(false);
+    expect(isRetryableModelFailure(429, "RESOURCE_EXHAUSTED")).toBe(false);
+    expect(isRetryableModelFailure(401, "")).toBe(false);
+    expect(isRetryableModelFailure(404, "")).toBe(false);
+    expect(isRetryableModelFailure(500, "internal")).toBe(true);
+    expect(isRetryableModelFailure(0, "Failed to fetch")).toBe(true);
+    expect(isRetryableModelFailure(200, "")).toBe(true);
+  });
+  it("orderModelsByCooldown đưa model đang cooldown xuống cuối, giữ thứ tự còn lại", () => {
+    const now = 1_000_000;
+    const order = orderModelsByCooldown(["a", "b", "c", "d"], { b: now + 1000, c: now - 1 }, now);
+    expect(order).toEqual(["a", "c", "d", "b"]);
+    expect(orderModelsByCooldown(["a", "b"], {}, now)).toEqual(["a", "b"]);
+    expect(MODEL_COOLDOWN_MS).toBeGreaterThan(0);
+  });
+});
+
+describe("modelFailureReply", () => {
+  it("503 quá tải: nói rõ UNAVAILABLE/high demand, không phải lỗi key", () => {
+    const r = modelFailureReply(false, false, true, "gemini-4-hydrogen");
+    expect(r).toContain("503 UNAVAILABLE");
+    expect(r).toContain("gemini-4-hydrogen");
+    expect(r).toContain("không phải lỗi key");
+  });
+  it("429 quota, location blocked và lỗi chung", () => {
+    expect(modelFailureReply(false, true, true, "m")).toContain("429");
+    expect(modelFailureReply(true, false, false, "m")).toContain("User location not supported");
+    const generic = modelFailureReply(false, false, false, "m");
+    expect(generic).toContain("Mạng nơ-ron");
   });
 });

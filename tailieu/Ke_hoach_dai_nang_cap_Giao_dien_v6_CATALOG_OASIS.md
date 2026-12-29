@@ -1018,3 +1018,9 @@ AdminLayout
 - AiChatStation tự tải danh sách động, hiển thị LIVE/Dự phòng + nút làm mới; auto-fallback dùng thứ tự live; chat.ts dùng chung FALLBACK_MODEL_ORDER; thêm tests/unit/aiModels.test.ts (46 file / 379 test).
 - Kiểm chứng live: ListModels trả 16 model chat (Gemini 4 Carbon/Neon/Helium/Hydrogen, 3.8, 3.7, 3.6, 3.5, 3.1, 3 Flash, alias…); key local lỗi 401 → hiện cảnh báo + 12 model dự phòng.
 - Gate: JS 679.992/680.000 B, CSS 221.722/226.000 B, bundle 40/40, test 46/379.
+
+### 2026-12-29 — Xử lý lỗi 503 UNAVAILABLE (model quá tải phía Google)
+- Nguyên nhân: Google trả 503 UNAVAILABLE "high demand" cho một số model (kiểm chứng: gemini-4-hydrogen/3.8/3.7/3.6/3.5/helium lúc 503 lúc 200) — không phải lỗi key hay worker của site.
+- aiStreamCore: thêm isOverloadError/isQuotaError/isAuthErrorStatus/isRetryableModelFailure/orderModelsByCooldown/modelFailureReply.
+- AiChatStation: không retry cùng model với 400/401/403/404/429/503; cooldown 5 phút cho model 503/429; dừng ngay khi lỗi auth/location; thông báo 503/429 rõ ràng; auto order ưu tiên Flash-Lite ổn định (3.5-flash-lite → 3.1-flash-lite → 3-flash-preview → 3.8-flash...).
+- chat.ts (server): nhận diện 503 và trả lời thân thiện. Tests: 46 file / 385 test; JS 679.880/680.000 B.

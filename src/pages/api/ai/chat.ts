@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { buildSiteKnowledgePrompt } from "../../../lib/siteKnowledge";
 import { FALLBACK_MODEL_ORDER } from "../../../lib/aiModels";
 import { env } from "cloudflare:workers";
-import type { GeminiListResponse, GeminiCandidate, GeminiPart } from "../../../components/ai/aiStreamCore";
+import { isOverloadError, type GeminiListResponse, type GeminiCandidate, type GeminiPart } from "../../../components/ai/aiStreamCore";
 
 type AttemptLog = {
   model: string;
@@ -22,6 +22,9 @@ const SSE_HEARTBEAT_MS = 10_000;
 const MAX_CONTEXT_MESSAGES = 24;
 const LOCATION_BLOCKED_REPLY =
   "Meow~! Kết nối Gemini từ máy chủ đang bị Google từ chối theo vị trí mạng (`User location not supported`). Hệ thống sẽ tự chuyển sang tuyến AI dự phòng nếu quản trị viên đã cấu hình. Bạn không cần nhập API Key cá nhân trừ khi muốn dùng hạn mức riêng. 🐱🌐";
+
+const OVERLOAD_REPLY =
+  "Meow~! Model đang quá tải tạm thời phía Google (503 UNAVAILABLE — high demand), không phải lỗi API key hay máy chủ của bạn. Hãy thử lại sau ít phút hoặc chọn model khác / Auto fallback nhé! 🐱";
 
 type GeminiRouteKind = "google-ai-studio" | "cloudflare-ai-gateway" | "vertex-express";
 
@@ -426,9 +429,15 @@ export const POST: APIRoute = async ({ request }) => {
             }
 
             const locationBlocked = attemptLogs.some((attempt) => isLocationBlocked(attempt.error));
+            const overloaded = attemptLogs.some((attempt) => isOverloadError(attempt.status, attempt.error));
             send({
               error: locationBlocked ? "User location not supported" : "All models failed",
-              reply: locationBlocked ? LOCATION_BLOCKED_REPLY : undefined,
+              reply: locationBlocked
+                ? LOCATION_BLOCKED_REPLY
+                : overloaded
+                  ? OVERLOAD_REPLY
+                  : undefined,
+              isOverloaded: overloaded,
               done: true,
               isLocationBlocked: locationBlocked,
               attemptLogs,
@@ -556,8 +565,11 @@ export const POST: APIRoute = async ({ request }) => {
 
     let userFriendlyReply = "Meow~! Mạng nơ-ron truyền dẫn Cybernet đang gặp chút nghẽn sóng hoặc hạn mức model đã hết. Bạn hãy thử chọn model khác hoặc mở chi tiết lỗi nhé! 🐱💾";
 
+    const overloaded = attemptLogs.some((att) => isOverloadError(att.status, att.error));
     if (locationBlocked) {
       userFriendlyReply = LOCATION_BLOCKED_REPLY;
+    } else if (overloaded) {
+      userFriendlyReply = OVERLOAD_REPLY;
     }
 
     return new Response(

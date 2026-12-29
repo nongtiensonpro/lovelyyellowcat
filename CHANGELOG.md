@@ -1,5 +1,23 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.5.1] — 2026-12-29 — Xử lý lỗi 503 UNAVAILABLE (model quá tải phía Google)
+
+### Fixed
+- **Nguyên nhân lỗi 503**: Google trả `503 UNAVAILABLE` kèm thông điệp "This model is currently experiencing high demand. Spikes in demand are usually temporary." cho một số model mới/đang quá tải (kiểm chứng trực tiếp qua ListModels/generateContent: `gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-helium`… lúc 503 lúc 200). Đây là lỗi phía Google, không phải lỗi API key hay máy chủ LovelyYellowCat.
+- **`aiStreamCore.ts`**: thêm `isOverloadError`, `isQuotaError`, `isAuthErrorStatus`, `isRetryableModelFailure`, `orderModelsByCooldown`, `MODEL_COOLDOWN_MS`, `modelFailureReply`.
+- **`AiChatStation.tsx`**:
+  - Không retry cùng model khi gặp 400/401/403/404/429/503 — chuyển model kế tiếp ngay (giảm log 503 trùng lặp và thời gian chờ).
+  - Dừng ngay vòng thử model khi lỗi xác thực (401/403) hoặc chặn vị trí — tránh spam lỗi từ Google.
+  - Model gặp 503/429 được đưa vào cooldown 5 phút và xếp xuống cuối danh sách auto-fallback cho các lượt sau.
+  - Thông báo lỗi rõ ràng: 503 → "Model ... đang quá tải tạm thời phía Google (503 UNAVAILABLE — high demand), không phải lỗi key hay máy chủ"; 429 → hết hạn mức/không khả dụng với key hiện tại; giữ nguyên chi tiết HTTP từng model trong Error Logs.
+  - Đổi tiêu đề khung thử lại thành "THỬ LẠI HOẶC ĐỔI API KEY" để không gây hiểu nhầm 503 là lỗi key.
+- **Thứ tự auto-fallback** ưu tiên các model Flash-Lite/Flash ổn định hiện hành (`gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3-flash-preview` → `gemini-3.8-flash` → …) để giảm khả năng gặp 503 khi dùng Auto.
+- **`src/pages/api/ai/chat.ts`**: nhận diện 503 quá tải và trả lời thân thiện tương tự (stream + non-stream).
+
+### Tests
+- `tests/unit/aiStreamCore.test.ts`: +6 test cho phân loại 503/429/401, retry, cooldown và `modelFailureReply` → 46 file / 385 test.
+- Budget: JS 679.880 / 680.000 B, CSS 221.722 / 226.000 B, bundle 40 / 40.
+
 ## [6.5.0] — 2026-12-29 — Danh sách Model AI động từ Google ListModels API
 
 ### Added

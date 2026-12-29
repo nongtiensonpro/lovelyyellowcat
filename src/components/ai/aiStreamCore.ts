@@ -73,6 +73,37 @@ export const isRecoverableStreamFailure = (error: string | undefined): boolean =
   && !/quota|rate.?limit|api\s*key|unauthenticated|permission|forbidden/i.test(error ?? "")
   && !isPolicyError(error);
 
+/** Model cooldown sau khi gặp 503/429 (ms) — tránh gọi lại model đang quá tải. */
+export const MODEL_COOLDOWN_MS = 5 * 60 * 1000;
+
+/** Google trả 503 UNAVAILABLE / "high demand" khi model quá tải tạm thời. */
+export const isOverloadError = (status: number, error?: string): boolean =>
+  status === 503 || /unavailable|high demand|overload|try again later/i.test(error ?? "");
+
+/** 429 RESOURCE_EXHAUSTED / quota / rate limit. */
+export const isQuotaError = (status: number, error?: string): boolean =>
+  status === 429 || /resource_exhausted|quota|rate.?limit/i.test(error ?? "");
+
+export const isAuthErrorStatus = (status: number): boolean => status === 401 || status === 403;
+
+/** Lỗi không nên retry cùng model (400/401/403/404/429/503...) — chuyển model kế tiếp ngay. */
+export const isRetryableModelFailure = (status: number, error?: string): boolean =>
+  ![400, 401, 403, 404, 429, 503].includes(status)
+  && !isOverloadError(status, error)
+  && !isQuotaError(status, error);
+
+/** Đưa các model đang cooldown xuống cuối danh sách thử (auto fallback). */
+export function orderModelsByCooldown(
+  models: readonly string[],
+  cooldowns: Record<string, number>,
+  now = Date.now(),
+): string[] {
+  const healthy: string[] = [];
+  const cooling: string[] = [];
+  for (const model of models) ((cooldowns[model] ?? 0) > now ? cooling : healthy).push(model);
+  return [...healthy, ...cooling];
+}
+
 /** Đọc thân lỗi response thành message ngắn. */
 export async function readErrorBody(response: Response): Promise<string> {
   const raw = await response.text().catch(() => "");
@@ -145,4 +176,20 @@ export function buildContinuationContents(
 export function clampTemperature(temperature: number | undefined): number {
   if (temperature === undefined || Number.isNaN(temperature)) return 0.7;
   return Math.max(0.1, Math.min(1.0, Number(temperature)));
+}
+
+/** Thông điệp lỗi thân thiện khi tất cả model thất bại (503 quá tải, 429 quota, chặn vị trí...). */
+export function modelFailureReply(
+  locationBlocked: boolean,
+  hasQuotaError: boolean,
+  hasOverload: boolean,
+  lastModel: string,
+): string {
+  return locationBlocked
+    ? "Meow~! Key bị Google từ chối theo vị trí mạng (`User location not supported`). Hãy thử mạng khác nhé! 🐱"
+    : hasQuotaError
+    ? "Meow~! Model không khả dụng với key/gói hiện tại hoặc hết hạn mức (429). Hãy chọn model khác / Auto fallback nhé! 🐱"
+    : hasOverload
+    ? `Meow~! Model "${lastModel}" đang quá tải tạm thời phía Google (503 UNAVAILABLE — high demand), không phải lỗi key hay máy chủ. Thử lại sau hoặc chọn model khác / Auto nhé! 🐱`
+    : "Meow~! Mạng nơ-ron Google AI Studio gặp lỗi. Mở chi tiết lỗi bên dưới để xem thêm nhé! 🐱";
 }

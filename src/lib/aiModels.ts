@@ -21,14 +21,14 @@ const CHAT_MODELS: Array<[string, number]> = [
   ["gemini-4-neon", 10],
   ["gemini-helium", 7],
   ["gemini-4-hydrogen", 8],
-  ["gemini-3.8-flash", 0],
-  ["gemini-3.7-flash", 1],
+  ["gemini-3.8-flash", 3],
+  ["gemini-3.7-flash", 4],
   ["gemini-3.6-flash", 5],
   ["gemini-3.5-flash", 6],
-  ["gemini-3.5-flash-lite", 2],
+  ["gemini-3.5-flash-lite", 0],
   ["gemini-3.1-pro-preview", 9],
-  ["gemini-3.1-flash-lite", 3],
-  ["gemini-3-flash-preview", 4],
+  ["gemini-3.1-flash-lite", 1],
+  ["gemini-3-flash-preview", 2],
 ];
 
 export const FALLBACK_MODEL_ORDER = [...CHAT_MODELS]

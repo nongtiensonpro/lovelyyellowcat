@@ -60,7 +60,8 @@ describe("aiModels catalog", () => {
 
   it("FALLBACK_MODEL_ORDER ưu tiên model free-tier ổn định, bỏ model deprecated", () => {
     expect(new Set(FALLBACK_MODEL_ORDER).size).toBe(FALLBACK_MODEL_ORDER.length);
-    expect(FALLBACK_MODEL_ORDER[0]).toBe("gemini-3.8-flash");
+    expect(FALLBACK_MODEL_ORDER[0]).toBe("gemini-3.5-flash-lite");
+    expect(FALLBACK_MODEL_ORDER.slice(0, 3)).toEqual(["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"]);
     expect(FALLBACK_MODEL_ORDER).not.toContain("auto");
     expect(FALLBACK_MODEL_ORDER).not.toContain("gemini-4-argon");
     expect(FALLBACK_MODEL_ORDER).not.toContain("gemini-2.5-pro");
