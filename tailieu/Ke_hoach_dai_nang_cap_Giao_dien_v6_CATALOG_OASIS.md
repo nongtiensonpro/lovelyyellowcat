@@ -1001,3 +1001,9 @@ AdminLayout
 - Viết lại trình bày `ServerStatusWidget.astro`: hero tín hiệu nền tối + scanline, 5 kênh dạng terminal với thanh tín hiệu 6 vạch + đèn + nhãn mono, accordion `<button aria-expanded>`, tab HẠ TẦNG dạng sơ đồ flow, tab HƯỚNG DẪN dạng terminal, modal WINHELP32 nền tối + Esc.
 - Dữ liệu thật Statuspage API v2; bỏ 4 hex hard-code trong badge tổng; thêm role=tab/aria-selected; dọn 9 token màu không dùng.
 - Đo local: widget rộng 310px (desktop rail) / 362px (mobile), không tràn ngang (1440/1440, 390/390); fetch live cho kết quả thật (Supabase/Cloudinary ONLINE, Cloudflare Workers DEGRADED tại thời điểm đo).
+
+### 2026-12-29 — Trang riêng /status cho SERVER_MONITOR.EXE
+- Tạo `src/pages/status.astro` (hero CRT + console tổng trạng thái + đếm ngược 30:00, 5 thẻ kênh lớn, sơ đồ hạ tầng, legend + phạm vi) và `src/lib/statusMonitor.ts` + test (45 file / 370 test).
+- Trang chủ chỉ còn thẻ link gọn tới /status; xóa `ServerStatusWidget.astro`; thêm link ở footer, MobileTabBar, command palette, sitemap.
+- Kiểm local 1440×900 & 390×844: `/status` không tràn ngang (1440/1440, 390/390), fetch live thật (Supabase/Cloudinary ONLINE, Cloudflare Workers DEGRADED), đếm ngược chạy, nút Quét Lại reset về 29:58.
+- Gate: typecheck/test/lint/stylelint/build/policy/check:design/budget đều EXIT 0; JS 676.622/680.000 B, CSS 222.495/226.000 B, bundle 40/40, hydration 0/2/14.

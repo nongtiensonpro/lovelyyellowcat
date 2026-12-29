@@ -1,5 +1,17 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.3.0] — 2026-12-29 — Trang riêng /status cho SERVER_MONITOR.EXE
+
+### Added
+- **`src/pages/status.astro`** — trang riêng cho SERVER_MONITOR.EXE (không còn nhồi trong `<details>` ở rail trang chủ):
+  - Hero CRT lớn: tiêu đề VT323, mô tả, CTA (Trang chủ / Các kênh / Bản đồ hệ thống), console tổng trạng thái với thanh 12 vạch tín hiệu, nút Quét Lại và đồng hồ đếm ngược tự quét 30:00.
+  - **01 // Các kênh dịch vụ**: 5 thẻ lớn (grid 3 cột desktop, 1 cột mobile) với thanh 10 vạch tín hiệu, đèn trạng thái, nhãn mono, nhiệm vụ, khu vực/cơ chế và link trang gốc.
+  - **02 // Sơ đồ hạ tầng**: sơ đồ flow Browser → Cloudflare Workers Edge → Supabase / Cloudinary / Google.
+  - **03 // Ký hiệu tín hiệu** + **04 // Nhịp quét & phạm vi**: legend 5 trạng thái + ghi rõ nguồn dữ liệu, chu kỳ 30 phút, cam kết không lưu lịch sử/bịa uptime.
+- **`src/lib/statusMonitor.ts`** — logic thuần tách khỏi UI: STATUS_CONFIG (match component Statuspage v2), STATUS_MAP dùng CSS variable token (không hex), findComponentStatus, computeOverall; **`tests/unit/statusMonitor.test.ts`** (3 tests) → 45 file / 370 test.
+- Liên kết mới: footer (SYSTEM // LIÊN KẾT → Trạng thái hệ thống), MobileTabBar (Thêm), SystemPalette command `nav-status`, sitemap.xml (`/status`).
+- Trang chủ: thay widget trong `<details>` bằng thẻ link gọn "SERVER_MONITOR.EXE — LIVE ↗" trỏ tới /status; xóa `ServerStatusWidget.astro` cũ.
+
 ## [6.2.0] — 2026-12-29 — Thiết kế lại SERVER_MONITOR (Trạm kiểm soát đường truyền)
 
 ### Changed

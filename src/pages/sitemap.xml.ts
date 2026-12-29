@@ -38,6 +38,7 @@ export const GET: APIRoute = async ({ request, cookies }) => {
       { loc: `${baseUrl}/gallery`, freq: "daily", pri: "0.9" },
       { loc: `${baseUrl}/artists`, freq: "weekly", pri: "0.7" },
       { loc: `${baseUrl}/ai`, freq: "weekly", pri: "0.5" },
+      { loc: `${baseUrl}/status`, freq: "daily", pri: "0.6" },
       { loc: `${baseUrl}/terms`, freq: "monthly", pri: "0.3" },
     ];
 

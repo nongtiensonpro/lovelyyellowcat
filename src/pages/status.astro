@@ -1,0 +1,398 @@
+---
+// /status — trang riêng cho SERVER_MONITOR.EXE (v6.3).
+// Trước đây widget nằm trong <details> ở rail trang chủ (310px). Trang riêng cho phép
+// trình bày thoáng: hero tín hiệu, 5 thẻ kênh dịch vụ lớn, sơ đồ hạ tầng, bảng ký hiệu.
+// Dữ liệu thật từ Atlassian Statuspage API v2; không bịa uptime/latency.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { createSupabaseServerClient, getCurrentUserProfile } from "../lib/supabase";
+
+const supabase = createSupabaseServerClient({ request: Astro.request, cookies: Astro.cookies });
+const userProfile = await getCurrentUserProfile(supabase);
+
+const channels = [
+  {
+    key: "supabase-db", index: "01", icon: "🗄️", name: "Supabase DB", tag: "SEA-1",
+    role: "Lưu trữ bài viết, bình luận realtime, hồ sơ người dùng, điểm XP và danh sách tranh yêu thích.",
+    meta: "Khu vực: Singapore (ap-southeast-1) · Postgres + Realtime",
+    href: "https://status.supabase.com", linkLabel: "status.supabase.com ↗",
+  },
+  {
+    key: "supabase-auth", index: "02", icon: "🔐", name: "Supabase Auth", tag: "SEA-1",
+    role: "Xác thực danh tính người dùng, cấp token bảo mật và quản lý phiên đăng nhập qua cookie HttpOnly.",
+    meta: "Cơ chế: JWT session security · Cookie HttpOnly",
+    href: "https://status.supabase.com", linkLabel: "status.supabase.com ↗",
+  },
+  {
+    key: "cloudflare-workers", index: "03", icon: "⚡", name: "Cloudflare Workers", tag: "EDGE",
+    role: "Máy chủ biên serverless chạy toàn bộ Astro SSR, phân phối trang web từ 300+ Edge Datacenter và chống DDoS.",
+    meta: "Mạng lưới: 300+ PoPs toàn cầu · Edge SSR",
+    href: "https://www.cloudflarestatus.com", linkLabel: "cloudflarestatus.com ↗",
+  },
+  {
+    key: "cloudinary-cdn", index: "04", icon: "☁️", name: "Cloudinary CDN", tag: "MEDIA",
+    role: "Lưu trữ đám mây, nén ảnh thông minh sang WebP/AVIF và phân phối tranh nghệ thuật tốc độ cao.",
+    meta: "Định dạng: f_auto, q_auto · WebP / AVIF CDN",
+    href: "https://status.cloudinary.com", linkLabel: "status.cloudinary.com ↗",
+  },
+  {
+    key: "google-oauth", index: "05", icon: "🔑", name: "Google OAuth", tag: "EXT", external: true,
+    role: "Cổng đăng nhập 1-chạm bằng tài khoản Google cho bạn đọc và nghệ sĩ. Trạng thái theo dõi tại Google Workspace Status.",
+    meta: "Bảo mật: Google Identity Protocol · Liên kết ngoài",
+    href: "https://www.google.com/appsstatus/dashboard/", linkLabel: "Google Workspace Status ↗",
+  },
+];
+
+const legend = [
+  { dot: "bg-vapor-green", label: "ONLINE", tone: "text-vapor-green", desc: "6 vạch sáng — hoạt động bình thường." },
+  { dot: "bg-vapor-yellow", label: "DEGRADED", tone: "text-vapor-yellow", desc: "Phản hồi chậm hơn bình thường." },
+  { dot: "bg-vapor-orange", label: "PARTIAL", tone: "text-vapor-orange", desc: "Gián đoạn một phần tính năng." },
+  { dot: "bg-error-red", label: "OFFLINE", tone: "text-error-red", desc: "Ngừng hoạt động do sự cố nhà cung cấp." },
+  { dot: "bg-vapor-purple", label: "ERROR", tone: "text-vapor-purple", desc: "Không gọi được API trạng thái (mạng chặn / timeout)." },
+];
+---
+
+<BaseLayout
+  title="TRẠM KIỂM SOÁT ĐƯỜNG TRUYỀN // SERVER_MONITOR.EXE"
+  description="Trạng thái trực tiếp 5 kênh hạ tầng của LovelyYellowCat: Supabase, Cloudflare Workers, Cloudinary CDN và Google OAuth — dữ liệu thật từ Statuspage API v2."
+  userProfile={userProfile}
+>
+  <div class="status-page font-retro">
+    <!-- HERO -->
+    <section class="status-hero mb-6" aria-labelledby="status-title">
+      <div class="status-hero-grid" aria-hidden="true"></div>
+      <div class="status-hero-sun" aria-hidden="true"></div>
+      <div class="relative z-10 grid gap-5 p-4 sm:p-7 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+        <div class="min-w-0">
+          <p class="status-eyebrow">C:\LOVELYYELLOWCAT\SYSTEM&gt; SERVER_MONITOR.EXE --live</p>
+          <h1 id="status-title" class="status-title">TRẠM KIỂM SOÁT<br /><span>ĐƯỜNG TRUYỀN</span></h1>
+          <p class="status-lede">
+            Theo dõi trực tiếp 5 kênh hạ tầng đang phục vụ tạp chí và phòng triển lãm. Mọi trạng thái
+            đều lấy từ API chính thức của nhà cung cấp — không ước lượng, không bịa số liệu.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <a href="/" class="win95-btn text-xs font-bold text-black no-underline px-3 py-1.5 bg-white">← Trang chủ</a>
+            <a href="#channels" class="win95-btn text-xs font-bold text-black no-underline px-3 py-1.5 bg-vapor-pink">▸ Các kênh dịch vụ</a>
+            <a href="/about" class="win95-btn text-xs font-bold text-black no-underline px-3 py-1.5 bg-vapor-blue/30">🛰️ Bản đồ hệ thống</a>
+          </div>
+        </div>
+
+        <div class="status-console" role="status" aria-live="polite">
+          <div class="status-console-top">
+            <span>SYS_STATUS.LOG</span>
+            <span>CHANNEL 05 // LIVE</span>
+          </div>
+          <div class="status-console-body">
+            <p class="status-console-label">&gt; TỔNG TRẠNG THÁI HỆ THỐNG</p>
+            <p class="status-headline" id="monitor-headline">Đang khởi tạo kết nối...</p>
+            <div class="mt-3 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="status-console-label">TÍN HIỆU TỔNG</p>
+                <div class="sig sig--overall" id="overall-meter" aria-hidden="true">{Array.from({ length: 12 }).map(() => (<i></i>))}</div>
+              </div>
+              <button id="status-refresh-btn" type="button" class="win95-btn py-0.5 px-2 text-[10px] font-bold flex items-center gap-1 text-black bg-white" title="Quét lại trạng thái toàn bộ máy chủ">
+                <span id="refresh-icon" aria-hidden="true">↻</span> Quét Lại
+              </button>
+            </div>
+            <p class="status-timestamp" id="status-timestamp">Đang khởi tạo kết nối...</p>
+            <p class="status-summary" id="status-summary">■ 5 kênh dịch vụ │ Đang kết nối...</p>
+            <p class="status-countdown">TỰ ĐỘNG QUÉT SAU: <span id="status-countdown">30:00</span> · ATLASSIAN STATUSPAGE v2</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHANNELS -->
+    <section id="channels" class="mb-6" aria-labelledby="channels-title">
+      <div class="section-bar section-bar--purple mb-4">
+        <h2 id="channels-title" class="section-bar-title">01 // Các kênh dịch vụ</h2>
+        <span class="section-bar-link">TỰ ĐỘNG QUÉT MỖI 30 PHÚT · API STATUSPAGE v2</span>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {channels.map((ch) => (
+          <article class="status-card win95-window text-text-primary font-retro" data-service={ch.key}>
+            <div class="win95-header bg-gradient-to-r from-win-titlebar to-vapor-blue-dark text-white px-2 py-1">
+              <span class="flex items-center gap-1.5 font-bold text-xs min-w-0">
+                <span class="font-mono text-[9px] opacity-80" aria-hidden="true">{ch.index}</span>
+                <span aria-hidden="true">{ch.icon}</span>
+                <span class="truncate">{ch.name}</span>
+              </span>
+              <span class="font-mono text-[9px] opacity-85 shrink-0 ml-2">{ch.tag}</span>
+            </div>
+            <div class="p-3 bg-cosmic-black space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class:list={["sig", "sig--lg", ch.external && "sig--ext"]} aria-hidden="true">
+                  {Array.from({ length: 10 }).map(() => (<i></i>))}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class:list={["status-dot", ch.external ? "bg-vapor-blue" : "bg-win-dark animate-pulse"]}></span>
+                  <span class:list={["status-label font-mono text-xs font-bold", ch.external ? "text-vapor-blue" : "text-text-secondary"]}>
+                    {ch.external ? "EXT ↗" : "CHECK..."}
+                  </span>
+                </div>
+              </div>
+              <p class="text-[11px] leading-relaxed text-text-secondary font-reading">
+                <strong class="text-vapor-yellow">Nhiệm vụ:</strong> {ch.role}
+              </p>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-win-dark font-mono text-[10px]">
+                <span class="text-vapor-blue break-words">{ch.meta}</span>
+                <a class="text-vapor-yellow underline hover:text-vapor-pink font-bold shrink-0" href={ch.href} target="_blank" rel="noopener noreferrer">{ch.linkLabel}</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- INFRA FLOW -->
+    <section class="mb-6" aria-labelledby="infra-title">
+      <div class="section-bar section-bar--olive mb-4">
+        <h2 id="infra-title" class="section-bar-title">02 // Sơ đồ hạ tầng</h2>
+        <span class="section-bar-link section-bar-link--dark">ONE EDGE GATEWAY · THREE SERVICES</span>
+      </div>
+      <div class="status-infra p-3 sm:p-5 font-mono text-[11px]">
+        <p class="text-text-secondary text-[10px] mb-3">
+          Website vận hành trên mô hình phân tán: một cửa ngõ Edge nhận mọi request, rồi gọi ba nhánh dịch vụ chuyên trách.
+        </p>
+        <div class="mx-auto w-fit border border-vapor-blue/70 bg-cosmic-deep px-4 py-2 text-center">
+          <span class="block font-bold text-vapor-blue">BROWSER // NGƯỜI ĐỌC</span>
+          <span class="block text-[9px] text-text-secondary">trình duyệt · HTTPS · cookie HttpOnly</span>
+        </div>
+        <p class="text-center text-vapor-blue leading-none my-1" aria-hidden="true">│ HTTPS ↓</p>
+        <div class="border-2 border-vapor-pink/70 bg-cosmic-deep px-4 py-2.5">
+          <span class="block font-bold text-vapor-pink">▸ CLOUDFLARE WORKERS // EDGE GATEWAY</span>
+          <span class="block text-[10px] text-text-secondary leading-relaxed">Tiếp nhận request tại PoP gần nhất · render Astro SSR · chống DDoS · phát file tĩnh từ CDN.</span>
+        </div>
+        <p class="text-center text-vapor-green leading-none my-1" aria-hidden="true">├──────────────┼──────────────┘</p>
+        <div class="grid gap-2 md:grid-cols-3">
+          <div class="border border-vapor-green/50 bg-cosmic-deep p-2.5">
+            <span class="block font-bold text-vapor-green">▸ SUPABASE</span>
+            <span class="block text-[10px] text-text-secondary leading-relaxed">Postgres · Auth · Realtime: bài viết, bình luận, XP, hồ sơ, phiên đăng nhập.</span>
+          </div>
+          <div class="border border-vapor-yellow/50 bg-cosmic-deep p-2.5">
+            <span class="block font-bold text-vapor-yellow">▸ CLOUDINARY</span>
+            <span class="block text-[10px] text-text-secondary leading-relaxed">Kho ảnh + CDN: f_auto, q_auto, nén WebP/AVIF, cắt khung theo kích thước yêu cầu.</span>
+          </div>
+          <div class="border border-vapor-purple/50 bg-cosmic-deep p-2.5">
+            <span class="block font-bold text-vapor-purple">▸ GOOGLE</span>
+            <span class="block text-[10px] text-text-secondary leading-relaxed">Gemini AI Studio cho /ai · OAuth đăng nhập 1-chạm · trạng thái theo dõi tại Workspace Status.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEGEND & OPS -->
+    <section class="grid gap-4 lg:grid-cols-[1.1fr_1fr]" aria-labelledby="legend-title">
+      <div class="status-card win95-window text-text-primary">
+        <div class="win95-header bg-gradient-to-r from-vapor-purple to-vapor-pink text-white px-2 py-1">
+          <span class="font-bold text-xs">03 // Ký hiệu tín hiệu</span>
+          <span class="font-mono text-[9px] opacity-85">LEGEND.SYS</span>
+        </div>
+        <div class="p-3 bg-cosmic-black">
+          <p class="font-mono text-[10px] text-text-secondary mb-2">
+            &gt; mỗi kênh có 10 vạch tín hiệu; số vạch sáng tỉ lệ với mức phục vụ (không phải số đo uptime%).
+          </p>
+          <ul class="list-none p-0 m-0 grid gap-1.5 font-mono text-[10px]">
+            {legend.map((item) => (
+              <li class="flex items-start gap-2">
+                <span class:list={["inline-block w-2.5 h-2.5 rounded-full mt-0.5 shrink-0", item.dot]} aria-hidden="true"></span>
+                <span class="shrink-0 w-20"><strong class={item.tone}>{item.label}</strong></span>
+                <span class="text-text-secondary leading-snug">{item.desc}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="status-card win95-window text-text-primary">
+        <div class="win95-header bg-gradient-to-r from-vapor-green to-vapor-blue-dark text-black px-2 py-1">
+          <span class="font-bold text-xs">04 // Nhịp quét &amp; phạm vi</span>
+          <span class="font-mono text-[9px] opacity-85">OPS.TXT</span>
+        </div>
+        <div class="p-3 bg-cosmic-black space-y-2 font-mono text-[10px] leading-relaxed">
+          <p class="text-text-secondary"><span class="text-vapor-green">&gt; nguồn dữ liệu:</span> Atlassian Statuspage API v2 cho Supabase, Cloudflare, Cloudinary. Google OAuth là liên kết ngoài (EXT), không gọi API.</p>
+          <p class="text-text-secondary"><span class="text-vapor-green">&gt; chu kỳ:</span> tự động mỗi 30 phút; bấm <strong class="text-vapor-pink">Quét Lại</strong> để cập nhật ngay. Đồng hồ đếm ngược ở khung tổng trạng thái.</p>
+          <p class="text-text-secondary"><span class="text-vapor-green">&gt; nếu lỗi:</span> kiểm tra kênh đỏ/cam trước, rồi mở link trạng thái gốc của nhà cung cấp tương ứng. Khi API bị chặn, kênh hiển thị <strong class="text-vapor-purple">ERROR</strong>.</p>
+          <p class="text-text-secondary"><span class="text-vapor-green">&gt; cam kết:</span> trang chỉ phản ánh trạng thái hiện tại — không lưu lịch sử, không bịa biểu đồ uptime.</p>
+          <p class="text-[9px] text-win-dark pt-1 border-t border-win-dark">LovelyYellowCat · SERVER_MONITOR.EXE v6.3 · $0 BUDGET EDITION</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import {
+    STATUS_CONFIG,
+    SIGNAL_BARS,
+    statusVisual,
+    findComponentStatus,
+    computeOverall,
+    type StatusComponent,
+  } from "../lib/statusMonitor";
+
+  const REFRESH_MS = 30 * 60 * 1000;
+  let nextRefreshAt = Date.now() + REFRESH_MS;
+  let refreshing = false;
+
+  function paintMeter(meter: HTMLElement | null, lit: number, color: string) {
+    if (!meter) return;
+    meter.querySelectorAll("i").forEach((bar, idx) => {
+      const el = bar as HTMLElement;
+      el.style.backgroundColor = idx < lit ? color : "";
+      el.style.opacity = idx < lit ? "1" : "0.3";
+    });
+  }
+
+  function updateServiceCard(key: string, status: string) {
+    const card = document.querySelector(`[data-service="${key}"]`);
+    if (!card) return;
+    const v = statusVisual(status);
+    const dot = card.querySelector(".status-dot") as HTMLElement | null;
+    const label = card.querySelector(".status-label") as HTMLElement | null;
+    if (dot) {
+      dot.style.backgroundColor = v.dot;
+      dot.classList.remove("animate-pulse");
+      if (status !== "operational") dot.classList.add("animate-pulse");
+    }
+    if (label) {
+      label.textContent = v.label;
+      label.style.color = v.color;
+    }
+    paintMeter(card.querySelector(".sig") as HTMLElement | null, v.bars, v.dot);
+  }
+
+  async function fetchProvider(cfg: typeof STATUS_CONFIG[keyof typeof STATUS_CONFIG]) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      const res = await fetch(cfg.url, { signal: ctrl.signal, cache: "no-cache" });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const components: StatusComponent[] = data.components || [];
+      for (const [key, svc] of Object.entries(cfg.services)) {
+        updateServiceCard(key, findComponentStatus(components, svc.match, svc.fallbackMatch));
+      }
+    } catch {
+      for (const key of Object.keys(cfg.services)) updateServiceCard(key, "error");
+    }
+  }
+
+  function updateOverall() {
+    const labels = [...document.querySelectorAll(".status-label")].map((l) => (l.textContent || "").trim());
+    const o = computeOverall(labels);
+    const headline = document.getElementById("monitor-headline");
+    const summary = document.getElementById("status-summary");
+    const meter = document.getElementById("overall-meter");
+    if (headline) { headline.textContent = o.headline; headline.style.color = o.visual.color; }
+    if (summary) summary.textContent = "■ 5 kênh dịch vụ │ " + o.summary;
+    const lit = o.level === "ok" ? SIGNAL_BARS + 2 : o.level === "degraded" ? 8 : o.level === "outage" ? 2 : o.level === "error" ? 1 : 3;
+    paintMeter(meter, lit, o.visual.dot);
+  }
+
+  function updateTimestamp() {
+    const el = document.getElementById("status-timestamp");
+    if (!el) return;
+    const now = new Date();
+    el.textContent = "QUÉT LẦN CUỐI: " + now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " · " + now.toLocaleDateString("vi-VN");
+  }
+
+  function formatRemaining(ms: number): string {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+
+  async function refreshAll() {
+    if (refreshing) return;
+    refreshing = true;
+    const btn = document.getElementById("status-refresh-btn") as HTMLButtonElement | null;
+    const icon = document.getElementById("refresh-icon");
+    if (btn) btn.disabled = true;
+    if (icon) icon.style.animation = "spin 0.6s linear infinite";
+
+    await Promise.allSettled([
+      fetchProvider(STATUS_CONFIG.supabase),
+      fetchProvider(STATUS_CONFIG.cloudflare),
+      fetchProvider(STATUS_CONFIG.cloudinary),
+    ]);
+
+    updateTimestamp();
+    updateOverall();
+    nextRefreshAt = Date.now() + REFRESH_MS;
+    if (icon) icon.style.animation = "";
+    if (btn) btn.disabled = false;
+    refreshing = false;
+  }
+
+  function init() {
+    refreshAll();
+    const btn = document.getElementById("status-refresh-btn");
+    if (btn) btn.addEventListener("click", () => { void refreshAll(); });
+    const countdown = document.getElementById("status-countdown");
+    setInterval(() => {
+      const left = nextRefreshAt - Date.now();
+      if (countdown) countdown.textContent = formatRemaining(left);
+      if (left <= 0 && !refreshing) void refreshAll();
+    }, 1000);
+  }
+
+  if (document.readyState !== "loading") init();
+  else document.addEventListener("DOMContentLoaded", init);
+</script>
+
+<style>
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  #refresh-icon { display: inline-block; }
+  #status-refresh-btn:disabled { opacity: 0.6; cursor: wait; }
+  .status-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-cosmic-deep);
+    border: 2px solid var(--color-win-dark);
+    box-shadow: inset -1px -1px 0 var(--color-win-darkest), inset 1px 1px 0 var(--color-win-light), 6px 6px 0 rgba(0, 0, 0, 0.4);
+  }
+  .status-hero-grid {
+    position: absolute;
+    inset: 45% -10% -25%;
+    opacity: 0.28;
+    background-image: linear-gradient(rgba(1, 205, 254, 0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(1, 205, 254, 0.35) 1px, transparent 1px);
+    background-size: 42px 42px;
+    transform: perspective(420px) rotateX(54deg);
+    transform-origin: bottom;
+    pointer-events: none;
+  }
+  .status-hero-sun {
+    position: absolute;
+    right: 6%;
+    top: -70px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 113, 206, 0.35), rgba(185, 103, 255, 0.1) 55%, transparent 70%);
+    pointer-events: none;
+  }
+  .status-eyebrow { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-vapor-yellow); overflow-wrap: anywhere; }
+  .status-title { margin: 0 0 0.8rem; font-family: var(--font-display); font-size: clamp(2.4rem, 6vw, 5.2rem); line-height: 0.82; text-transform: uppercase; color: var(--color-text-primary); text-shadow: 3px 3px 0 rgba(255, 113, 206, 0.45), -3px -2px 0 rgba(1, 205, 254, 0.4); overflow-wrap: anywhere; }
+  .status-title span { color: var(--color-vapor-pink); }
+  .status-lede { margin: 0; max-width: 60ch; font-family: var(--font-reading); font-size: 0.95rem; line-height: 1.6; color: var(--color-text-secondary); }
+  .status-console { background: var(--color-cosmic-black); border: 2px solid var(--color-vapor-blue); box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45), 0 0 28px rgba(1, 205, 254, 0.16); }
+  .status-console-top { display: flex; justify-content: space-between; gap: 0.5rem; padding: 4px 8px; background: linear-gradient(90deg, var(--color-win-titlebar), var(--color-vapor-blue-dark)); color: var(--color-win-titletext); font: 700 10px var(--font-mono); }
+  .status-console-body { padding: 14px; }
+  .status-console-label { margin: 0 0 0.2rem; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-vapor-yellow); }
+  .status-headline { margin: 0; font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 2.1rem); line-height: 1; color: var(--color-vapor-green); }
+  .status-timestamp { margin: 0.65rem 0 0; font-family: var(--font-mono); font-size: 9px; color: var(--color-text-secondary); }
+  .status-summary { margin: 0.25rem 0 0; font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--color-text-primary); }
+  .status-countdown { margin: 0.5rem 0 0; padding-top: 0.5rem; border-top: 1px solid var(--color-win-dark); font-family: var(--font-mono); font-size: 9px; color: var(--color-text-secondary); }
+  .status-card { padding: 3px; }
+  .status-infra { background: var(--color-cosmic-deep); border: 2px solid var(--color-win-dark); box-shadow: inset -1px -1px 0 var(--color-win-darkest), inset 1px 1px 0 var(--color-win-light), 5px 5px 0 rgba(0, 0, 0, 0.35); }
+  .sig { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+  .sig i { display: block; width: 4px; height: 100%; opacity: 0.3; background: var(--color-win-darkest); }
+  .sig--lg { gap: 3px; height: 22px; }
+  .sig--lg i { width: 6px; }
+  .sig--overall { gap: 2px; height: 26px; }
+  .sig--overall i { width: 5px; }
+  .sig--ext i { opacity: 0.9; background: var(--color-vapor-blue); }
+  .status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--color-win-dark); flex: none; }
+</style>

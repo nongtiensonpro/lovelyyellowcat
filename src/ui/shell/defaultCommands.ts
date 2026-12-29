@@ -24,6 +24,7 @@ export function registerDefaultCommands(): () => void {
     registerCommand({ id: "nav-gallery", label: "Triển lãm tranh", icon: "🖼️", keywords: ["gallery", "tranh", "vapor"], action: () => { window.location.href = "/gallery"; } }),
     registerCommand({ id: "nav-articles", label: "Tạp chí — bài viết", icon: "📰", keywords: ["articles", "bài"], action: () => { window.location.href = "/articles"; } }),
     registerCommand({ id: "nav-ai", label: "Trò chuyện với MEOW AI", icon: "🐱", keywords: ["ai", "chat", "mèo"], action: () => { window.location.href = "/ai"; } }),
+    registerCommand({ id: "nav-status", label: "Trạng thái hệ thống — SERVER_MONITOR.EXE", icon: "📡", keywords: ["status", "monitor", "trạng thái", "hệ thống"], action: () => { window.location.href = "/status"; } }),
     registerCommand({ id: "nav-submit", label: "Gửi tranh của bạn", icon: "📤", keywords: ["submit", "gửi"], scope: "auth", action: () => { window.location.href = "/submit"; } }),
 
     // ── UI mode ──

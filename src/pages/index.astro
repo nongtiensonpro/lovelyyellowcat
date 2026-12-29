@@ -2,7 +2,6 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import RibbonCard from "../components/RibbonCard.astro";
 import CrtMonitorFrame from "../components/CrtMonitorFrame.astro";
-import ServerStatusWidget from "../components/ServerStatusWidget.astro";
 import CatAiGreetingBanner from "../components/CatAiGreetingBanner.astro";
 import PixelText from "../components/PixelText.astro";
 import GameDock from "../components/games/GameDock.astro";
@@ -243,14 +242,15 @@ type Row = {
 
     <aside class="lg:col-span-4 xl:col-span-3 space-y-4 order-first lg:order-last" aria-label="Tiện ích trang chủ">
       <CatAiGreetingBanner />
-      <details class="win95-container bg-win-gray text-black">
-        <summary class="font-retro font-bold text-xs px-2 py-2 cursor-pointer select-none">
-          🖥️ SERVER_MONITOR.EXE — trạng thái hệ thống
-        </summary>
-        <div class="p-1">
-          <ServerStatusWidget />
-        </div>
-      </details>
+      <a href="/status" class="win95-container bg-win-gray text-black block no-underline hover:bg-win-light transition-colors" aria-label="Mở trang SERVER_MONITOR.EXE — trạng thái hệ thống">
+        <span class="win95-header bg-gradient-to-r from-win-titlebar via-vapor-blue-dark to-sticker-purple text-white">
+          <span class="flex items-center gap-1.5 font-bold text-xs"><span aria-hidden="true">📡</span> SERVER_MONITOR.EXE</span>
+          <span class="font-mono text-[9px] opacity-85">LIVE ↗</span>
+        </span>
+        <span class="block p-2 font-retro text-[11px] leading-snug">
+          Trạm kiểm soát đường truyền — xem trạng thái 5 kênh hạ tầng trong trang riêng.
+        </span>
+      </a>
     </aside>
   </div>
 
