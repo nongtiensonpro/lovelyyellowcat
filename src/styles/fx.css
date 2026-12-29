@@ -131,37 +131,12 @@
   }
 }
 
-@keyframes neon-pulse {
-  0%,
-  100% {
-    text-shadow:
-      0 0 4px currentColor,
-      0 0 10px currentColor,
-      0 0 18px rgba(255, 113, 206, 0.4);
-  }
-  50% {
-    text-shadow:
-      0 0 2px currentColor,
-      0 0 6px currentColor,
-      0 0 10px rgba(255, 113, 206, 0.2);
-  }
-}
-
 @keyframes marquee-scroll {
   0% {
     transform: translateX(0);
   }
   100% {
     transform: translateX(-50%);
-  }
-}
-
-@keyframes cassette-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
   }
 }
 
@@ -172,14 +147,6 @@
 }
 
 .animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-.animate-cassette-spin {
-  animation: cassette-spin 4s linear infinite;
-}
-
-.cassette-paused {
   animation-play-state: paused;
 }
 
@@ -200,21 +167,7 @@ body {
     -1px 0 0 var(--color-vapor-blue);
 }
 
-.text-neon-pulse {
-  text-shadow: 0 0 6px currentColor;
-}
-
 /* Tier 3: Thiết bị desktop/đủ mạnh & được phép chuyển động */
-@media (prefers-reduced-motion: no-preference) {
-  .text-neon-pulse {
-    animation: neon-pulse 2.5s ease-in-out infinite;
-  }
-
-  .text-glitch-soft {
-    animation: glitch-soft 4s infinite;
-  }
-}
-
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   body {
     animation: crt-flicker 10s infinite;

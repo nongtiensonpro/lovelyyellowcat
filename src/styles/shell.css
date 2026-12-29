@@ -14,7 +14,7 @@
   right: 0;
   bottom: 0;
   z-index: var(--z-index-header, 200);
-  display: grid;
+  display: none;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   background: var(--color-win-gray);
   border-top: 2px solid var(--color-win-light);
@@ -122,3 +122,10 @@ footer a,
 #wordpad-toolbar select { height: 26px; }
 footer button { min-height: 24px; display: inline-flex; align-items: center; }
 a[href="#top"] { min-height: 24px; display: inline-flex; align-items: center; }
+
+/* v6.1: chi hien tab bar duoi 768px (truoc day unlayered display:grid de len md:hidden cua Tailwind) */
+@media (width <= 767px) {
+  .mobile-tabbar {
+    display: grid;
+  }
+}

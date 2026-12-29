@@ -992,3 +992,7 @@ AdminLayout
 - **Phase 7:** gộp font variable (6 file woff2), dọn CSS mồ côi → CSS 223.436 B, **ratchet css_total_bytes về 226.000 B** (D7 xong, W-10 resolved); thêm DENSE mode (lệnh palette + CSS); thêm Gate 6b `check:design` vào deploy.yml; tests 44 file / 367 test; manifest/og/icons đã có.
 - **Gate cuối:** typecheck pass · test 44 file / 367 pass · lint pass 0 warning · stylelint pass · build pass · policy 130/130 markup + 0/0 style · budget JS 677.300/680.000, chunk 208.309/210.000, CSS 223.436/226.000, hydration 0/2/14, bundle 40/40, test files 44/≥37 · check:design 0/0/0.
 - **Còn lại:** 3 file chết bị khóa file trên máy chưa xóa được (không import); vài internal overflow nhỏ ở /artists & /ai (root không tràn); cần chủ dự án xoay khóa Cloudinary + `wrangler secret put CLOUDINARY_API_KEY` rồi push để CI deploy (chưa deploy).
+
+### 2026-12-29 — Footer mới END_OF_TAPE
+- Bỏ AUDIO_DESK.EXE khỏi footer; thay bằng footer biên tập: horizon strip thu gọn, titlebar Win95, mục lục đánh số [1]–[7], cột liên kết [ ] pháp lý/RSS/GitHub, thanh trạng thái ô tín hiệu, TEST CARD 8 màu, wordmark gạch chéo neon LOVELY/YELLOWCAT, thanh dưới bản quyền + email + Quyền Riêng Tư.
+- Sửa mobile-tabbar lộ trên desktop; CSS giữ 225.645/226.000 B (dọn rule chết, gộp rule, dùng win95-header + utility).

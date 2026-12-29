@@ -1,5 +1,17 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.1.0] — 2026-12-29 — Footer mới "END_OF_TAPE" (bỏ AUDIO_DESK.EXE)
+
+### Changed
+- **Chân trang công khai** (`BaseLayout.astro`, `editorial.css`): bỏ `AUDIO_DESK.EXE` (CassettePlayer) khỏi footer, thay bằng footer biên tập mới lấy cảm hứng từ footer "large type / outlined wordmark" và index dạng terminal:
+  - Băng hoàng hôn FOOTER.SYS thu gọn (dùng chung biến thể compact với admin).
+  - Panel Win95 với mục lục đánh số `[1]…[7]` (Trang chủ, Triển lãm, Tạp chí, Mèo Vàng AI, Nghệ sĩ, Gửi tranh, Hệ thống), cột `[ ]` liên kết pháp lý/hệ thống (Điều khoản, Quyền riêng tư, Minh bạch AI, Báo cáo, RSS, GitHub) + thanh trạng thái `CYBERSERVER: ONLINE` kiểu ô tín hiệu.
+  - Thẻ màu TEST CARD 8 màu (vaporwave palette), ghi chú bản quyền MIT/GitHub, nút CRT + GitHub.
+  - Wordmark khổng lồ `LOVELY / YELLOWCAT` nền tối, gạch chéo + viền neon (aria-hidden).
+  - Thanh dưới: bản quyền, "BEST VIEWED AT 1024×768", email, nút Quyền Riêng Tư.
+- Dọn CSS chết (cassette/animation cũ, footer-art-wordmark) để giữ `css_total_bytes` ≤ 226.000 B (thực tế 225.645 B).
+- Sửa lỗi `.mobile-tabbar` hiển thị cả trên desktop (unlayered `display:grid` đè `md:hidden` của Tailwind) — giờ chỉ hiện dưới 768px.
+
 ## [6.0.2] — 2026-12-29 — Sửa Marquee bị ẩn khi có banner thông báo
 
 ### Fixed
