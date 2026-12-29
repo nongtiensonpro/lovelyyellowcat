@@ -202,11 +202,6 @@
       "$value": "#0000ee",
       "$description": "Xanh link web cổ điển"
     },
-    "terminalGreen": {
-      "$type": "color",
-      "$value": "#05ffa1",
-      "$description": "alias vapor-green cho CRT text"
-    },
     "terminalAmber": {
       "$type": "color",
       "$value": "#ffff55",
@@ -222,35 +217,15 @@
       "$value": "#0a0015",
       "$description": "Nền tối thay thế (gradient Đ nhất)"
     },
-    "vaporDarkEdge": {
-      "$type": "color",
-      "$value": "#060010",
-      "$description": "Nền tối mép"
-    },
     "vaporDeepAlt": {
       "$type": "color",
       "$value": "#0d001f",
       "$description": "Nền deep thay thế"
     },
-    "vaporVoid": {
-      "$type": "color",
-      "$value": "#050010",
-      "$description": "Đen tuyệt đối CRT"
-    },
     "vaporNight": {
       "$type": "color",
       "$value": "#080014",
       "$description": "Nền đêm"
-    },
-    "vaporDusk": {
-      "$type": "color",
-      "$value": "#1a0030",
-      "$description": "Nền chạng vạng"
-    },
-    "vaporPlum": {
-      "$type": "color",
-      "$value": "#2a0040",
-      "$description": "Tím mận nền"
     },
     "hoverGreen": {
       "$type": "color",
@@ -267,25 +242,10 @@
       "$value": "#c8c8c8",
       "$description": "Xám chrome sáng"
     },
-    "chromeSlate": {
-      "$type": "color",
-      "$value": "#d0d0d0",
-      "$description": "Xám thép sáng"
-    },
     "chromeSilver": {
       "$type": "color",
       "$value": "#aaaaaa",
       "$description": "Bạc chrome"
-    },
-    "uiGray": {
-      "$type": "color",
-      "$value": "#181818",
-      "$description": "Xám UI tối"
-    },
-    "paperWhite": {
-      "$type": "color",
-      "$value": "#f7f7f7",
-      "$description": "Trắng giấy"
     },
     "paperBright": {
       "$type": "color",
@@ -336,11 +296,6 @@
       "$type": "color",
       "$value": "#a0101a",
       "$description": "Đỏ con dấu"
-    },
-    "oliveAlias": {
-      "$type": "color",
-      "$value": "#8e8a25",
-      "$description": "Ô liu (alias tint-olive)"
     },
     "winFace": {
       "$type": "color",

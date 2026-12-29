@@ -996,3 +996,8 @@ AdminLayout
 ### 2026-12-29 — Footer mới END_OF_TAPE
 - Bỏ AUDIO_DESK.EXE khỏi footer; thay bằng footer biên tập: horizon strip thu gọn, titlebar Win95, mục lục đánh số [1]–[7], cột liên kết [ ] pháp lý/RSS/GitHub, thanh trạng thái ô tín hiệu, TEST CARD 8 màu, wordmark gạch chéo neon LOVELY/YELLOWCAT, thanh dưới bản quyền + email + Quyền Riêng Tư.
 - Sửa mobile-tabbar lộ trên desktop; CSS giữ 225.645/226.000 B (dọn rule chết, gộp rule, dùng win95-header + utility).
+
+### 2026-12-29 — SERVER_MONITOR v6.2 "Trạm kiểm soát đường truyền"
+- Viết lại trình bày `ServerStatusWidget.astro`: hero tín hiệu nền tối + scanline, 5 kênh dạng terminal với thanh tín hiệu 6 vạch + đèn + nhãn mono, accordion `<button aria-expanded>`, tab HẠ TẦNG dạng sơ đồ flow, tab HƯỚNG DẪN dạng terminal, modal WINHELP32 nền tối + Esc.
+- Dữ liệu thật Statuspage API v2; bỏ 4 hex hard-code trong badge tổng; thêm role=tab/aria-selected; dọn 9 token màu không dùng.
+- Đo local: widget rộng 310px (desktop rail) / 362px (mobile), không tràn ngang (1440/1440, 390/390); fetch live cho kết quả thật (Supabase/Cloudinary ONLINE, Cloudflare Workers DEGRADED tại thời điểm đo).

@@ -1,5 +1,18 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.2.0] — 2026-12-29 — Thiết kế lại SERVER_MONITOR (Trạm kiểm soát đường truyền)
+
+### Changed
+- **`src/components/ServerStatusWidget.astro`** viết lại phần trình bày theo phong cách terminal CRT (tham khảo status page dạng uptime-bar/signal, vaporwave status page, terminal dashboard):
+  - **Hero tín hiệu** nền tối cosmic + scanline: dòng trạng thái tổng (`TẤT CẢ HỆ THỐNG ỔN ĐỊNH` / `MỘT SỐ DỊCH VỤ GIÁN ĐOẠN` / `CÓ SỰ CỐ HẠ TẦNG` / `KHÔNG KẾT NỐI ĐƯỢC API`), thời điểm quét, thanh 8 vạch tín hiệu tổng.
+  - **5 kênh dịch vụ** dạng hàng terminal: số thứ tự, icon, tên, **thanh 6 vạch tín hiệu** (số vạch sáng theo mức ONLINE/DEGRADED/PARTIAL/OFFLINE/MAINT/ERROR), đèn trạng thái, nhãn mono; mỗi hàng là `<button>` có `aria-expanded`/`aria-controls` (bàn phím + screen reader), chi tiết mở dạng accordion nền tối với link trang gốc.
+  - **Tab 02 HẠ TẦNG**: sơ đồ flow ASCII/box (Browser → Cloudflare Workers Edge → Supabase / Cloudinary / Google) thay cho danh sách thẻ cũ.
+  - **Tab 03 HƯỚNG DẪN**: giải thích ký hiệu tín hiệu + tần suất cập nhật kiểu terminal.
+  - **WINHELP32.EXE**: modal trợ giúp chuyển sang nền tối đồng bộ, đóng bằng Esc/backdrop, có `role="dialog"` + `aria-modal`.
+- Dữ liệu vẫn 100% thật từ Atlassian Statuspage API v2 (Supabase/Cloudflare/Cloudinary); Google OAuth là liên kết ngoài (EXT); không bịa uptime/latency.
+- Loại bỏ 4 mã hex hard-code trong `updateOverallBadge` (dùng lại `STATUS_MAP`), thêm `tabIndex`/`role=tab`/`aria-selected` cho tab.
+- Dọn 9 màu primitive không còn dùng trong `primitives.json` (terminalGreen, vaporDarkEdge, vaporVoid, vaporDusk, vaporPlum, chromeSlate, uiGray, paperWhite, oliveAlias) → tiết kiệm CSS token, giữ CSS ≤ 226.000 B.
+
 ## [6.1.0] — 2026-12-29 — Footer mới "END_OF_TAPE" (bỏ AUDIO_DESK.EXE)
 
 ### Changed

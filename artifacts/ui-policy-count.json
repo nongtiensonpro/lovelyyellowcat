@@ -1,5 +1,5 @@
 {
- "count": 130,
+ "count": 127,
  "style_hex": 0,
- "note": "ratchet v6 (ADR-0005): count = hex markup (130), style_hex = hex trong <style> cua .astro (0)."
+ "note": "ratchet v6 (ADR-0005): count = hex markup (127 sau khi ServerStatusWidget bỏ 4 hex hard-code), style_hex = 0."
 }
