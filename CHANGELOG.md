@@ -1,5 +1,10 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.0.2] — 2026-12-29 — Sửa Marquee bị ẩn khi có banner thông báo
+
+### Fixed
+- `AnnouncementSlot.astro`: marquee, banner và popup hiển thị **độc lập** (trước đó v6 ưu tiên loại trừ `popup > banner > marquee` nên khi có banner đang phát thì marquee bị ẩn). Marquee luôn chạy ở đầu trang (fallback LIVE.SYS khi không có announcement type=marquee), banner riêng bên dưới, popup một lần/session.
+
 ## [6.0.1] — 2026-12-28 — v6 hoàn thiện tồn đọng
 
 ### Added

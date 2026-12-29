@@ -1,7 +1,7 @@
 ---
 // AnnouncementSlot.astro — dải thông báo toàn site, render bằng server island (server:defer)
 // để layout không phải await Supabase trước khi in HTML (ADR-0005 v6 Phase 2).
-// Chỉ hiển thị MỘT dải theo ưu tiên: popup > banner > marquee.
+// Marquee luôn chạy ở đầu trang; banner hiển thị riêng bên dưới; popup một lần/session.
 import { createSupabaseServerClient } from "../../lib/supabase";
 import {
   partitionByType,
@@ -37,9 +37,13 @@ const bannerIcon = siteAnnouncement ? iconFor(siteAnnouncement) : "🚩";
 const bannerDismissKey = siteAnnouncement ? dismissKey(siteAnnouncement.id) : "";
 const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
 ---
-{popupAnn ? (
-  <AnnouncementPopup announcement={popupAnn} />
-) : siteAnnouncement ? (
+<!-- v6.0.2: marquee + banner + popup hiển thị ĐỘC LẬP (không còn ưu tiên loại trừ nhau).
+     Marquee luôn chạy ở đầu trang (fallback LIVE.SYS khi không có announcement type=marquee). -->
+<div class="mb-3">
+  <MarqueeTicker announcement={marqueeAnn} />
+</div>
+
+{siteAnnouncement && (
   <div
     id={`ann-banner-${bannerIdToken}`}
     class="win95-container mb-3 font-retro text-black"
@@ -85,11 +89,9 @@ const bannerIdToken = siteAnnouncement ? safeIdToken(siteAnnouncement.id) : "";
       </div>
     </div>
   </div>
-) : marqueeAnn ? (
-  <div class="mb-3">
-    <MarqueeTicker announcement={marqueeAnn} />
-  </div>
-) : null}
+)}
+
+{popupAnn && <AnnouncementPopup announcement={popupAnn} />}
 
 <script>
   // Banner dismiss: sessionStorage theo id announcement (một lần mỗi session).
