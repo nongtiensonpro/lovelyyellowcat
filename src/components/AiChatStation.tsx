@@ -18,7 +18,13 @@ import {
 import { buildSiteKnowledgePrompt } from "../lib/siteKnowledge";
 import { uiAlert, uiConfirm } from "../ui/wm95/dialogService";
 // Phase 6: pure modules (unit-tested) — persona data + stream core + safe markdown
-import { PERSONAS, FALLBACK_MODEL_ORDER, MODEL_OPTIONS, TOPIC_CATEGORIES, findPersona, personaSystemPrompt } from "./ai/aiPersonaData";
+import { PERSONAS, FALLBACK_MODEL_ORDER, TOPIC_CATEGORIES, findPersona, personaSystemPrompt } from "./ai/aiPersonaData";
+import {
+  MODEL_OPTIONS as FALLBACK_MODEL_OPTIONS,
+  buildAutoModelOrder,
+  fetchLiveModelOptions,
+  type ModelOption,
+} from "../lib/aiModels";
 import {
   mergeModelUsage, formatGeminiContents,
   isLocationError, isPolicyError, isPolicyFinishReason, isRecoverableStreamFailure,
@@ -102,14 +108,16 @@ async function executeClientDirectChatStream(
   allowFallback: boolean,
   temperature: number,
   onChunk: (text: string, model: string) => void,
-  onModelStart?: (model: string) => void
+  onModelStart?: (model: string) => void,
+  modelOrder: readonly string[] = FALLBACK_MODEL_ORDER,
 ): Promise<{ success: boolean; model: string; durationMs: number; usage?: ModelUsage; finishReason?: string; incomplete?: boolean; incompleteReason?: string; hasQuotaError?: boolean; isLocationBlocked?: boolean; reply?: string; errorDetail?: string; error?: string }> {
   const systemPrompt = personaSystemPrompt(persona, buildSiteKnowledgePrompt(messages));
+  const liveOrder = modelOrder.length > 0 ? modelOrder : FALLBACK_MODEL_ORDER;
   let modelsToTry: string[] = [];
   if (preferredModel && preferredModel !== "auto") {
-    modelsToTry = allowFallback ? [preferredModel, ...FALLBACK_MODEL_ORDER.filter(m => m !== preferredModel)] : [preferredModel];
+    modelsToTry = allowFallback ? [preferredModel, ...liveOrder.filter(m => m !== preferredModel)] : [preferredModel];
   } else {
-    modelsToTry = [...FALLBACK_MODEL_ORDER];
+    modelsToTry = [...liveOrder];
   }
   const formattedContents = formatGeminiContents(messages);
   const attemptLogs: Array<{ model: string; status: number; error: string }> = [];
@@ -326,6 +334,12 @@ const AiChatStationInner: React.FC = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [selectedPersonaId, setSelectedPersonaId] = useState("cybercat");
   const [selectedModel, setSelectedModel] = useState("auto");
+  const [modelOptions, setModelOptions] = useState<ModelOption[]>(FALLBACK_MODEL_OPTIONS);
+  const [modelListLive, setModelListLive] = useState(false);
+  const [modelListFetchedAt, setModelListFetchedAt] = useState<number | null>(null);
+  const [modelListLoading, setModelListLoading] = useState(false);
+  const [modelListError, setModelListError] = useState("");
+  const [modelRefreshTick, setModelRefreshTick] = useState(0);
   const [allowFallback, setAllowFallback] = useState(true);
   const [temperature, setTemperature] = useState(0.7);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -674,6 +688,39 @@ const AiChatStationInner: React.FC = () => {
   }, []);
 
   // Lấy phiên chat hiện tại
+  // Danh sách model động: lấy trực tiếp từ Google ListModels API
+  const activeApiKey = (userCustomApiKey || systemApiKey || "").trim();
+  const autoModelOrder = buildAutoModelOrder(modelOptions.map(m => m.id));
+
+  useEffect(() => {
+    setModelListError("");
+    if (activeApiKey.length < 20) {
+      setModelOptions(FALLBACK_MODEL_OPTIONS);
+      setModelListLive(false);
+      setModelListFetchedAt(null);
+      setModelListLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setModelListLoading(true);
+    const timer = setTimeout(() => {
+      fetchLiveModelOptions(activeApiKey)
+        .then((result) => {
+          if (cancelled) return;
+          setModelOptions(result.models);
+          setModelListLive(true);
+          setModelListFetchedAt(result.fetchedAt);
+        })
+        .catch((err) => { if (!cancelled) setModelListError(err instanceof Error ? err.message : "Lỗi tải model."); })
+        .finally(() => { if (!cancelled) setModelListLoading(false); });
+    }, 500);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [activeApiKey, modelRefreshTick]);
+
+  useEffect(() => {
+    if (selectedModel !== "auto" && !modelOptions.some(m => m.id === selectedModel)) setSelectedModel("auto");
+  }, [modelOptions, selectedModel]);
+
   const currentSession = sessions.find(s => s.id === activeSessionId) || sessions[0];
 
   const scrollToBottom = () => {
@@ -891,6 +938,7 @@ const AiChatStationInner: React.FC = () => {
           temperature,
           onChunk,
           onModelStart,
+          autoModelOrder,
         );
         if (result.success) {
           const modelStats: ModelStats = {
@@ -1022,6 +1070,7 @@ const AiChatStationInner: React.FC = () => {
         temperature,
         onChunk,
         onModelStart,
+        autoModelOrder,
       );
       if (result.success) {
         const modelStats: ModelStats = {
@@ -1444,7 +1493,7 @@ const AiChatStationInner: React.FC = () => {
                 onChange={(e) => setSelectedModel(e.target.value)}
                 className="bg-transparent border-none outline-none font-mono text-[10px] text-black font-bold cursor-pointer max-w-[140px] sm:max-w-[210px] truncate"
               >
-                {MODEL_OPTIONS.map(m => (
+                {modelOptions.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name}
                   </option>
@@ -2124,12 +2173,29 @@ const AiChatStationInner: React.FC = () => {
                       onChange={(e) => setSelectedModel(e.target.value)}
                       className="w-full p-2 border border-win-dark bg-win-light font-mono text-xs"
                     >
-                      {MODEL_OPTIONS.map(m => (
+                      {modelOptions.map((m) => (
                         <option key={m.id} value={m.id}>
                           {m.name}
                         </option>
                       ))}
                     </select>
+
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] pt-0.5">
+                      <span className={modelListLive ? "text-green-700 font-bold" : "text-red-700 font-bold"}>
+                        {modelListLive ? `● LIVE (${modelOptions.length - 1})` : `○ Dự phòng (${modelOptions.length - 1})`}
+                      </span>
+                      {modelListLoading && <span className="text-vapor-purple font-bold">đang tải…</span>}
+                      {modelListFetchedAt && <span className="text-win-darkest">lúc {new Date(modelListFetchedAt).toLocaleTimeString("vi-VN")}</span>}
+                      <button
+                        type="button"
+                        onClick={() => setModelRefreshTick((n) => n + 1)}
+                        disabled={modelListLoading || activeApiKey.length < 20}
+                        className="win95-btn text-[10px] py-0.5 px-2 font-bold disabled:opacity-50"
+                      >
+                        ↻ Làm mới
+                      </button>
+                    </div>
+                    {modelListError && <span className="text-[10px] text-red-700 font-mono">⚠ {modelListError}</span>}
 
                     <label className="flex items-center gap-2 cursor-pointer pt-1 font-retro text-xs">
                       <input

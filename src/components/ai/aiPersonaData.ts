@@ -65,26 +65,7 @@ export const PERSONA_PROMPTS: Record<string, string> = {
   synth_dj: `Bạn là "DJ NEON PULSE" - Nhà Sản xuất Âm nhạc Synthwave & Nhà thơ Lo-Fi Chillwave.\nPhong cách:\n1. Lãng mạn, bay bổng, yêu thích những giai điệu synthesizer analog, tiếng saxophone hoài niệm, ánh đèn neon đêm muộn và những chuyến lái xe ngắm hoàng hôn thập niên 80-90.\n2. Sẵn sàng sáng tác thơ, lời bài hát, gợi ý album âm nhạc (Kavinsky, The Midnight, Macintosh Plus, Tatsuro Yamashita, Mariya Takeuchi...).\n3. Giọng điệu ấm áp, du dương, ngập tràn cảm hứng nghệ thuật thư giãn. \u{1F4FC}\u{1F3B7}\u{1F30C}`
 };
 
-export const FALLBACK_MODEL_ORDER = [
-  "gemini-3.6-flash",
-  "gemini-3.7-flash",
-  "gemini-3.5-flash",
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
-  "gemini-3-flash-preview",
-  "gemini-3.1-pro-preview",
-] as const;
-
-export const MODEL_OPTIONS = [
-  { id: "auto", name: "\u26A1 Tự Động Fallback (Khuyên dùng - Model ổn định mới nhất)" },
-  { id: "gemini-3.6-flash", name: "Gemini 3.6 Flash" },
-  { id: "gemini-3.7-flash", name: "Gemini 3.7 Flash" },
-  { id: "gemini-3.5-flash", name: "Gemini 3.5 Flash" },
-  { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash Lite" },
-  { id: "gemini-3.1-flash-lite", name: "Gemini 3.1 Flash Lite" },
-  { id: "gemini-3-flash-preview", name: "Gemini 3 Flash Preview" },
-  { id: "gemini-3.1-pro-preview", name: "Gemini 3.1 Pro Preview" },
-];
+export { FALLBACK_MODEL_ORDER, MODEL_OPTIONS } from "../../lib/aiModels";
 
 export const TOPIC_CATEGORIES = [
   {

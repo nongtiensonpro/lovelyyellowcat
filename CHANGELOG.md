@@ -1,5 +1,20 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.5.0] — 2026-12-29 — Danh sách Model AI động từ Google ListModels API
+
+### Added
+- **`src/lib/aiModels.ts`** — danh mục model chat dùng chung client + server: gọi trực tiếp `GET https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000` (header `x-goog-api-key`, key BYOK/hệ thống không qua server) để lấy danh sách model mới nhất; tự lọc model chat văn bản (`generateContent`, bỏ ảnh/TTS/live/audio/embedding/robotics/Lyria/Genie/omni/transcribe/legacy 2.x/deprecated argon), khử trùng và sắp xếp model mới nhất lên đầu.
+- Tự động xếp thứ tự auto-fallback: ưu tiên model stable free-tier đã kiểm chứng chạy được (`gemini-3.8-flash` → `gemini-3.7-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3-flash-preview` → `gemini-flash-latest` → … → Gemini 4/Helium), model mới chưa biết tự xếp theo số phiên bản.
+- Cập nhật danh sách tĩnh dự phòng lên thời điểm 29/12/2026: Gemini 4 Carbon / Neon / Hydrogen, Gemini Helium, Gemini 3.8 / 3.7 / 3.6 / 3.5 Flash, 3.5 Flash-Lite, 3.1 Pro Preview, 3.1 Flash-Lite, 3 Flash Preview (bỏ danh sách cũ thiếu Gemini 4 / 3.8).
+- **`tests/unit/aiModels.test.ts`** (9 test) → 46 file / 379 test.
+
+### Changed
+- **`AiChatStation.tsx`**: dropdown model (menubar + Cài đặt) dùng danh sách động; tự tải lại khi có API key; hiển thị `● LIVE (n)` / `○ Dự phòng (n)`, thời điểm cập nhật và nút **↻ Làm mới**; nếu key lỗi hiện cảnh báo và giữ danh sách dự phòng. Auto-fallback dùng đúng thứ tự model live.
+- **`src/pages/api/ai/chat.ts`**: bỏ bản sao `FALLBACK_MODEL_ORDER` cứng, dùng chung từ `src/lib/aiModels.ts`; `aiPersonaData.ts` re-export tương thích; `AiChatWindow.tsx` bỏ model mặc định cứng.
+
+### Budget
+- JS 679.992 / 680.000 B, CSS 221.722 / 226.000 B, bundle 40 / 40, hydration 0 / 2 / 14, test 46 file / 379 test.
+
 ## [6.4.0] — 2026-12-29 — CAT_AI_TRANSMISSION toàn chiều ngang + dọn SERVER_MONITOR khỏi trang chủ
 
 ### Changed

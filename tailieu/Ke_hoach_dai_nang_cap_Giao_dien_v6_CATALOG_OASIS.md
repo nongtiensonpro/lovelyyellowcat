@@ -1012,3 +1012,9 @@ AdminLayout
 - Bỏ hoàn toàn thẻ SERVER_MONITOR.EXE khỏi trang chủ; chỉ giữ mục [8] Trạng thái hệ thống trong INDEX // MỤC LỤC ở footer.
 - Thiết kế lại CatAiGreetingBanner.astro thành banner toàn chiều ngang: mèo neon SVG động (gật đầu, vẫy đuôi, nháy mắt) + quầng mặt trời vaporwave, chữ gõ kiểu máy đánh chữ tự đổi lời chào 11s, equalizer 12 vạch, ticker chạy; rời khỏi rail và cho mục Bài viết nổi bật chiếm trọn bề ngang.
 - Tối ưu CSS page chunk để giữ inline (<4 KB): CSS tổng 221.722/226.000 B, bundle 40/40.
+
+### 2026-12-29 — Danh sách Model AI động từ Google ListModels API
+- Bỏ danh sách model cứng: thêm src/lib/aiModels.ts gọi ListModels API trực tiếp từ trình duyệt (key không qua server), lọc model chat, sắp xếp mới nhất trước; cập nhật fallback tĩnh lên Gemini 4 Carbon/Neon/Hydrogen, Helium, 3.8/3.7/3.6/3.5.
+- AiChatStation tự tải danh sách động, hiển thị LIVE/Dự phòng + nút làm mới; auto-fallback dùng thứ tự live; chat.ts dùng chung FALLBACK_MODEL_ORDER; thêm tests/unit/aiModels.test.ts (46 file / 379 test).
+- Kiểm chứng live: ListModels trả 16 model chat (Gemini 4 Carbon/Neon/Helium/Hydrogen, 3.8, 3.7, 3.6, 3.5, 3.1, 3 Flash, alias…); key local lỗi 401 → hiện cảnh báo + 12 model dự phòng.
+- Gate: JS 679.992/680.000 B, CSS 221.722/226.000 B, bundle 40/40, test 46/379.

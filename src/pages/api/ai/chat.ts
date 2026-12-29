@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { buildSiteKnowledgePrompt } from "../../../lib/siteKnowledge";
+import { FALLBACK_MODEL_ORDER } from "../../../lib/aiModels";
 import { env } from "cloudflare:workers";
 import type { GeminiListResponse, GeminiCandidate, GeminiPart } from "../../../components/ai/aiStreamCore";
 
@@ -222,16 +223,6 @@ async function consumeGeminiSse(
 
   return { hasContent, error: streamError };
 }
-
-export const FALLBACK_MODEL_ORDER = [
-  "gemini-3.6-flash",
-  "gemini-3.7-flash",
-  "gemini-3.5-flash",
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
-  "gemini-3-flash-preview",
-  "gemini-3.1-pro-preview",
-] as const;
 
 export const PERSONA_INSTRUCTIONS: Record<string, string> = {
   cybercat: `Bạn là "Mèo Vàng Cybernetic" (CAT_AI.EXE v1995) - linh vật và trợ lý trí tuệ nhân tạo của Tạp chí Nghệ thuật Số Hoài Cổ "Lovely Yellow Cat" (A Cybernetic Oasis 1995-2026).

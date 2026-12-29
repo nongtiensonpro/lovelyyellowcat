@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { FALLBACK_MODEL_ORDER } from "../lib/aiModels";
 
 interface ChatMessage {
   id: string;
@@ -38,7 +39,7 @@ export const AiChatWindow: React.FC = () => {
   const [inputVal, setInputVal] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [activeModel, setActiveModel] = useState<string>("gemini-3.6-flash");
+  const [activeModel, setActiveModel] = useState<string>(FALLBACK_MODEL_ORDER[0]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
