@@ -1007,3 +1007,8 @@ AdminLayout
 - Trang chủ chỉ còn thẻ link gọn tới /status; xóa `ServerStatusWidget.astro`; thêm link ở footer, MobileTabBar, command palette, sitemap.
 - Kiểm local 1440×900 & 390×844: `/status` không tràn ngang (1440/1440, 390/390), fetch live thật (Supabase/Cloudinary ONLINE, Cloudflare Workers DEGRADED), đếm ngược chạy, nút Quét Lại reset về 29:58.
 - Gate: typecheck/test/lint/stylelint/build/policy/check:design/budget đều EXIT 0; JS 676.622/680.000 B, CSS 222.495/226.000 B, bundle 40/40, hydration 0/2/14.
+
+### 2026-12-29 — CAT_AI_TRANSMISSION toàn chiều ngang + dọn SERVER_MONITOR khỏi trang chủ
+- Bỏ hoàn toàn thẻ SERVER_MONITOR.EXE khỏi trang chủ; chỉ giữ mục [8] Trạng thái hệ thống trong INDEX // MỤC LỤC ở footer.
+- Thiết kế lại CatAiGreetingBanner.astro thành banner toàn chiều ngang: mèo neon SVG động (gật đầu, vẫy đuôi, nháy mắt) + quầng mặt trời vaporwave, chữ gõ kiểu máy đánh chữ tự đổi lời chào 11s, equalizer 12 vạch, ticker chạy; rời khỏi rail và cho mục Bài viết nổi bật chiếm trọn bề ngang.
+- Tối ưu CSS page chunk để giữ inline (<4 KB): CSS tổng 221.722/226.000 B, bundle 40/40.

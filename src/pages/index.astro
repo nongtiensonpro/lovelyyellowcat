@@ -210,9 +210,12 @@ type Row = {
     }
   </section>
 
-  <!-- ===== JOURNAL + RAIL ===== -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 xl:gap-6 items-start">
-    <section class="lg:col-span-8 xl:col-span-9 space-y-4" aria-labelledby="journal-heading">
+  <!-- ===== CAT_AI_TRANSMISSION (toàn chiều ngang) ===== -->
+  <CatAiGreetingBanner />
+
+  <!-- ===== JOURNAL ===== -->
+  <div class="grid grid-cols-1 gap-5 xl:gap-6 items-start">
+    <section class="space-y-4" aria-labelledby="journal-heading">
       <div class="section-bar section-bar--olive">
         <h2 id="journal-heading" class="section-bar-title">📰 Bài viết nổi bật // Featured articles</h2>
         <a href="/articles" class="section-bar-link section-bar-link--dark">Xem tất cả &gt;&gt;</a>
@@ -240,18 +243,6 @@ type Row = {
       </div>
     </section>
 
-    <aside class="lg:col-span-4 xl:col-span-3 space-y-4 order-first lg:order-last" aria-label="Tiện ích trang chủ">
-      <CatAiGreetingBanner />
-      <a href="/status" class="win95-container bg-win-gray text-black block no-underline hover:bg-win-light transition-colors" aria-label="Mở trang SERVER_MONITOR.EXE — trạng thái hệ thống">
-        <span class="win95-header bg-gradient-to-r from-win-titlebar via-vapor-blue-dark to-sticker-purple text-white">
-          <span class="flex items-center gap-1.5 font-bold text-xs"><span aria-hidden="true">📡</span> SERVER_MONITOR.EXE</span>
-          <span class="font-mono text-[9px] opacity-85">LIVE ↗</span>
-        </span>
-        <span class="block p-2 font-retro text-[11px] leading-snug">
-          Trạm kiểm soát đường truyền — xem trạng thái 5 kênh hạ tầng trong trang riêng.
-        </span>
-      </a>
-    </aside>
   </div>
 
   <!-- ===== ARCADE (thu gọn) ===== -->

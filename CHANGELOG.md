@@ -1,5 +1,18 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.4.0] — 2026-12-29 — CAT_AI_TRANSMISSION toàn chiều ngang + dọn SERVER_MONITOR khỏi trang chủ
+
+### Changed
+- **CAT_AI_GREETING.EXE** (CatAiGreetingBanner.astro) thiết kế lại thành banner toàn chiều ngang (rời rail 310px, đặt ngay trên mục Bài viết nổi bật; danh sách bài viết giờ chiếm trọn chiều ngang):
+  - Mèo vàng neon SVG động: gật đầu, vẫy đuôi, nháy mắt, nốt nhạc bay + quầng mặt trời vaporwave có vạch kẻ phía sau.
+  - Chữ chào gõ kiểu máy đánh chữ (caret nhấp nháy), tự đổi lời chào mỗi 11 giây hoặc bấm **Lời Chào Khác**; tôn trọng prefers-reduced-motion và data-fx.
+  - Thanh equalizer 12 vạch động cạnh nhãn GEMINI STREAM · 1995; ticker chạy ngang ở đáy banner.
+  - Thêm 2 lời chào mới (giới thiệu /status và mẹo Ctrl+K).
+- **Trang chủ**: bỏ hoàn toàn thẻ SERVER_MONITOR.EXE; SERVER_MONITOR chỉ còn xuất hiện trong **INDEX // MỤC LỤC** ở footer với số thứ tự **[8] Trạng thái hệ thống** (bỏ link trùng ở mục SYSTEM // LIÊN KẾT).
+
+### Budget
+- CSS 221.722 / 226.000 B, JS 676.622 / 680.000 B, bundle 40 / 40, hydration 0 / 2 / 14, test 45 file / 370 test.
+
 ## [6.3.0] — 2026-12-29 — Trang riêng /status cho SERVER_MONITOR.EXE
 
 ### Added
