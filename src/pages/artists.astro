@@ -50,7 +50,7 @@ const activeArtists = artists || [];
     <!-- Status & Info Callout -->
     <div class="win95-sunken bg-white p-3 mb-6 font-retro text-xs text-black flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
       <div>
-        <span class="font-bold text-vapor-purple">● Mạng lưới kết nối nghệ thuật trực tuyến:</span> Khám phá hồ sơ cá nhân, bộ sưu tập tranh và tương tác cùng các tác giả tài năng.
+        <span class="font-bold text-purple-800">● Mạng lưới kết nối nghệ thuật trực tuyến:</span> Khám phá hồ sơ cá nhân, bộ sưu tập tranh và tương tác cùng các tác giả tài năng.
       </div>
       <a href="/submit" class="win95-btn py-1 px-3 bg-vapor-green/20 border border-black font-bold text-black no-underline shrink-0" style="min-height: 28px;">
         🎨 Đăng Ký Trở Thành Nghệ Sĩ
@@ -58,7 +58,7 @@ const activeArtists = artists || [];
     </div>
 
     {activeArtists.length === 0 ? (
-      <div class="win95-container bg-win-gray p-12 text-center text-win-dark font-bold space-y-3">
+      <div class="win95-container bg-win-gray p-12 text-center text-win-darkest font-bold space-y-3">
         <p class="text-4xl">👥</p>
         <p class="text-xs uppercase text-black font-mono">CHƯA CÓ NGHỆ SĨ NÀO TRONG MẠNG LƯỚI</p>
         <p class="text-[10px] text-win-darkest max-w-sm mx-auto">
@@ -112,7 +112,7 @@ const activeArtists = artists || [];
                   <h3 class="text-sm font-black text-black truncate uppercase">
                     {artist.full_name}
                   </h3>
-                  <span class="text-[10px] font-mono font-bold text-vapor-purple">
+                  <span class="text-[10px] font-mono font-bold text-purple-800">
                     ● CYBER CITIZEN
                   </span>
                 </div>
@@ -134,11 +134,11 @@ const activeArtists = artists || [];
                   </div>
                   <div class="border border-black bg-web-gray-light p-1 shadow-inner">
                     <span class="block text-[10px] text-win-darkest">💜 TIM</span>
-                    <span class="text-xs text-vapor-purple font-extrabold">{artist.total_reactions}</span>
+                    <span class="text-xs text-purple-800 font-extrabold">{artist.total_reactions}</span>
                   </div>
                   <div class="border border-black bg-web-gray-light p-1 shadow-inner">
                     <span class="block text-[10px] text-win-darkest">⚡ ACTIVE</span>
-                    <span class="text-[10px] text-vapor-blue font-bold">{formattedLastActive}</span>
+                    <span class="text-[10px] text-blue-800 font-bold">{formattedLastActive}</span>
                   </div>
                 </div>
 

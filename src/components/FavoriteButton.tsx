@@ -125,7 +125,7 @@ export const FavoriteButton: React.FC<FavoriteButtonProps> = ({
   };
 
   const win95Style = isFavorited
-    ? "bg-vapor-pink/20 border-vapor-pink text-vapor-pink font-bold shadow-inner"
+    ? "bg-vapor-pink/20 border-vapor-pink text-purple-800 font-bold shadow-inner"
     : "bg-win-gray text-black font-bold hover:bg-web-gray-panel";
 
   if (variant === "win95") {

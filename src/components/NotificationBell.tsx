@@ -194,7 +194,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ currentUser 
 
           <div className="p-1 bg-white border border-win-dark max-h-72 overflow-y-auto space-y-1">
             {notifications.length === 0 ? (
-              <div className="text-center py-8 text-win-dark text-[10px]">
+              <div className="text-center py-8 text-win-darkest text-[10px]">
                 <span className="text-2xl block mb-1">📼</span>
                 HỘP THƯ RỖNG. CHƯA CÓ THÔNG BÁO.
               </div>
@@ -242,7 +242,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ currentUser 
                         </button>
                       )}
                     </div>
-                    <span className="text-[10px] text-win-dark mt-1 font-mono self-end" suppressHydrationWarning>
+                    <span className="text-[10px] text-win-darkest mt-1 font-mono self-end" suppressHydrationWarning>
                       {new Date(notif.created_at).toLocaleTimeString("vi-VN", { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
@@ -251,7 +251,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ currentUser 
             )}
           </div>
 
-          <div className="p-1.5 bg-win-gray border-t border-white text-[10px] text-win-dark text-center font-retro">
+          <div className="p-1.5 bg-win-gray border-t border-white text-[10px] text-win-darkest text-center font-retro">
             Hệ thống thông báo thời gian thực v1.0
           </div>
         </div>

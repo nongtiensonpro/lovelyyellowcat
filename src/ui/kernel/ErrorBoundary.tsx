@@ -56,7 +56,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           <p className="text-[11px] leading-snug text-black">
             Module này gặp lỗi khi chạy. Nội dung khác của trang vẫn hoạt động bình thường.
           </p>
-          <p className="text-[10px] font-mono text-win-dark break-all bg-white border border-win-dark p-1.5 max-h-16 overflow-auto">
+          <p className="text-[10px] font-mono text-win-darkest break-all bg-white border border-win-dark p-1.5 max-h-16 overflow-auto">
             {this.state.error.message || "Unknown error"}
           </p>
           <button

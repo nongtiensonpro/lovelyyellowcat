@@ -704,7 +704,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               </span>
             )}
             <div className="min-w-0">
-              <p className="font-bold text-xs sm:text-sm truncate text-vapor-purple">{active.title}</p>
+              <p className="font-bold text-xs sm:text-sm truncate text-purple-800">{active.title}</p>
               <p className="text-[10px] font-mono text-win-darkest truncate">
                 {active.profiles?.full_name} · 📅 {dateStr}
               </p>

@@ -202,17 +202,17 @@ export const RealtimeComments: React.FC<RealtimeCommentsProps> = ({
             />
           )}
           <div className="flex-1 min-w-0">
-            <div className="flex justify-between items-center mb-1 text-[10px] text-vapor-purple font-bold">
+            <div className="flex justify-between items-center mb-1 text-[10px] text-purple-800 font-bold">
               <span className="truncate">
                 {profile.id ? (
-                  <a href={`/profile/${profile.id}`} className="hover:underline text-vapor-purple no-underline">
+                  <a href={`/profile/${profile.id}`} className="hover:underline text-purple-800 no-underline">
                     {profile.full_name}
                   </a>
                 ) : (
                   profile.full_name
                 )}
               </span>
-              <span className="text-win-dark font-normal font-mono" suppressHydrationWarning>
+              <span className="text-win-darkest font-normal font-mono" suppressHydrationWarning>
                 {new Date(comment.created_at).toLocaleTimeString("vi-VN", { hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
@@ -276,7 +276,7 @@ export const RealtimeComments: React.FC<RealtimeCommentsProps> = ({
       {/* Header */}
       <div className="win95-header">
         <span>AESTHETIC_CHAT.EXE</span>
-        <span className="text-[10px] tracking-widest text-vapor-green animate-pulse">● NESTED THREAD</span>
+        <span className="text-[10px] tracking-widest text-green-900 animate-pulse">● NESTED THREAD</span>
       </div>
 
       {/* Alert Error Box Win95 */}
@@ -299,7 +299,7 @@ export const RealtimeComments: React.FC<RealtimeCommentsProps> = ({
       {/* Danh sách bình luận */}
       <div className="p-3 bg-web-gray-light space-y-3 h-80 overflow-y-auto border-b-2 border-win-dark shadow-inner">
         {roots.length === 0 ? (
-          <div className="text-center text-win-dark py-12">
+          <div className="text-center text-win-darkest py-12">
             <span className="text-2xl block mb-2">💾</span>
             <p>CHƯA CÓ DỮ LIỆU TRÒ CHUYỆN.</p>
           </div>
@@ -323,7 +323,7 @@ export const RealtimeComments: React.FC<RealtimeCommentsProps> = ({
           </button>
         </form>
       ) : (
-        <div className="p-3 bg-web-gray-mid text-center border-t border-white text-win-dark font-bold">
+        <div className="p-3 bg-web-gray-mid text-center border-t border-white text-win-darkest font-bold">
           🔒 VUI LÒNG ĐĂNG NHẬP QUA GOOGLE ĐỂ BÌNH LUẬN BÀI VIẾT.
         </div>
       )}

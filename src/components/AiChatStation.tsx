@@ -1317,7 +1317,7 @@ const AiChatStationInner: React.FC = () => {
                 ) : (
                   <p>Nhập <strong>mật khẩu mã hóa</strong> để mở khóa lịch sử. Máy chủ <strong>không bao giờ</strong> thấy mật khẩu hay nội dung chat.</p>
                 )}
-                <p className="mt-2 text-[10px] text-win-dark">Chỉ tài khoản hoạt động được dùng AI; dữ liệu lưu tối đa 6 tháng (<a href="/terms" target="_blank" className="underline text-vapor-purple">/terms</a>, <a href="/privacy" target="_blank" className="underline text-vapor-purple">/privacy</a>).</p>
+                <p className="mt-2 text-[10px] text-win-darkest">Chỉ tài khoản hoạt động được dùng AI; dữ liệu lưu tối đa 6 tháng (<a href="/terms" target="_blank" className="underline text-purple-800">/terms</a>, <a href="/privacy" target="_blank" className="underline text-purple-800">/privacy</a>).</p>
               </div>
               <input
                 type="password"
@@ -1330,13 +1330,13 @@ const AiChatStationInner: React.FC = () => {
                 // eslint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
               />
-              {unlockError && <p className="text-red-700 text-xs font-bold bg-red-100 border border-red-300 p-2">{unlockError}</p>}
+              {unlockError && <p className="text-red-900 text-xs font-bold bg-red-100 border border-red-300 p-2">{unlockError}</p>}
               <div className="flex gap-2">
                 <button
                   type="button"
                   disabled={isE2EELoading}
                   onClick={() => isFirstSetup ? handleSetupPassphrase(passphraseInput) : handleUnlock(passphraseInput)}
-                  className="win95-btn flex-1 py-2 font-bold bg-vapor-purple text-white disabled:opacity-50"
+                  className="win95-btn flex-1 py-2 font-bold bg-vapor-purple text-black disabled:opacity-50"
                 >
                   {isE2EELoading ? "⏳ Đang xử lý..." : isFirstSetup ? "🔐 THIẾT LẬP & MÃ HÓA" : "🔓 MỞ KHÓA"}
                 </button>
@@ -1344,7 +1344,7 @@ const AiChatStationInner: React.FC = () => {
                   <button type="button" onClick={() => { setShowPassphraseModal(false); }} className="win95-btn px-3 py-2">Đóng</button>
                 )}
               </div>
-              <p className="text-[10px] text-win-dark text-center">Mật khẩu được dùng với PBKDF2 250k vòng + AES-GCM 256 ngay trên trình duyệt của bạn.</p>
+              <p className="text-[10px] text-win-darkest text-center">Mật khẩu được dùng với PBKDF2 250k vòng + AES-GCM 256 ngay trên trình duyệt của bạn.</p>
             </div>
           </div>
         </div>
@@ -1356,7 +1356,7 @@ const AiChatStationInner: React.FC = () => {
           <div className="win95-container bg-win-gray w-full max-w-lg shadow-2xl">
             <div className="win95-header bg-gradient-to-r from-vapor-pink to-vapor-purple"><span>🔑 KHÓA KHÔI PHỤC — LƯU NGAY!</span></div>
             <div className="p-4 space-y-3 bg-win-gray text-xs">
-              <p className="font-bold text-red-700 bg-red-100 border border-red-300 p-2">⚠️ Đây là lần DUY NHẤT bạn thấy khóa này. In ra hoặc lưu vào trình quản lý mật khẩu. Mất mật khẩu + mất khóa này = mất vĩnh viễn lịch sử (admin cũng không khôi phục được).</p>
+              <p className="font-bold text-red-900 bg-red-100 border border-red-300 p-2">⚠️ Đây là lần DUY NHẤT bạn thấy khóa này. In ra hoặc lưu vào trình quản lý mật khẩu. Mất mật khẩu + mất khóa này = mất vĩnh viễn lịch sử (admin cũng không khôi phục được).</p>
               <div className="bg-black text-vapor-green p-3 font-mono text-xs break-all select-all border-2 border-win-dark">{recoveryKey}</div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => { navigator.clipboard.writeText(recoveryKey); uiAlert("Đã sao chép!", "recovery-copied"); }} className="win95-btn flex-1 py-2 font-bold">📋 Sao chép</button>
@@ -1371,7 +1371,7 @@ const AiChatStationInner: React.FC = () => {
       {showByokModal && (
         <div className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 font-retro">
           <div className="win95-container bg-win-gray w-full max-w-lg shadow-2xl border-2 border-win-dark">
-            <div className="win95-header bg-gradient-to-r from-vapor-purple to-vapor-pink flex justify-between items-center text-white p-1.5">
+            <div className="win95-header bg-gradient-to-r from-sticker-purple to-vapor-blue-dark flex justify-between items-center text-white p-1.5">
               <span className="font-bold text-xs flex items-center gap-1.5">
                 <span>🔑</span> ĐIỀU KHOẢN & BẢO VỆ API KEY CÁ NHÂN (BYOK)
               </span>
@@ -1384,7 +1384,7 @@ const AiChatStationInner: React.FC = () => {
               </button>
             </div>
             <div className="p-4 space-y-3 bg-win-gray text-xs text-black">
-              <div className="bg-vapor-yellow/30 border-2 border-win-dark p-3 space-y-2 text-win-dark">
+              <div className="bg-vapor-yellow/30 border-2 border-win-dark p-3 space-y-2 text-win-darkest">
                 <p className="font-bold text-black uppercase text-xs">
                   ⚠️ XÁC NHẬN TRÁCH NHIỆM KHI SỬ DỤNG KEY CÁ NHÂN:
                 </p>
@@ -1455,7 +1455,7 @@ const AiChatStationInner: React.FC = () => {
                 <a href="/api/auth/signin" className="win95-btn px-6 py-3 bg-white font-bold no-underline text-sm flex items-center justify-center gap-2">🔑 ĐĂNG NHẬP VỚI GOOGLE</a>
                 <a href="/" className="win95-btn px-6 py-3 no-underline text-xs flex items-center justify-center">🏠 Về trang chủ</a>
               </div>
-              <p className="text-[10px] text-win-dark">Admin không thể đọc lịch sử của bạn — cam kết <a href="/terms" className="underline">/terms</a> và <a href="/ai-security" className="underline">/ai-security</a></p>
+              <p className="text-[10px] text-win-darkest">Admin không thể đọc lịch sử của bạn — cam kết <a href="/terms" className="underline">/terms</a> và <a href="/ai-security" className="underline">/ai-security</a></p>
             </div>
           </div>
         </div>
@@ -1466,7 +1466,7 @@ const AiChatStationInner: React.FC = () => {
             <div className="win95-header bg-gradient-to-r from-red-800 to-black"><span>⛔ TÀI KHOẢN BỊ CHẶN</span></div>
             <div className="p-6 bg-win-gray text-center space-y-4">
               <div className="text-5xl">⛔</div>
-              <h2 className="font-bold text-red-700">TÀI KHOẢN CỦA BẠN ĐÃ BỊ CHẶN</h2>
+              <h2 className="font-bold text-red-900">TÀI KHOẢN CỦA BẠN ĐÃ BỊ CHẶN</h2>
               <p className="text-xs leading-relaxed">Tài khoản này không thể sử dụng tính năng AI. Mọi phiên mã hóa trước đó vẫn được lưu an toàn nhưng đã bị khóa truy cập. Vui lòng liên hệ quản trị viên để được hỗ trợ.</p>
               <div className="flex gap-2 justify-center">
                 <a href="mailto:nongtiensonpro@gmail.com" className="win95-btn px-4 py-2 bg-white font-bold no-underline text-xs">✉️ Liên hệ Admin</a>
@@ -1481,7 +1481,7 @@ const AiChatStationInner: React.FC = () => {
       )}
       {!isUnlocked && !loadingKeys && !needsLogin && !isAccountBanned && !showPassphraseModal && (
         <div className="win95-container bg-vapor-yellow border-2 border-win-dark p-3 text-center">
-          <p className="text-xs font-bold">🔐 Phiên đang khóa — <button onClick={() => setShowPassphraseModal(true)} className="underline text-vapor-purple">Mở khóa để trò chuyện</button></p>
+          <p className="text-xs font-bold">🔐 Phiên đang khóa — <button onClick={() => setShowPassphraseModal(true)} className="underline text-purple-800">Mở khóa để trò chuyện</button></p>
         </div>
       )}
 
@@ -1514,7 +1514,7 @@ const AiChatStationInner: React.FC = () => {
             </label>
             <button type="button" onClick={() => setSoundEnabled(!soundEnabled)} className="win95-btn py-0.5 px-2 text-[10px] font-mono" title={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"} aria-label={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"}>{soundEnabled ? "🔊" : "🔇"}</button>
             {isUnlocked ? (
-              <button type="button" onClick={handleLock} className="win95-btn py-0.5 px-2 text-[10px] font-mono bg-red-100 text-red-700" title="Khóa phiên, xóa khóa khỏi RAM">🔒 Khóa</button>
+              <button type="button" onClick={handleLock} className="win95-btn py-0.5 px-2 text-[10px] font-mono bg-red-100 text-red-900" title="Khóa phiên, xóa khóa khỏi RAM">🔒 Khóa</button>
             ) : (
               <button type="button" onClick={() => setShowPassphraseModal(true)} className="win95-btn py-0.5 px-2 text-[10px] font-mono bg-vapor-yellow" title="Mở khóa E2EE">🔓 Mở khóa</button>
             )}
@@ -1527,7 +1527,7 @@ const AiChatStationInner: React.FC = () => {
             <div className="flex flex-col min-h-0 flex-1">
               <div className="flex justify-between items-center gap-1.5 mb-1">
                 <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-win-darkest">Phiên trò chuyện</span>
-                <button type="button" onClick={() => createNewSession(selectedPersonaId)} className="win95-btn px-2 py-0.5 text-[10px] font-bold text-vapor-purple" title="Tạo cuộc trò chuyện mới">+ Mới</button>
+                <button type="button" onClick={() => createNewSession(selectedPersonaId)} className="win95-btn px-2 py-0.5 text-[10px] font-bold text-purple-800" title="Tạo cuộc trò chuyện mới">+ Mới</button>
               </div>
               <div className="ai-sessions win95-sunken bg-white p-0.5">
                 {sessions.map(s => {
@@ -1560,7 +1560,7 @@ const AiChatStationInner: React.FC = () => {
               <div className="flex justify-between gap-1.5"><span>Key:</span><strong className="truncate">{userCustomApiKey ? "BYOK trực tiếp" : systemApiKey ? "Key hệ thống" : "Chưa có key"}</strong></div>
               <div className="flex justify-between gap-1.5"><span>Model:</span><strong className="truncate">{selectedModel === "auto" ? "Auto-Fallback" : selectedModel}</strong></div>
               <div className="flex justify-between gap-1.5"><span>Tin nhắn:</span><strong className="truncate">{currentSession?.messages.length || 0}</strong></div>
-              {currentSession?.isLocalOnly && <p className="text-[9px] font-bold text-red-700 leading-tight">⚠ Supabase tạm lỗi — phiên chỉ lưu trong tab này.</p>}
+              {currentSession?.isLocalOnly && <p className="text-[9px] font-bold text-red-900 leading-tight">⚠ Supabase tạm lỗi — phiên chỉ lưu trong tab này.</p>}
             </div>
           </aside>
 
@@ -1593,7 +1593,7 @@ const AiChatStationInner: React.FC = () => {
                       <p className="text-3xl" aria-hidden="true">🔐</p>
                       <p className="font-bold text-sm">Phiên đang khóa — E2EE bắt buộc</p>
                       <p className="text-[11px]">Lịch sử mã hóa AES-GCM 256, lưu tối đa 6 tháng; chỉ bạn giải mã được.</p>
-                      <button type="button" onClick={() => setShowPassphraseModal(true)} className="win95-btn px-5 py-2 bg-vapor-purple text-white font-bold">🔓 Mở khóa để xem</button>
+                      <button type="button" onClick={() => setShowPassphraseModal(true)} className="win95-btn px-5 py-2 bg-vapor-purple text-black font-bold">🔓 Mở khóa để xem</button>
                       {isE2EELoading && <p className="text-xs">⏳ Đang giải mã...</p>}
                     </div>
                   ) : (
@@ -1622,50 +1622,50 @@ const AiChatStationInner: React.FC = () => {
                               ⚙ CHI TIẾT MODEL ĐANG DÙNG
                             </summary>
                             <div>
-                              <span className="text-win-dark">Model thực tế:</span>
+                              <span className="text-win-darkest">Model thực tế:</span>
                               <strong className="text-black break-all">{msg.modelStats?.model || msg.modelName}</strong>
                               {msg.modelStats && (
                                 <>
-                                  <span className="text-win-dark">Model yêu cầu:</span>
+                                  <span className="text-win-darkest">Model yêu cầu:</span>
                                   <span className="text-black break-all">{msg.modelStats.requestedModel}</span>
-                                  <span className="text-win-dark">Kết nối:</span>
-                                  <span className="text-green-700 font-bold">Browser → Google AI Studio (DIRECT)</span>
-                                  <span className="text-win-dark">Temperature:</span>
+                                  <span className="text-win-darkest">Kết nối:</span>
+                                  <span className="text-green-900 font-bold">Browser → Google AI Studio (DIRECT)</span>
+                                  <span className="text-win-darkest">Temperature:</span>
                                   <span className="text-black">{msg.modelStats.temperature}</span>
-                                  <span className="text-win-dark">Max output:</span>
+                                  <span className="text-win-darkest">Max output:</span>
                                   <span className="text-black">{msg.modelStats.maxOutputTokens.toLocaleString("vi-VN")} tokens</span>
-                                  <span className="text-win-dark">Context:</span>
+                                  <span className="text-win-darkest">Context:</span>
                                   <span className="text-black">{msg.modelStats.contextMessages} tin nhắn</span>
                                   {msg.modelStats.finishReason && (
                                     <>
-                                      <span className="text-win-dark">Kết thúc:</span>
+                                      <span className="text-win-darkest">Kết thúc:</span>
                                       <span className="text-black">{msg.modelStats.finishReason}</span>
                                     </>
                                   )}
-                                  <span className="text-win-dark">Trạng thái:</span>
-                                  <span className={msg.modelStats.incomplete ? "text-red-700 font-bold" : "text-green-700 font-bold"}>
+                                  <span className="text-win-darkest">Trạng thái:</span>
+                                  <span className={msg.modelStats.incomplete ? "text-red-900 font-bold" : "text-green-900 font-bold"}>
                                     {msg.modelStats.incomplete
                                       ? `CHƯA HOÀN TẤT${msg.modelStats.incompleteReason ? ` — ${msg.modelStats.incompleteReason}` : ""}`
                                       : "HOÀN TẤT"}
                                   </span>
                                   {msg.modelStats.usage ? (
                                     <>
-                                      <span className="text-win-dark">Prompt tokens:</span>
+                                      <span className="text-win-darkest">Prompt tokens:</span>
                                       <span className="text-black">{msg.modelStats.usage.promptTokenCount?.toLocaleString("vi-VN") || "—"}</span>
-                                      <span className="text-win-dark">Output tokens:</span>
+                                      <span className="text-win-darkest">Output tokens:</span>
                                       <span className="text-black">{msg.modelStats.usage.candidatesTokenCount?.toLocaleString("vi-VN") || "—"}</span>
-                                      <span className="text-win-dark">Tổng tokens:</span>
+                                      <span className="text-win-darkest">Tổng tokens:</span>
                                       <span className="text-black font-bold">{msg.modelStats.usage.totalTokenCount?.toLocaleString("vi-VN") || "—"}</span>
                                       {typeof msg.modelStats.usage.thoughtsTokenCount === "number" && (
                                         <>
-                                          <span className="text-win-dark">Thoughts tokens:</span>
+                                          <span className="text-win-darkest">Thoughts tokens:</span>
                                           <span className="text-black">{msg.modelStats.usage.thoughtsTokenCount.toLocaleString("vi-VN")}</span>
                                         </>
                                       )}
                                     </>
                                   ) : (
                                     <>
-                                      <span className="text-win-dark">Token usage:</span>
+                                      <span className="text-win-darkest">Token usage:</span>
                                       <span className="text-black">Gemini không cung cấp trong stream này</span>
                                     </>
                                   )}
@@ -1673,7 +1673,7 @@ const AiChatStationInner: React.FC = () => {
                               )}
                               {typeof msg.durationMs === "number" && (
                                 <>
-                                  <span className="text-win-dark">Thời gian:</span>
+                                  <span className="text-win-darkest">Thời gian:</span>
                                   <span className="text-black">{msg.durationMs.toLocaleString("vi-VN")} ms</span>
                                 </>
                               )}
@@ -1698,14 +1698,14 @@ const AiChatStationInner: React.FC = () => {
                           <div className="mt-3 pt-2 border-t border-red-300 font-mono space-y-2">
                             <div className="bg-vapor-yellow/60 border border-win-dark p-2.5 space-y-2 rounded-xs">
                               <div className="flex items-center justify-between">
-                                <span className="font-bold text-xs text-vapor-purple flex items-center gap-1">
+                                <span className="font-bold text-xs text-purple-800 flex items-center gap-1">
                                   <span>🔑</span> THỬ LẠI HOẶC ĐỔI API KEY
                                 </span>
                                 <a
                                   href="https://aistudio.google.com/"
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-[10px] text-blue-700 underline font-bold"
+                                  className="text-[10px] text-blue-800 underline font-bold"
                                 >
                                   Lấy Key Miễn Phí ↗
                                 </a>
@@ -1807,7 +1807,7 @@ const AiChatStationInner: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={handleReportAiMessage}
-                                className="hover:underline text-win-darkest hover:text-red-700 flex items-center gap-0.5"
+                                className="hover:underline text-win-darkest hover:text-red-900 flex items-center gap-0.5"
                                 title="Báo cáo phản hồi AI không phù hợp hoặc sai lệch"
                               >
                                 <span>🚩 Báo cáo</span>
@@ -1853,9 +1853,9 @@ const AiChatStationInner: React.FC = () => {
                 <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }} className="space-y-1.5 px-2 py-2 bg-win-gray border-t border-win-dark">
                   <div className="win95-sunken bg-white p-1.5 flex items-end gap-2 border-2 border-win-dark">
                     <textarea ref={inputRef} rows={2} value={inputVal} onChange={(e) => setInputVal(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSendMessage(); } }} placeholder={!isUnlocked ? "🔒 Mở khóa E2EE trước khi trò chuyện..." : "Trò chuyện cùng " + activePersonaObj.name + "... (Enter gửi, Shift+Enter xuống dòng)"} disabled={isTyping} maxLength={1000} aria-label="Nhập tin nhắn" className="w-full bg-transparent border-none outline-none text-xs sm:text-sm text-black font-body resize-none disabled:opacity-50" />
-                    <button type="submit" disabled={isTyping || !inputVal.trim()} className="win95-btn font-extrabold text-xs sm:text-sm px-4 py-2 text-vapor-purple bg-vapor-yellow/40 border-2 border-black disabled:opacity-50 flex items-center gap-1.5 shrink-0 hover:bg-vapor-yellow"><span>{isTyping ? "…" : "Gửi"}</span><span aria-hidden="true">&gt;&gt;</span></button>
+                    <button type="submit" disabled={isTyping || !inputVal.trim()} className="win95-btn font-extrabold text-xs sm:text-sm px-4 py-2 text-purple-800 bg-vapor-yellow/40 border-2 border-black disabled:opacity-50 flex items-center gap-1.5 shrink-0 hover:bg-vapor-yellow"><span>{isTyping ? "…" : "Gửi"}</span><span aria-hidden="true">&gt;&gt;</span></button>
                   </div>
-                  <div className="flex justify-between items-center gap-2 text-[10px] font-mono text-win-dark">
+                  <div className="flex justify-between items-center gap-2 text-[10px] font-mono text-win-darkest">
                     <span>🔐 E2EE: {isUnlocked ? "Đã mã hóa" : "Chưa mở khóa"} · Enter gửi · Shift+Enter xuống dòng</span>
                     <span>{inputVal.length} / 1000</span>
                   </div>
@@ -1872,7 +1872,7 @@ const AiChatStationInner: React.FC = () => {
                 <div className="grid sm:grid-cols-2 gap-4">
                   {TOPIC_CATEGORIES.map((cat, idx) => (
                     <div key={idx} className="win95-container bg-white p-3 space-y-2">
-                      <h4 className="font-bold text-xs uppercase text-vapor-purple border-b border-win-dark pb-1">
+                      <h4 className="font-bold text-xs uppercase text-purple-800 border-b border-win-dark pb-1">
                         {cat.category}
                       </h4>
                       <div className="space-y-1.5">
@@ -1886,7 +1886,7 @@ const AiChatStationInner: React.FC = () => {
                             }}
                             className="win95-btn w-full text-left p-1.5 text-[11px] hover:bg-vapor-yellow/20 flex items-start gap-1.5"
                           >
-                            <span className="text-vapor-pink font-bold">»</span>
+                            <span className="text-purple-800 font-bold">»</span>
                             <span className="leading-snug">{t}</span>
                           </button>
                         ))}
@@ -1907,13 +1907,13 @@ const AiChatStationInner: React.FC = () => {
                 <div className="win95-container bg-white p-4 space-y-4 text-xs">
                   {/* E2EE Trạng thái */}
                   <div className="p-3 border-2 border-vapor-purple bg-lilac-soft/50 space-y-2">
-                    <h4 className="font-bold text-vapor-purple uppercase flex items-center gap-1">🔐 Trạng thái Mã hóa E2EE</h4>
+                    <h4 className="font-bold text-purple-800 uppercase flex items-center gap-1">🔐 Trạng thái Mã hóa E2EE</h4>
                     <div className="text-[11px] leading-relaxed space-y-1">
                       <p><strong>Chế độ:</strong> BẮT BUỘC — mã hóa AES-GCM 256 trước khi lưu Supabase.</p>
                       <p><strong>Lưu trữ:</strong> Tối đa 6 tháng (quá hạn tự xóa), chỉ bạn giải mã được; admin <strong>không đọc được</strong> (/terms, /privacy).</p>
                       <p><strong>Yêu cầu:</strong> Tài khoản hoạt động, không bị chặn.</p>
                       <p className="flex items-center gap-2">Trạng thái: {isUnlocked ? <span className="bg-vapor-green text-black px-1 font-bold">🔓 ĐÃ MỞ KHÓA</span> : <span className="bg-red-600 text-white px-1 font-bold">🔒 ĐANG KHÓA</span>}
-                        {isUnlocked && <button type="button" onClick={handleLock} className="win95-btn text-[10px] py-1 px-2 bg-red-100 text-red-700">Khóa lại</button>}
+                        {isUnlocked && <button type="button" onClick={handleLock} className="win95-btn text-[10px] py-1 px-2 bg-red-100 text-red-900">Khóa lại</button>}
                         {!isUnlocked && <button type="button" onClick={() => setShowPassphraseModal(true)} className="win95-btn text-[10px] py-1 px-2 bg-vapor-yellow">Mở khóa</button>}
                       </p>
                     </div>
@@ -1931,7 +1931,7 @@ const AiChatStationInner: React.FC = () => {
                           createNewSessionEncrypted(selectedPersonaId, masterKey || undefined);
                           uiAlert("Đã xóa toàn bộ.", "purged-all");
                         } catch {}
-                      }} className="win95-btn text-[10px] py-1 px-2 bg-red-100 text-red-700">🗑️ Xóa vĩnh viễn trên Supabase</button>
+                      }} className="win95-btn text-[10px] py-1 px-2 bg-red-100 text-red-900">🗑️ Xóa vĩnh viễn trên Supabase</button>
                       <button type="button" onClick={async () => {
                         if (!masterKey) { uiAlert("Cần mở khóa trước.", "master-locked"); return; }
                         const raw = await exportMasterKeyRaw(masterKey);
@@ -1960,10 +1960,10 @@ const AiChatStationInner: React.FC = () => {
                     </select>
 
                     <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] pt-0.5">
-                      <span className={modelListLive ? "text-green-700 font-bold" : "text-red-700 font-bold"}>
+                      <span className={modelListLive ? "text-green-900 font-bold" : "text-red-900 font-bold"}>
                         {modelListLive ? `● LIVE (${modelOptions.length - 1})` : `○ Dự phòng (${modelOptions.length - 1})`}
                       </span>
-                      {modelListLoading && <span className="text-vapor-purple font-bold">đang tải…</span>}
+                      {modelListLoading && <span className="text-purple-800 font-bold">đang tải…</span>}
                       {modelListFetchedAt && <span className="text-win-darkest">lúc {new Date(modelListFetchedAt).toLocaleTimeString("vi-VN")}</span>}
                       <button
                         type="button"
@@ -1974,7 +1974,7 @@ const AiChatStationInner: React.FC = () => {
                         ↻ Làm mới
                       </button>
                     </div>
-                    {modelListError && <span className="text-[10px] text-red-700 font-mono">⚠ {modelListError}</span>}
+                    {modelListError && <span className="text-[10px] text-red-900 font-mono">⚠ {modelListError}</span>}
 
                     <label className="flex items-center gap-2 cursor-pointer pt-1 font-retro text-xs">
                       <input
@@ -1992,21 +1992,21 @@ const AiChatStationInner: React.FC = () => {
                   {/* Direct Browser API Key Config */}
                   <div className="p-3 bg-vapor-yellow/30 border-2 border-win-dark space-y-2">
                     <div className="flex justify-between items-center">
-                      <label htmlFor="ai-custom-key" className="font-bold uppercase tracking-wide text-vapor-purple flex items-center gap-1.5">
+                      <label htmlFor="ai-custom-key" className="font-bold uppercase tracking-wide text-purple-800 flex items-center gap-1.5">
                         <span>🔑</span> API KEY GEMINI:
                       </label>
                       <a
                         href="https://aistudio.google.com/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[10px] text-blue-700 underline font-bold"
+                        className="text-[10px] text-blue-800 underline font-bold"
                       >
                         Lấy API Key ↗
                       </a>
                     </div>
                     <p className="text-[11px] text-black leading-relaxed font-body">
                       Dùng key hệ thống hoặc <strong>Key cá nhân (BYOK)</strong> — request đi thẳng tới Google, key chỉ lưu trong trình duyệt (máy chủ không lưu). 
-                      <strong className="text-red-700"> Khuyến nghị:</strong> dùng <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" className="underline text-blue-700 font-bold">API Key miễn phí (AI Studio Free Tier)</a> để tránh phát sinh chi phí. <a href="/ai-disclosure" target="_blank" className="underline text-vapor-purple font-bold">Điều khoản BYOK ↗</a>
+                      <strong className="text-red-900"> Khuyến nghị:</strong> dùng <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" className="underline text-blue-800 font-bold">API Key miễn phí (AI Studio Free Tier)</a> để tránh phát sinh chi phí. <a href="/ai-disclosure" target="_blank" className="underline text-purple-800 font-bold">Điều khoản BYOK ↗</a>
                     </p>
                     <div className="flex gap-2">
                       <input
@@ -2028,7 +2028,7 @@ const AiChatStationInner: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleSaveCustomApiKey("")}
-                          className="win95-btn py-1.5 px-3 font-bold text-xs bg-red-100 text-red-700 shrink-0"
+                          className="win95-btn py-1.5 px-3 font-bold text-xs bg-red-100 text-red-900 shrink-0"
                           title="Xóa Key khỏi thiết bị"
                         >
                           🗑️ Xóa Key
@@ -2037,11 +2037,11 @@ const AiChatStationInner: React.FC = () => {
                     </div>
                     <div className="text-[10px] font-mono">
                       {userCustomApiKey ? (
-                        <span className="text-vapor-purple font-bold">● BYOK đã kích hoạt — request đi trực tiếp từ trình duyệt</span>
+                        <span className="text-purple-800 font-bold">● BYOK đã kích hoạt — request đi trực tiếp từ trình duyệt</span>
                       ) : systemApiKey ? (
-                        <span className="text-green-700 font-bold">● Key hệ thống đã cấp — request đi trực tiếp từ trình duyệt</span>
+                        <span className="text-green-900 font-bold">● Key hệ thống đã cấp — request đi trực tiếp từ trình duyệt</span>
                       ) : (
-                        <span className="text-red-700 font-bold">● Chưa có key — bắt buộc nhập key trước khi chat</span>
+                        <span className="text-red-900 font-bold">● Chưa có key — bắt buộc nhập key trước khi chat</span>
                       )}
                     </div>
                   </div>
@@ -2050,7 +2050,7 @@ const AiChatStationInner: React.FC = () => {
                   <div className="space-y-1.5">
                     <div className="flex justify-between items-center font-bold">
                       <span>🌡️ Nhiệt độ sáng tạo (Temperature):</span>
-                      <span className="font-mono text-vapor-purple">{temperature}</span>
+                      <span className="font-mono text-purple-800">{temperature}</span>
                     </div>
                     <input
                       type="range"
@@ -2061,7 +2061,7 @@ const AiChatStationInner: React.FC = () => {
                       onChange={(e) => setTemperature(parseFloat(e.target.value))}
                       className="w-full cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-win-dark font-mono">
+                    <div className="flex justify-between text-[10px] text-win-darkest font-mono">
                       <span>0.2 (Chính xác / Logic)</span>
                       <span>0.7 (Cân bằng chuẩn)</span>
                       <span>1.0 (Sáng tạo / Thơ ca)</span>
@@ -2088,7 +2088,7 @@ const AiChatStationInner: React.FC = () => {
                           }
                         });
                       }}
-                      className="win95-btn py-1.5 px-4 font-bold text-xs bg-red-100 text-red-700 hover:bg-red-200"
+                      className="win95-btn py-1.5 px-4 font-bold text-xs bg-red-100 text-red-900 hover:bg-red-200"
                     >
                       🗑️ Xóa Toàn Bộ Lịch Sử
                     </button>

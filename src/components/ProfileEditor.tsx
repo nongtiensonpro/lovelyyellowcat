@@ -244,7 +244,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ profile }) => {
             />
             <div>
               <h3 className="font-bold text-sm tracking-wide">{profile.full_name}</h3>
-              <p className="text-[10px] text-win-dark uppercase tracking-wider font-mono">Tài khoản liên kết Google</p>
+              <p className="text-[10px] text-win-darkest uppercase tracking-wider font-mono">Tài khoản liên kết Google</p>
             </div>
           </div>
 
@@ -266,7 +266,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ profile }) => {
                 <div className="text-center text-vapor-blue p-2">
                   <span className="block text-4xl mb-1">📼</span>
                   <p className="text-[10px] tracking-widest uppercase">CHƯA CÓ BANNER HỒ SƠ</p>
-                  <p className="text-[10px] text-win-dark">Khuyên dùng tỷ lệ 16:9 hoặc ảnh ngang rộng</p>
+                  <p className="text-[10px] text-win-darkest">Khuyên dùng tỷ lệ 16:9 hoặc ảnh ngang rộng</p>
                 </div>
               )}
 
@@ -327,14 +327,14 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ profile }) => {
               value={bio}
               onChange={(e) => setBio(e.target.value)}
             />
-            <span className="text-[10px] text-win-dark text-right mt-1 font-mono">
+            <span className="text-[10px] text-win-darkest text-right mt-1 font-mono">
               Tối đa 400 ký tự. Sử dụng ngôn từ văn minh.
             </span>
           </div>
 
           {/* Section: Social Links */}
           <div className="border border-win-dark p-3 bg-web-gray-mid space-y-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-vapor-purple border-b border-win-dark pb-1.5">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-purple-800 border-b border-win-dark pb-1.5">
               🔗 Liên Kết Mạng Xã Hội
             </div>
             
@@ -412,12 +412,12 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ profile }) => {
           <h3 className="font-bold text-xs uppercase text-black">
             Quyền dữ liệu cá nhân & Quản trị tài khoản (Luật 91/2025/QH15)
           </h3>
-          <span className="ml-auto text-[10px] text-win-dark font-mono bg-white px-1.5 py-0.5 border border-win-dark">
+          <span className="ml-auto text-[10px] text-win-darkest font-mono bg-white px-1.5 py-0.5 border border-win-dark">
             DATA RIGHTS
           </span>
         </div>
 
-        <p className="text-[11px] text-win-dark leading-relaxed mb-4">
+        <p className="text-[11px] text-win-darkest leading-relaxed mb-4">
           Bạn có toàn quyền đối với dữ liệu cá nhân của mình: tải về bản sao lưu hoàn chỉnh (Data Export) hoặc yêu cầu xóa vĩnh viễn tài khoản và toàn bộ hình ảnh, bình luận, lịch sử hội thoại AI liên quan khỏi hệ thống.
         </p>
 

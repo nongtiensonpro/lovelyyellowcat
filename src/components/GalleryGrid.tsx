@@ -182,14 +182,14 @@ function GalleryGridInner({
         <span>
           HIỂN THỊ {visibleSubmissions.length} / {processed.length} TÁC PHẨM
         </span>
-        <span className={loading ? "text-vapor-pink animate-pulse" : "text-vapor-green"}>
+        <span className={loading ? "text-pink-800 animate-pulse" : "text-green-900"}>
           {loading ? "SYNCING..." : "READY"}
         </span>
       </div>
 
       {/* Masonry grid */}
       {visibleSubmissions.length === 0 ? (
-        <div className="win95-container bg-win-gray p-10 text-center text-win-dark italic font-bold">
+        <div className="win95-container bg-win-gray p-10 text-center text-win-darkest italic font-bold">
           {loading ? (
             <div className="space-y-2 py-4">
               <span className="animate-spin inline-block text-2xl">💾</span>

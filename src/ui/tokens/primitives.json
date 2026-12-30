@@ -97,8 +97,8 @@
     },
     "stickerRed": {
       "$type": "color",
-      "$value": "#e91d2a",
-      "$description": "Con dấu chứng nhận"
+      "$value": "#d61522",
+      "$description": "Con dấu chứng nhận (đạt contrast chữ trắng)"
     },
     "textPrimary": {
       "$type": "color",
@@ -209,8 +209,8 @@
     },
     "vaporBlueDark": {
       "$type": "color",
-      "$value": "#1084d0",
-      "$description": "Xanh đậm gradient hoàng hôn"
+      "$value": "#0b64a8",
+      "$description": "Xanh đậm gradient hoàng hôn (đạt contrast chữ trắng)"
     },
     "vaporDarkAlt": {
       "$type": "color",
@@ -274,8 +274,8 @@
     },
     "coffeeGreen": {
       "$type": "color",
-      "$value": "#006241",
-      "$description": "Xanh cà phê đậm"
+      "$value": "#004d33",
+      "$description": "Xanh cà phê đậm (đạt contrast trên nền Win gray)"
     },
     "brandBlue": {
       "$type": "color",
@@ -294,8 +294,8 @@
     },
     "sealRed": {
       "$type": "color",
-      "$value": "#a0101a",
-      "$description": "Đỏ con dấu"
+      "$value": "#8f0d17",
+      "$description": "Đỏ con dấu (đạt contrast trên nền Win gray)"
     },
     "winFace": {
       "$type": "color",

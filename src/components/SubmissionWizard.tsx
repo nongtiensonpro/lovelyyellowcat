@@ -279,8 +279,8 @@ export const SubmissionWizard: React.FC<SubmissionWizardProps> = ({ currentUser 
               ) : (
                 <div className="text-center text-vapor-pink p-6 animate-pulse select-none">
                   <span className="block text-6xl mb-3">🖼️</span>
-                  <p className="text-xs font-mono tracking-widest text-vapor-blue font-bold">CHƯA CÓ TỆP ẢNH NÀO ĐƯỢC CHỌN</p>
-                  <p className="text-[10px] text-win-dark mt-1 font-mono">Định dạng hỗ trợ: JPG, PNG, WEBP, GIF (Tối đa 10MB)</p>
+                  <p className="text-xs font-mono tracking-widest text-blue-800 font-bold">CHƯA CÓ TỆP ẢNH NÀO ĐƯỢC CHỌN</p>
+                  <p className="text-[10px] text-win-darkest mt-1 font-mono">Định dạng hỗ trợ: JPG, PNG, WEBP, GIF (Tối đa 10MB)</p>
                 </div>
               )}
 
@@ -429,7 +429,7 @@ export const SubmissionWizard: React.FC<SubmissionWizardProps> = ({ currentUser 
         {step === 3 && (
           <div className="text-center space-y-4 py-8">
             <span className="text-6xl block animate-bounce">💾</span>
-            <h2 className="text-lg font-extrabold text-vapor-purple uppercase tracking-wider">
+            <h2 className="text-lg font-extrabold text-purple-800 uppercase tracking-wider">
               TÁC PHẨM ĐÃ ĐƯỢC GỬI THÀNH CÔNG!
             </h2>
             <p className="text-xs text-black leading-relaxed max-w-md mx-auto">

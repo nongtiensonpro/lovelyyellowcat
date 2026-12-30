@@ -150,17 +150,17 @@ const joinedDate = new Date(profile.created_at || new Date()).toLocaleDateString
           <div class="space-y-1">
             <h2 class="text-xl font-bold tracking-wide">{profile.full_name}</h2>
             {profile.role === 'admin' && (
-              <span class="inline-block px-3 py-0.5 border border-vapor-pink bg-vapor-pink/10 text-vapor-pink text-[10px] font-bold uppercase tracking-wider">
+              <span class="inline-block px-3 py-0.5 border border-vapor-pink bg-vapor-pink/10 text-purple-800 text-[10px] font-bold uppercase tracking-wider">
                 👑 Quản Trị Viên
               </span>
             )}
             {profile.role === 'editor' && (
-              <span class="inline-block px-3 py-0.5 border border-vapor-blue bg-vapor-blue/10 text-vapor-blue text-[10px] font-bold uppercase tracking-wider">
+              <span class="inline-block px-3 py-0.5 border border-vapor-blue bg-vapor-blue/10 text-blue-800 text-[10px] font-bold uppercase tracking-wider">
                 📼 Biên Tập Viên
               </span>
             )}
             {profile.role === 'reader' && (
-              <span class="inline-block px-3 py-0.5 border border-win-dark bg-white/20 text-win-dark text-[10px] font-bold uppercase tracking-wider">
+              <span class="inline-block px-3 py-0.5 border border-win-dark bg-white/20 text-win-darkest text-[10px] font-bold uppercase tracking-wider">
                 💾 Độc Giả
               </span>
             )}
@@ -171,7 +171,7 @@ const joinedDate = new Date(profile.created_at || new Date()).toLocaleDateString
             {profile.bio ? (
               profile.bio
             ) : (
-              <p class="text-win-dark italic text-center py-2 text-[10px]">
+              <p class="text-win-darkest italic text-center py-2 text-[10px]">
                 Nghệ sĩ chưa thiết lập tiểu sử cá nhân. Rất hoài cổ.
               </p>
             )}
@@ -214,7 +214,7 @@ const joinedDate = new Date(profile.created_at || new Date()).toLocaleDateString
           )}
 
           {/* Joined date info */}
-          <div class="text-[10px] text-win-dark pt-2 w-full border-t border-win-dark/15 flex justify-between">
+          <div class="text-[10px] text-win-darkest pt-2 w-full border-t border-win-dark/15 flex justify-between">
             <span>NGÀY KẾT NỐI:</span>
             <span>{joinedDate}</span>
           </div>
@@ -233,7 +233,7 @@ const joinedDate = new Date(profile.created_at || new Date()).toLocaleDateString
           <div class="space-y-1.5">
             <div class="flex justify-between font-bold text-[10px] tracking-wide uppercase">
               <span>CẤP ĐỘ NGHỆ SĨ: LV {level}</span>
-              <span class="font-mono text-vapor-purple">{totalXp} XP</span>
+              <span class="font-mono text-purple-800">{totalXp} XP</span>
             </div>
             
             {/* Win95 classic progress bar */}
@@ -243,7 +243,7 @@ const joinedDate = new Date(profile.created_at || new Date()).toLocaleDateString
                 style={{ width: `${progressPercent}%` }}
               >
               </div>
-              <div class="absolute inset-0 flex items-center justify-center text-[10px] font-mono text-white font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+              <div class="absolute inset-0 flex items-center justify-center text-[10px] font-mono text-black font-bold">
                 {Math.round(progressPercent)}% TO LEVEL {level + 1} ({xpInCurrentLevel}/{xpForNextLevel} XP)
               </div>
             </div>
@@ -253,29 +253,29 @@ const joinedDate = new Date(profile.created_at || new Date()).toLocaleDateString
           <div class="grid grid-cols-3 gap-2 text-center pt-2">
             <div class="p-1.5 border border-win-dark bg-white shadow-inner">
               <span class="block text-base">📝</span>
-              <span class="block font-bold text-[10px] text-win-dark uppercase mt-0.5">BÀI VIẾT</span>
+              <span class="block font-bold text-[10px] text-win-darkest uppercase mt-0.5">BÀI VIẾT</span>
               <span class="text-xs font-mono font-bold text-black">{articles.length}</span>
             </div>
             <div class="p-1.5 border border-win-dark bg-white shadow-inner">
               <span class="block text-base">🎨</span>
-              <span class="block font-bold text-[10px] text-win-dark uppercase mt-0.5">TRANH ẢNH</span>
+              <span class="block font-bold text-[10px] text-win-darkest uppercase mt-0.5">TRANH ẢNH</span>
               <span class="text-xs font-mono font-bold text-black">{submissions.length}</span>
             </div>
             <div class="p-1.5 border border-win-dark bg-white shadow-inner">
               <span class="block text-base">🌸</span>
-              <span class="block font-bold text-[10px] text-win-dark uppercase mt-0.5">REACTIONS</span>
+              <span class="block font-bold text-[10px] text-win-darkest uppercase mt-0.5">REACTIONS</span>
               <span class="text-xs font-mono font-bold text-black">{totalReactionsReceived}</span>
             </div>
           </div>
 
           {/* Badges Collection */}
           <div class="border-t border-win-dark/30 pt-3">
-            <h4 class="font-bold text-[10px] uppercase tracking-wider mb-2 text-vapor-purple">
+            <h4 class="font-bold text-[10px] uppercase tracking-wider mb-2 text-purple-800">
               ✦ HUY CHƯƠNG ĐÃ ĐẠT ĐƯỢC ✦
             </h4>
             
             {earnedBadges.length === 0 ? (
-              <div class="text-center italic text-win-dark text-[10px] py-2 bg-white/40 border border-win-dark/10">
+              <div class="text-center italic text-win-darkest text-[10px] py-2 bg-white/40 border border-win-dark/10">
                 Chưa nhận được huy chương nào. Đóng góp bài viết, tranh ảnh và bình luận để mở khóa!
               </div>
             ) : (
@@ -289,7 +289,7 @@ const joinedDate = new Date(profile.created_at || new Date()).toLocaleDateString
                     <span class="text-lg filter drop-shadow">{badge.icon_emoji}</span>
                     <div class="min-w-0">
                       <span class="block font-bold text-[10px] text-black truncate leading-tight">{badge.label}</span>
-                      <span class="block text-[10px] text-win-dark font-mono uppercase tracking-tight">Requirement: {badge.xp_required} XP</span>
+                      <span class="block text-[10px] text-win-darkest font-mono uppercase tracking-tight">Requirement: {badge.xp_required} XP</span>
                     </div>
                   </div>
                 ))}
@@ -324,10 +324,10 @@ const joinedDate = new Date(profile.created_at || new Date()).toLocaleDateString
         {/* TAB 1: BÀI VIẾT CỦA TÁC GIẢ */}
         <div id="tab-content-articles" class="tab-pane space-y-4">
           {articles.length === 0 ? (
-            <div class="text-center py-16 text-win-dark bg-white border border-win-dark">
+            <div class="text-center py-16 text-win-darkest bg-white border border-win-dark">
               <span class="text-3xl block mb-2">💾</span>
               <p class="text-xs font-bold uppercase tracking-wider">CHƯA CÓ BÀI VIẾT NÀO ĐƯỢC XUẤT BẢN.</p>
-              <p class="text-[10px] text-win-dark mt-1 leading-normal">Nghệ sĩ này chưa đăng bài viết chuyên sâu nào trên Vapor Journal.</p>
+              <p class="text-[10px] text-win-darkest mt-1 leading-normal">Nghệ sĩ này chưa đăng bài viết chuyên sâu nào trên Vapor Journal.</p>
             </div>
           ) : (
             <div class="grid md:grid-cols-2 gap-4">
@@ -347,7 +347,7 @@ const joinedDate = new Date(profile.created_at || new Date()).toLocaleDateString
                     </div>
                   </div>
                   <div class="p-2.5 bg-win-gray pt-0 flex justify-between items-center border-t border-win-dark/10">
-                    <span class="text-[10px] text-win-dark font-mono">{new Date(art.created_at).toLocaleDateString("vi-VN")}</span>
+                    <span class="text-[10px] text-win-darkest font-mono">{new Date(art.created_at).toLocaleDateString("vi-VN")}</span>
                     <a href={`/articles/${art.slug}`} class="win95-btn no-underline px-3 py-1 font-bold text-[10px] text-black">
                       ĐỌC BÀI &gt;&gt;
                     </a>
@@ -361,10 +361,10 @@ const joinedDate = new Date(profile.created_at || new Date()).toLocaleDateString
         {/* TAB 2: TRANH ẢNH CỦA TÁC GIẢ (Masonry Grid) */}
         <div id="tab-content-submissions" class="tab-pane hidden">
           {submissions.length === 0 ? (
-            <div class="text-center py-16 text-win-dark bg-white border border-win-dark">
+            <div class="text-center py-16 text-win-darkest bg-white border border-win-dark">
               <span class="text-3xl block mb-2">🖼️</span>
               <p class="text-xs font-bold uppercase tracking-wider">CHƯA CÓ TÁC PHẨM CỘNG ĐỒNG NÀO.</p>
-              <p class="text-[10px] text-win-dark mt-1 leading-normal">Tác giả chưa đóng góp tranh vẽ hoặc hình ảnh được phê duyệt lên phòng trưng bày.</p>
+              <p class="text-[10px] text-win-darkest mt-1 leading-normal">Tác giả chưa đóng góp tranh vẽ hoặc hình ảnh được phê duyệt lên phòng trưng bày.</p>
             </div>
           ) : (
             <div class="masonry-grid w-full">

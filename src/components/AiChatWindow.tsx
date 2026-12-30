@@ -156,7 +156,7 @@ export const AiChatWindow: React.FC = () => {
   return (
     <div className="win95-window font-retro text-black shadow-xl" id="cat-ai-chatbox">
       {/* Title bar */}
-      <div className="win95-header py-1 px-2 flex justify-between items-center bg-gradient-to-r from-vapor-purple via-win-titlebar to-vapor-blue text-white">
+      <div className="win95-header py-1 px-2 flex justify-between items-center bg-gradient-to-r from-sticker-purple via-win-titlebar to-vapor-blue-dark text-white">
         <div className="flex items-center gap-1.5">
           <span className="text-sm">🐱</span>
           <span className="font-bold text-xs tracking-wider">CAT_AI.EXE // MÈO VÀNG AI</span>
@@ -220,15 +220,15 @@ export const AiChatWindow: React.FC = () => {
                   }`}
                 >
                   {msg.role === "model" && (
-                    <div className="flex items-center justify-between text-[10px] font-mono font-bold text-vapor-purple border-b border-win-light/60 pb-1 mb-1">
+                    <div className="flex items-center justify-between text-[10px] font-mono font-bold text-purple-800 border-b border-win-light/60 pb-1 mb-1">
                       <span>MÈO VÀNG CYBER</span>
-                      <span className="text-win-dark font-normal">{msg.timestamp}</span>
+                      <span className="text-win-darkest font-normal">{msg.timestamp}</span>
                     </div>
                   )}
                   {msg.role === "user" && (
                     <div className="flex items-center justify-between text-[10px] font-mono font-bold text-win-darkest border-b border-win-light/60 pb-1 mb-1">
                       <span>BẠN</span>
-                      <span className="text-win-dark font-normal">{msg.timestamp}</span>
+                      <span className="text-win-darkest font-normal">{msg.timestamp}</span>
                     </div>
                   )}
 
@@ -250,7 +250,7 @@ export const AiChatWindow: React.FC = () => {
                 <div className="w-7 h-7 rounded-sm bg-gradient-to-br from-vapor-yellow to-vapor-orange border border-black flex items-center justify-center text-sm shrink-0 shadow-sm animate-pulse">
                   🐱
                 </div>
-                <div className="bg-white border border-win-dark p-2 win95-sunken flex items-center gap-1.5 text-[10px] font-mono text-win-dark">
+                <div className="bg-white border border-win-dark p-2 win95-sunken flex items-center gap-1.5 text-[10px] font-mono text-win-darkest">
                   <span>Mèo Vàng đang suy nghĩ</span>
                   <span className="inline-flex gap-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-vapor-pink animate-bounce"></span>

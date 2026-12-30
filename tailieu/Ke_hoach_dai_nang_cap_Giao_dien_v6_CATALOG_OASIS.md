@@ -1041,3 +1041,9 @@ AdminLayout
 - Overlay game: nền tối, titlebar gọn trên mobile, canvas fit chiều cao viewport desktop (1258×708), điều khiển cảm ứng full-width (▲▼ / D-pad 60px), HUD gọn 40px.
 - Fix mobile tabbar đè overlay: body.arcade-open ẩn .mobile-tabbar + khóa scroll, khôi phục khi đóng; rút gọn CSS arcade để giữ budget.
 - Kiểm local 1440×900 & 390×844: không lỗi console, không tràn ngang; test 46 file / 385 test; JS 678.851/680.000 B, CSS 225.886/226.000 B.
+
+### 2026-12-30 — Accessibility contrast pass (WCAG AA)
+- Đổi token: coffeeGreen #004d33, sealRed #8f0d17, stickerRed #d61522, vaporBlueDark #0b64a8; sửa .home-masthead background cosmic-deep; .section-bar--olive #5c5a14 giữ chữ trắng đạt 7.17.
+- Thay chữ neon trên nền sáng bằng ink đậm (purple-800/blue-800/green-900/pink-800/win-darkest) toàn bộ trang public + components; giữ neon trên nền tối; sửa gradient titlebar và header thông báo.
+- Quét tự động 16 trang + AI station + lightbox/article/profile: 0 lỗi contrast nền đặc (chỉ còn nút disabled).
+- 8 gate EXIT 0; test 46/385; CSS 225.666/226.000 B, JS 678.939/680.000 B.

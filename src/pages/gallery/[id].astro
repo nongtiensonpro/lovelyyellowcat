@@ -90,7 +90,7 @@ const formattedDate = new Date(submission.created_at).toLocaleDateString("vi-VN"
       </div>
 
       <div class="flex gap-2 items-center text-xs">
-        <span class="text-win-dark font-bold">STATUS: COMPLETED.DLL</span>
+        <span class="text-win-darkest font-bold">STATUS: COMPLETED.DLL</span>
         <a href={`/gallery?view=${submission.id}`} class="win95-btn font-bold px-3 py-1 no-underline text-black">🖥️ Xem toàn màn hình</a>
       </div>
     </div>
@@ -133,7 +133,7 @@ const formattedDate = new Date(submission.created_at).toLocaleDateString("vi-VN"
             client:visible
           />
 
-          <div class="text-[10px] text-win-dark font-bold font-retro">
+          <div class="text-[10px] text-win-darkest font-bold font-retro">
             LƯỢT TƯƠNG TÁC THỜI GIAN THỰC SẼ ĐỒNG BỘ QUA CYBERNET
           </div>
         </div>
@@ -151,7 +151,7 @@ const formattedDate = new Date(submission.created_at).toLocaleDateString("vi-VN"
           <span>📂 METADATA.LOG</span>
         </div>
         <div class="p-4 bg-white text-black font-retro space-y-3.5 shadow-inner">
-          <h2 class="text-xl font-extrabold leading-tight text-vapor-purple border-b border-web-gray-light pb-1.5 uppercase">
+          <h2 class="text-xl font-extrabold leading-tight text-purple-800 border-b border-web-gray-light pb-1.5 uppercase">
             {submission.title}
           </h2>
           
@@ -168,12 +168,12 @@ const formattedDate = new Date(submission.created_at).toLocaleDateString("vi-VN"
               />
             </a>
             <div class="min-w-0 flex-1">
-              <div class="text-[10px] text-win-dark font-bold uppercase">Nghệ sĩ phát triển</div>
+              <div class="text-[10px] text-win-darkest font-bold uppercase">Nghệ sĩ phát triển</div>
               <a href={`/profile/${submission.profiles?.id}`} class="text-xs font-bold text-black truncate hover:underline no-underline block">
                 {submission.profiles?.full_name}
               </a>
             </div>
-            <div class="text-[10px] text-right font-bold text-win-dark shrink-0">
+            <div class="text-[10px] text-right font-bold text-win-darkest shrink-0">
               {formattedDate}
             </div>
           </div>
@@ -188,7 +188,7 @@ const formattedDate = new Date(submission.created_at).toLocaleDateString("vi-VN"
                 <a
                   key={tag}
                   href={`/gallery?tag=${encodeURIComponent(tag)}`}
-                  class="text-[10px] font-bold text-vapor-pink bg-vapor-pink/5 border border-vapor-pink/30 px-2 py-0.5 uppercase tracking-wider no-underline hover:bg-vapor-pink/10"
+                  class="text-[10px] font-bold text-pink-800 bg-vapor-pink/5 border border-vapor-pink/30 px-2 py-0.5 uppercase tracking-wider no-underline hover:bg-vapor-pink/10"
                 >
                   #{tag}
                 </a>

@@ -68,7 +68,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
 
       {/* Fallback when image fails to load */}
       {hasError && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-win-gray p-4 select-none z-10 text-center font-retro text-[10px] text-win-dark">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-win-gray p-4 select-none z-10 text-center font-retro text-[10px] text-win-darkest">
           <span className="text-2xl mb-1">⚠️</span>
           <span className="font-bold text-red-800 uppercase">LOAD_ERROR.SYS</span>
           <p className="mt-1">Không thể tải tài nguyên ảnh.</p>

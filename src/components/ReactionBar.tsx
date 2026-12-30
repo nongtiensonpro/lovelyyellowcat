@@ -176,7 +176,7 @@ export const ReactionBar: React.FC<ReactionBarProps> = ({ articleId, currentUser
 
       {/* Container thanh emoji */}
       <div className="win95-container p-1 bg-win-gray flex flex-wrap items-center justify-between gap-1">
-        <div className="win95-header py-0.5 px-2 bg-gradient-to-r from-vapor-purple to-vapor-pink mr-3">
+        <div className="win95-header py-0.5 px-2 bg-gradient-to-r from-sticker-purple to-vapor-blue-dark mr-3">
           <span className="text-[10px]">REACTION_DECK.DLL</span>
         </div>
 
@@ -190,7 +190,7 @@ export const ReactionBar: React.FC<ReactionBarProps> = ({ articleId, currentUser
                 onClick={(e) => handleReact(emoji, e)}
                 className={`win95-btn flex items-center gap-1 px-2 sm:px-3 py-1 font-bold text-xs min-h-[32px] ${
                   hasReacted 
-                    ? "bg-vapor-pink/20 border-vapor-pink shadow-inner text-vapor-pink scale-[0.98]" 
+                    ? "bg-vapor-pink/20 border-vapor-pink shadow-inner text-purple-800 scale-[0.98]" 
                     : "bg-win-gray text-black hover:bg-web-gray-panel"
                 } transition-all`}
               >

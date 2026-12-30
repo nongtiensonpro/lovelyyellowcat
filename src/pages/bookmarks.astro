@@ -103,10 +103,10 @@ if (articleIds.length > 0) {
               <a href={`/articles/${art.slug}`} class="font-bold text-sm text-black no-underline hover:underline">
                 📄 {art.title}
               </a>
-              <p class="text-[10px] text-win-dark line-clamp-1 mt-0.5">
+              <p class="text-[10px] text-win-darkest line-clamp-1 mt-0.5">
                 {(Array.isArray(art.tags) ? art.tags : []).map((t: string) => `#${t}`).join(" ") || art.excerpt || ""}
               </p>
-              <p class="text-[10px] text-win-dark mt-0.5">
+              <p class="text-[10px] text-win-darkest mt-0.5">
                 Đã lưu: {new Date(art.saved_at).toLocaleDateString("vi-VN")}
               </p>
             </div>

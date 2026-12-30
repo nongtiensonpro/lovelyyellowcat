@@ -46,7 +46,7 @@ export interface SystemPaletteProps {
 }
 
 const SECTION_HEADER_CLASS =
-  "font-retro text-[10px] font-bold uppercase tracking-widest text-vapor-purple border-b border-vapor-purple/30 pb-1 mb-1 mt-2 first:mt-0";
+  "font-retro text-[10px] font-bold uppercase tracking-widest text-purple-800 border-b border-vapor-purple/30 pb-1 mb-1 mt-2 first:mt-0";
 
 export function SystemPalette({ open, onOpen, onClose, role = "public" }: SystemPaletteProps) {
   const [query, setQuery] = useState("");
@@ -301,7 +301,7 @@ export function SystemPalette({ open, onOpen, onClose, role = "public" }: System
               })}
             </div>
           ))}
-          {loading && <p className="px-3 py-2 text-center text-[10px] text-win-dark">📡 Đang tìm…</p>}
+          {loading && <p className="px-3 py-2 text-center text-[10px] text-win-darkest">📡 Đang tìm…</p>}
         </div>
 
         <div className="win95-statusbar px-2 py-0.5 flex items-center justify-between">

@@ -37,7 +37,7 @@ const EMPTY_RESULTS: UnifiedResults = { articles: [], artworks: [], artists: [] 
 // v5 fix: const này từng ĐƯỢC DÙNG mà KHÔNG ĐỊNH NGHĨA (crash runtime khi search có kết quả —
 // TypeScript gate giờ bắt). Style khớp header section Win95 của modal.
 const sectionHeaderClass =
-  "font-retro text-[10px] font-bold uppercase tracking-widest text-vapor-purple border-b border-vapor-purple/30 pb-1 mb-2 mt-4";
+  "font-retro text-[10px] font-bold uppercase tracking-widest text-purple-800 border-b border-vapor-purple/30 pb-1 mb-2 mt-4";
 
 export const SearchModal: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -182,7 +182,7 @@ export const SearchModal: React.FC = () => {
                   onChange={(e) => setQuery(e.target.value)}
                 />
                 {isLoading && (
-                  <div className="flex items-center text-xs px-2 text-vapor-pink animate-pulse font-bold">
+                  <div className="flex items-center text-xs px-2 text-purple-800 animate-pulse font-bold">
                     📡...
                   </div>
                 )}
@@ -195,12 +195,12 @@ export const SearchModal: React.FC = () => {
                 aria-label="Kết quả tìm kiếm"
               >
                 {!query.trim() ? (
-                  <div className="text-center py-10 text-win-dark text-xs">
+                  <div className="text-center py-10 text-win-darkest text-xs">
                     <span className="text-3xl block mb-2 font-retro">💾</span>
                     NHẬP TỪ KHÓA ĐỂ BẮT ĐẦU QUÉT DỮ LIỆU.
                   </div>
                 ) : totalResults === 0 && !isLoading ? (
-                  <div className="text-center py-10 text-win-dark text-xs">
+                  <div className="text-center py-10 text-win-darkest text-xs">
                     <span className="text-3xl block mb-2">📼</span>
                     KHÔNG TÌM THẤY KẾT QUẢ PHÙ HỢP. THỬ TỪ KHÓA KHÁC.
                   </div>
@@ -225,10 +225,10 @@ export const SearchModal: React.FC = () => {
                                 />
                               )}
                               <div className="flex-1 min-w-0">
-                                <h3 className="font-bold text-xs group-hover:text-vapor-pink transition-colors truncate">
+                                <h3 className="font-bold text-xs group-hover:text-pink-800 transition-colors truncate">
                                   {item.title}
                                 </h3>
-                                <p className="text-[10px] text-win-dark mt-0.5 line-clamp-1 leading-relaxed">
+                                <p className="text-[10px] text-win-darkest mt-0.5 line-clamp-1 leading-relaxed">
                                   {item.excerpt || "Xem chi tiết bài viết nghệ thuật..."}
                                 </p>
                               </div>
@@ -254,10 +254,10 @@ export const SearchModal: React.FC = () => {
                               className="w-14 h-14 object-cover border border-win-dark filter saturate-125 brightness-95 shrink-0"
                             />
                             <div className="flex-1 min-w-0">
-                              <h3 className="font-bold text-xs group-hover:text-vapor-blue transition-colors truncate">
+                              <h3 className="font-bold text-xs group-hover:text-blue-800 transition-colors truncate">
                                 {item.title || "Tác phẩm không tên"}
                               </h3>
-                              <p className="text-[10px] text-win-dark mt-0.5 line-clamp-1 leading-relaxed">
+                              <p className="text-[10px] text-win-darkest mt-0.5 line-clamp-1 leading-relaxed">
                                 {item.description || "Tác phẩm nghệ thuật hoài cổ từ phòng triển lãm."}
                               </p>
                             </div>
@@ -282,11 +282,11 @@ export const SearchModal: React.FC = () => {
                               className="w-9 h-9 object-cover border border-win-dark shrink-0"
                             />
                             <div className="flex-1 min-w-0">
-                              <h3 className="font-bold text-xs group-hover:text-vapor-purple transition-colors truncate">
+                              <h3 className="font-bold text-xs group-hover:text-purple-800 transition-colors truncate">
                                 🎨 {item.full_name || "Nghệ sĩ ẩn danh"}
                               </h3>
                               {item.bio && (
-                                <p className="text-[10px] text-win-dark mt-0.5 line-clamp-1">{item.bio}</p>
+                                <p className="text-[10px] text-win-darkest mt-0.5 line-clamp-1">{item.bio}</p>
                               )}
                             </div>
                             <span className="text-[10px] font-bold text-win-darkest shrink-0">PROFILE →</span>
@@ -300,7 +300,7 @@ export const SearchModal: React.FC = () => {
             </div>
 
             {/* Footer */}
-            <div className="p-2.5 bg-win-gray border-t border-white flex justify-between items-center text-[10px] text-win-dark">
+            <div className="p-2.5 bg-win-gray border-t border-white flex justify-between items-center text-[10px] text-win-darkest">
               <span>Tìm kiếm toàn hệ thống: Bài viết · Tranh · Nghệ sĩ</span>
               <span>Nhấn [ESC] để đóng</span>
             </div>

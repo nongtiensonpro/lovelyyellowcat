@@ -158,7 +158,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ open, us
 
       <div className="p-1 bg-white border border-win-dark max-h-72 overflow-y-auto space-y-1">
         {notifications.length === 0 ? (
-          <div className="text-center py-8 text-win-dark text-[10px]">
+          <div className="text-center py-8 text-win-darkest text-[10px]">
             <span className="text-2xl block mb-1" aria-hidden="true">📼</span>
             HỘP THƯ RỖNG. CHƯA CÓ THÔNG BÁO.
           </div>
@@ -205,7 +205,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ open, us
                     </button>
                   )}
                 </div>
-                <span className="text-[10px] text-win-dark mt-1 font-mono self-end" suppressHydrationWarning>
+                <span className="text-[10px] text-win-darkest mt-1 font-mono self-end" suppressHydrationWarning>
                   {new Date(notif.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
                 </span>
               </div>
@@ -214,7 +214,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ open, us
         )}
       </div>
 
-      <div className="p-1.5 bg-win-gray border-t border-white text-[10px] text-win-dark text-center">
+      <div className="p-1.5 bg-win-gray border-t border-white text-[10px] text-win-darkest text-center">
         {unreadCount > 0 ? `${unreadCount} chưa đọc` : "Không có thông báo mới"}
       </div>
     </div>

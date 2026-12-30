@@ -31,7 +31,7 @@ const userProfile = await getCurrentUserProfile(supabase);
 
   <!-- Main Content Window -->
   <div class="win95-container font-retro text-black mb-10 w-full max-w-5xl mx-auto">
-    <div class="win95-header bg-gradient-to-r from-vapor-purple to-vapor-blue flex justify-between items-center text-white">
+    <div class="win95-header bg-gradient-to-r from-sticker-purple to-vapor-blue-dark flex justify-between items-center text-white">
       <span>AI_SYSTEM_CARD.SYS</span>
       <span class="text-[10px] text-vapor-yellow font-bold uppercase"
         >PHIÊN BẢN 2026 // MINH BẠCH HỆ THỐNG</span
@@ -42,7 +42,7 @@ const userProfile = await getCurrentUserProfile(supabase);
       <!-- Alert Box -->
       <div class="bg-white border-2 border-win-dark p-4 flex gap-4 items-start shadow-inner">
         <span class="text-3xl">⚠️</span>
-        <div class="space-y-1 text-win-dark">
+        <div class="space-y-1 text-win-darkest">
           <p class="font-bold text-black uppercase text-xs">
             THÔNG BÁO QUAN TRỌNG ĐỐI VỚI NGƯỜI DÙNG:
           </p>
@@ -64,7 +64,7 @@ const userProfile = await getCurrentUserProfile(supabase);
           <p>
             LovelyYellowCat không tự huấn luyện mô hình nền tảng riêng từ đầu mà đóng vai trò là <strong>Bên triển khai ứng dụng AI (AI Deployer)</strong>, kết nối với hạ tầng trí tuệ nhân tạo của bên thứ ba:
           </p>
-          <ul class="list-disc pl-5 space-y-1 text-win-dark">
+          <ul class="list-disc pl-5 space-y-1 text-win-darkest">
             <li><strong>Nhà cung cấp mô hình:</strong> Google LLC (dịch vụ Google AI Studio / Gemini API).</li>
             <li><strong>Các dòng mô hình sử dụng:</strong> Gemini 2.5 Flash, Gemini 2.0 Flash Lite, Gemini 1.5 Pro (tự động luân chuyển fallback).</li>
             <li><strong>Phương thức kết nối:</strong> Request trực tiếp từ trình duyệt người dùng (Client-Direct Engine) thông qua khóa hệ thống được cấp phát hoặc khóa cá nhân của người dùng (BYOK).</li>
@@ -86,15 +86,15 @@ const userProfile = await getCurrentUserProfile(supabase);
             Căn cứ theo tiêu chí phân loại rủi ro của Luật Trí tuệ nhân tạo số 134/2025/QH15:
           </p>
           <div class="bg-black/5 p-3 border border-win-dark space-y-1.5">
-            <strong class="text-vapor-purple text-[11px] block">● Phân loại: Hệ thống AI rủi ro tối thiểu (Minimal Risk AI)</strong>
-            <p class="text-win-dark text-[11px]">
+            <strong class="text-purple-800 text-[11px] block">● Phân loại: Hệ thống AI rủi ro tối thiểu (Minimal Risk AI)</strong>
+            <p class="text-win-darkest text-[11px]">
               Hệ thống được thiết kế thuần túy phục vụ giải trí, hỗ trợ ý tưởng sáng tác nghệ thuật hoài cổ (Vaporwave, Y2K, Cyberpunk), bình luận phong cách tranh và trải nghiệm công nghệ văn hóa mạng.
             </p>
           </div>
-          <p class="font-bold text-red-700 text-[11px]">
+          <p class="font-bold text-red-900 text-[11px]">
             🚫 CÁC TRƯỜNG HỢP TUYỆT ĐỐI KHÔNG SỬ DỤNG:
           </p>
-          <ul class="list-disc pl-5 space-y-1 text-win-dark">
+          <ul class="list-disc pl-5 space-y-1 text-win-darkest">
             <li>Không sử dụng làm căn cứ tư vấn y tế, pháp lý, đầu tư tài chính hoặc an toàn tính mạng.</li>
             <li>Không sử dụng để tạo ra nội dung giả mạo người thật (deepfake), tin giả hoặc hành vi lừa đảo trực tuyến.</li>
             <li>Không sử dụng để xâm phạm quyền sở hữu trí tuệ, danh dự, nhân phẩm của tổ chức, cá nhân khác.</li>
@@ -114,7 +114,7 @@ const userProfile = await getCurrentUserProfile(supabase);
           <p>
             Để đảm bảo công chúng luôn phân biệt rõ ràng giữa nội dung do con người sáng tạo và nội dung do máy móc tạo ra:
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-win-dark">
+          <ul class="list-disc pl-5 space-y-1.5 text-win-darkest">
             <li><strong>Nhãn tương tác hội thoại:</strong> Mọi tin nhắn phản hồi từ các nhân cách AI trong Trạm Trí tuệ nhân tạo đều được gắn nhãn nhận diện rõ ràng: <code>🤖 NỘI DUNG DO AI TẠO</code> kèm thông tin định danh mô hình.</li>
             <li><strong>Đối với tranh nghệ thuật AI tải lên Triển lãm:</strong> Nghệ sĩ gửi tranh có sử dụng Generative AI (Midjourney, DALL-E, Stable Diffusion...) có trách nhiệm gắn nhãn hoặc tích chọn tag "AI Art" tại biểu mẫu gửi tác phẩm để minh bạch với cộng đồng thưởng ngoạn.</li>
           </ul>
@@ -128,13 +128,13 @@ const userProfile = await getCurrentUserProfile(supabase);
           <h2 class="font-bold text-sm uppercase text-black">
             Quy chế an toàn đối với khóa cá nhân (BYOK)
           </h2>
-          <span class="ml-auto bg-vapor-purple text-white text-[9px] font-bold px-2 py-0.5 border border-black">KHUYẾN NGHỊ FREE KEY</span>
+          <span class="ml-auto bg-vapor-purple text-black text-[9px] font-bold px-2 py-0.5 border border-black">KHUYẾN NGHỊ FREE KEY</span>
         </div>
         <div class="space-y-3">
           <p>
             LovelyYellowCat hỗ trợ cơ chế cho phép người dùng tự cung cấp Google Gemini API Key để tận hưởng hạn mức trò chuyện không giới hạn:
           </p>
-          <div class="bg-vapor-yellow/20 p-3 border border-win-dark space-y-2 text-win-dark">
+          <div class="bg-vapor-yellow/20 p-3 border border-win-dark space-y-2 text-win-darkest">
             <strong class="text-black uppercase text-[11px] block">✦ 4 Nguyên tắc bảo vệ người dùng BYOK:</strong>
             <ol class="list-decimal pl-4 space-y-1">
               <li><strong>Khuyến nghị dùng key miễn phí (Free Tier):</strong> Để tránh mọi rủi ro tài chính, chúng tôi khuyến cáo bạn <strong>chỉ nên tạo API Key từ tài khoản Google AI Studio miễn phí (không liên kết thẻ tín dụng)</strong>.</li>
@@ -158,7 +158,7 @@ const userProfile = await getCurrentUserProfile(supabase);
           <p>
             Theo quy định về bảo vệ dữ liệu cá nhân, chúng tôi thiết lập cơ chế kiểm soát tối đa cho bạn:
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-win-dark">
+          <ul class="list-disc pl-5 space-y-1.5 text-win-darkest">
             <li><strong>Thời hạn lưu trữ 6 tháng:</strong> Lịch sử phiên hội thoại AI được lưu trữ tối đa 06 tháng kể từ ngày khởi tạo, sau đó tự động xóa; không lưu trữ vĩnh viễn.</li>
             <li><strong>Quyền xuất dữ liệu:</strong> Bạn có thể xuất toàn bộ lịch sử trò chuyện dưới dạng file văn bản (.txt) hoặc file dữ liệu (.json) ngay trong giao diện Trạm AI.</li>
             <li><strong>Quyền xóa tức thì:</strong> Bạn có thể xóa từng phiên chat hoặc xóa toàn bộ lịch sử bất cứ lúc nào chỉ với một cú click chuột.</li>
@@ -178,7 +178,7 @@ const userProfile = await getCurrentUserProfile(supabase);
         <div class="inline-block bg-black text-vapor-green font-mono text-sm sm:text-base px-4 py-2 border-2 border-win-dark shadow-inner select-all">
           nongtiensonpro@gmail.com
         </div>
-        <p class="text-[10px] text-win-dark uppercase italic">
+        <p class="text-[10px] text-win-darkest uppercase italic">
           -- Tiêu đề ghi rõ: [BÁO CÁO NỘI DUNG AI] kèm ảnh chụp màn hình hoặc nội dung chi tiết --
         </p>
       </div>

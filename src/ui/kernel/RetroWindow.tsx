@@ -47,7 +47,7 @@ export const RetroWindow: React.FC<RetroWindowProps> = ({
 
   const header =
     variant === "neon"
-      ? "win95-header bg-gradient-to-r from-vapor-purple to-vapor-pink text-white py-1 px-2"
+      ? "win95-header bg-gradient-to-r from-sticker-purple to-vapor-blue-dark text-white py-1 px-2"
       : active
         ? "win95-header py-1 px-2"
         : "win95-header win95-header-inactive py-1 px-2";

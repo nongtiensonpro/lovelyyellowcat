@@ -112,7 +112,7 @@ export const CloudinaryUpload: React.FC<CloudinaryUploadProps> = ({ onUploadSucc
 
         {uploadedUrl && (
           <div className="w-full mt-3 p-2 bg-web-gray-mid border border-win-dark text-black text-left">
-            <div className="text-[10px] font-bold mb-1 uppercase tracking-wider text-vapor-purple flex items-center gap-1">
+            <div className="text-[10px] font-bold mb-1 uppercase tracking-wider text-purple-800 flex items-center gap-1">
               ✦ TẢI ẢNH THÀNH CÔNG! ✦
             </div>
             <div className="flex gap-1">
@@ -135,7 +135,7 @@ export const CloudinaryUpload: React.FC<CloudinaryUploadProps> = ({ onUploadSucc
                 {isCopied ? "ĐÃ LƯU" : "SAO CHÉP"}
               </button>
             </div>
-            <p className="text-[10px] text-win-dark mt-1 leading-normal italic">
+            <p className="text-[10px] text-win-darkest mt-1 leading-normal italic">
               * Bạn có thể sao chép liên kết này và dán vào phần bình luận bên dưới các bài viết nghệ thuật!
             </p>
           </div>

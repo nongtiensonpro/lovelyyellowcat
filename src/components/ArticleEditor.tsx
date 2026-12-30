@@ -519,12 +519,12 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ initialArticle }) 
                   <div className="min-h-[420px] max-h-[620px] overflow-y-auto p-4 bg-white text-black">
                     <div
                       className="prose prose-sm font-sans"
-                      dangerouslySetInnerHTML={{ __html: parseMarkdownToHtml(bodyMd) || `<p class="text-win-dark italic text-center py-20 font-retro">Nội dung bài viết sẽ hiển thị trực quan tại đây...</p>` }}
+                      dangerouslySetInnerHTML={{ __html: parseMarkdownToHtml(bodyMd) || `<p class="text-win-darkest italic text-center py-20 font-retro">Nội dung bài viết sẽ hiển thị trực quan tại đây...</p>` }}
                     />
                   </div>
                 )}
 
-                <div className="flex flex-wrap justify-between gap-2 border-t border-win-dark bg-win-gray px-2 py-1 text-[10px] text-win-dark font-bold">
+                <div className="flex flex-wrap justify-between gap-2 border-t border-win-dark bg-win-gray px-2 py-1 text-[10px] text-win-darkest font-bold">
                   <span>{wordCount} từ</span>
                   <span>{readingMinutes} phút đọc</span>
                   <span>{bodyMd.length} ký tự</span>
@@ -582,7 +582,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ initialArticle }) 
             </div>
 
             {excerpt && (
-              <p className="text-xs text-win-dark italic border-l-2 border-win-dark pl-3 mb-6">
+              <p className="text-xs text-win-darkest italic border-l-2 border-win-dark pl-3 mb-6">
                 {excerpt}
               </p>
             )}
@@ -590,7 +590,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ initialArticle }) 
             {/* Khung nội dung parse Markdown */}
             <div 
               className="prose prose-sm font-sans"
-              dangerouslySetInnerHTML={{ __html: parseMarkdownToHtml(bodyMd) || `<p class="text-win-dark italic text-center py-20 font-retro">Nội dung bài viết sẽ hiển thị trực quan tại đây...</p>` }}
+              dangerouslySetInnerHTML={{ __html: parseMarkdownToHtml(bodyMd) || `<p class="text-win-darkest italic text-center py-20 font-retro">Nội dung bài viết sẽ hiển thị trực quan tại đây...</p>` }}
             />
           </div>
         </div>

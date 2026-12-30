@@ -42,7 +42,7 @@ const userProfile = await getCurrentUserProfile(supabase);
       <!-- Alert Box -->
       <div class="bg-white border-2 border-win-dark p-4 flex gap-4 items-start shadow-inner">
         <span class="text-3xl">🛡️</span>
-        <div class="space-y-1.5 text-win-dark">
+        <div class="space-y-1.5 text-win-darkest">
           <p class="font-bold text-black uppercase">
             CAM KẾT MINH BẠCH VÀ BẢO VỆ QUYỀN RIÊNG TƯ:
           </p>
@@ -64,7 +64,7 @@ const userProfile = await getCurrentUserProfile(supabase);
           <p>
             Dự án được xây dựng và duy trì bởi cá nhân <strong>nongtiensonpro</strong> với tư cách là một dự án phần mềm mã nguồn mở (MIT License), phi thương mại, không thu lợi nhuận.
           </p>
-          <ul class="list-disc pl-5 space-y-1 text-win-dark">
+          <ul class="list-disc pl-5 space-y-1 text-win-darkest">
             <li><strong>Chủ dự án / Người kiểm soát dữ liệu:</strong> Cá nhân <code>nongtiensonpro</code></li>
             <li><strong>Hòm thư liên hệ duy nhất:</strong> <a href="mailto:nongtiensonpro@gmail.com" class="text-link-blue underline font-bold">nongtiensonpro@gmail.com</a></li>
             <li><strong>Kho lưu trữ mã nguồn:</strong> <a href="https://github.com/nongtiensonpro/lovelyyellowcat" target="_blank" rel="noopener noreferrer" class="text-link-blue underline">github.com/nongtiensonpro/lovelyyellowcat</a></li>
@@ -83,22 +83,22 @@ const userProfile = await getCurrentUserProfile(supabase);
         </div>
         <div class="space-y-3">
           <div>
-            <strong class="text-vapor-purple">a. Dữ liệu cá nhân cơ bản:</strong>
-            <ul class="list-disc pl-5 space-y-1 mt-1 text-win-dark">
+            <strong class="text-purple-800">a. Dữ liệu cá nhân cơ bản:</strong>
+            <ul class="list-disc pl-5 space-y-1 mt-1 text-win-darkest">
               <li>Thông tin định danh qua Google OAuth: Địa chỉ email, Họ tên hiển thị, Đường dẫn ảnh đại diện Google.</li>
               <li>Thông tin hồ sơ tự cung cấp: Giới thiệu bản thân (Bio), Ảnh bìa (Banner), Đường dẫn mạng xã hội.</li>
               <li>Nội dung tương tác: Bình luận, lượt yêu thích tranh, tác phẩm tranh nghệ thuật gửi tham gia triển lãm.</li>
             </ul>
           </div>
           <div>
-            <strong class="text-vapor-purple">b. Dữ liệu hội thoại AI:</strong>
-            <p class="text-win-dark mt-1">
+            <strong class="text-purple-800">b. Dữ liệu hội thoại AI:</strong>
+            <p class="text-win-darkest mt-1">
               Lời nhắc nghệ thuật (prompts) và phản hồi từ hệ thống trợ lý AI. Toàn bộ nội dung này được mã hóa đầu-cuối (E2EE) trước khi gửi tới cơ sở dữ liệu.
             </p>
           </div>
           <div>
-            <strong class="text-vapor-purple">c. Dữ liệu kỹ thuật & vận hành:</strong>
-            <ul class="list-disc pl-5 space-y-1 mt-1 text-win-dark">
+            <strong class="text-purple-800">c. Dữ liệu kỹ thuật & vận hành:</strong>
+            <ul class="list-disc pl-5 space-y-1 mt-1 text-win-darkest">
               <li>Địa chỉ IP, thông số thiết bị cơ bản và hành vi trình duyệt phục vụ nhận diện bot qua Google reCAPTCHA.</li>
               <li>Dữ liệu đo lường hiệu năng hiển thị Web Vitals (không chứa thông tin định danh cá nhân - Non-PII).</li>
             </ul>
@@ -166,7 +166,7 @@ const userProfile = await getCurrentUserProfile(supabase);
           <p>
             Để vận hành hạ tầng ứng dụng web hiện đại, dữ liệu kỹ thuật và dữ liệu tài khoản được lưu trữ và xử lý thông qua các nhà cung cấp dịch vụ công nghệ tiêu chuẩn quốc tế:
           </p>
-          <ul class="list-disc pl-5 space-y-2 text-win-dark">
+          <ul class="list-disc pl-5 space-y-2 text-win-darkest">
             <li><strong>Supabase Inc. (Hoa Kỳ / Singapore):</strong> Cung cấp dịch vụ cơ sở dữ liệu đám mây PostgreSQL và xác thực người dùng. Dữ liệu AI lưu tại Supabase được mã hóa đầu-cuối, Supabase không thể đọc được nội dung gốc.</li>
             <li><strong>Cloudflare, Inc. (Toàn cầu / Việt Nam):</strong> Cung cấp mạng phân phối biên (CDN), tường lửa WAF và môi trường chạy Workers.</li>
             <li><strong>Cloudinary Ltd. (Hoa Kỳ):</strong> Lưu trữ và tối ưu hóa hình ảnh nghệ thuật công khai và avatar.</li>
@@ -190,7 +190,7 @@ const userProfile = await getCurrentUserProfile(supabase);
           <p>
             Chúng tôi tuân thủ nguyên tắc giới hạn thời gian lưu trữ theo quy định pháp luật:
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-win-dark">
+          <ul class="list-disc pl-5 space-y-1.5 text-win-darkest">
             <li><strong>Dữ liệu tài khoản & hồ sơ:</strong> Lưu trữ đến khi người dùng yêu cầu xóa tài khoản.</li>
             <li><strong>Lịch sử hội thoại AI:</strong> Lưu trữ <strong>tối đa 6 tháng</strong> kể từ ngày tạo, sau đó tự động xóa; hoặc bị xóa ngay khi người dùng chủ động xóa phiên / xóa tài khoản. Không áp dụng chính sách lưu trữ vĩnh viễn.</li>
             <li><strong>Tác phẩm tranh nghệ thuật:</strong> Lưu trữ trên triển lãm đến khi tác giả yêu cầu gỡ bỏ hoặc xóa tài khoản.</li>
@@ -212,22 +212,22 @@ const userProfile = await getCurrentUserProfile(supabase);
           <p>Theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, bạn có đầy đủ các quyền sau:</p>
           <div class="grid sm:grid-cols-2 gap-3">
             <div class="bg-black/5 p-2.5 border border-win-dark">
-              <strong class="text-vapor-purple">1. Quyền được biết:</strong> Được thông báo minh bạch về mọi hoạt động thu thập và xử lý dữ liệu của mình.
+              <strong class="text-purple-800">1. Quyền được biết:</strong> Được thông báo minh bạch về mọi hoạt động thu thập và xử lý dữ liệu của mình.
             </div>
             <div class="bg-black/5 p-2.5 border border-win-dark">
-              <strong class="text-vapor-purple">2. Quyền đồng ý / rút đồng ý:</strong> Quyết định cho phép hoặc rút lại sự đồng ý bất kỳ lúc nào qua cài đặt tài khoản.
+              <strong class="text-purple-800">2. Quyền đồng ý / rút đồng ý:</strong> Quyết định cho phép hoặc rút lại sự đồng ý bất kỳ lúc nào qua cài đặt tài khoản.
             </div>
             <div class="bg-black/5 p-2.5 border border-win-dark">
-              <strong class="text-vapor-purple">3. Quyền xem & chỉnh sửa:</strong> Tự do truy cập và cập nhật hồ sơ cá nhân trong trang cài đặt.
+              <strong class="text-purple-800">3. Quyền xem & chỉnh sửa:</strong> Tự do truy cập và cập nhật hồ sơ cá nhân trong trang cài đặt.
             </div>
             <div class="bg-black/5 p-2.5 border border-win-dark">
-              <strong class="text-vapor-purple">4. Quyền xuất dữ liệu:</strong> Tải về toàn bộ bản sao dữ liệu cá nhân của bạn dưới định dạng tiêu chuẩn (JSON).
+              <strong class="text-purple-800">4. Quyền xuất dữ liệu:</strong> Tải về toàn bộ bản sao dữ liệu cá nhân của bạn dưới định dạng tiêu chuẩn (JSON).
             </div>
             <div class="bg-black/5 p-2.5 border border-win-dark">
-              <strong class="text-vapor-purple">5. Quyền xóa dữ liệu (Đầy đủ):</strong> Yêu cầu hủy bỏ tài khoản và thanh lọc toàn bộ dữ liệu liên quan khỏi hệ thống.
+              <strong class="text-purple-800">5. Quyền xóa dữ liệu (Đầy đủ):</strong> Yêu cầu hủy bỏ tài khoản và thanh lọc toàn bộ dữ liệu liên quan khỏi hệ thống.
             </div>
             <div class="bg-black/5 p-2.5 border border-win-dark">
-              <strong class="text-vapor-purple">6. Quyền khiếu nại:</strong> Gửi thắc mắc, phản ánh về quyền riêng tư tới địa chỉ email của Ban Quản Trị.
+              <strong class="text-purple-800">6. Quyền khiếu nại:</strong> Gửi thắc mắc, phản ánh về quyền riêng tư tới địa chỉ email của Ban Quản Trị.
             </div>
           </div>
         </div>
@@ -240,13 +240,13 @@ const userProfile = await getCurrentUserProfile(supabase);
           <h2 class="font-bold text-sm uppercase text-black">
             Quy trình Xóa tài khoản đầy đủ & Xuất dữ liệu
           </h2>
-          <span class="ml-auto bg-vapor-purple text-white text-[9px] font-bold px-2 py-0.5 border border-black">ĐẦY ĐỦ · CASCADE</span>
+          <span class="ml-auto bg-vapor-purple text-black text-[9px] font-bold px-2 py-0.5 border border-black">ĐẦY ĐỦ · CASCADE</span>
         </div>
         <div class="space-y-3">
           <p>
             Khi bạn lựa chọn <strong>Xóa tài khoản vĩnh viễn</strong> trong trang chỉnh sửa hồ sơ (<a href="/profile/edit" class="text-link-blue underline font-bold">/profile/edit</a>), hệ thống triển khai quy trình bảo vệ đầy đủ:
           </p>
-          <ol class="list-decimal pl-5 space-y-1.5 text-win-dark">
+          <ol class="list-decimal pl-5 space-y-1.5 text-win-darkest">
             <li><strong>Xuất dữ liệu trước khi xóa (Data Export):</strong> Bạn có thể tải tệp trích xuất toàn bộ dữ liệu cá nhân (.json) trực tiếp ngay trong hộp thoại xác nhận hoặc qua <code>/api/account/export</code>.</li>
             <li><strong>Xác nhận chống thao tác nhầm:</strong> Bạn phải nhập chính xác cụm từ <code>XOA TAI KHOAN</code> để xác nhận ý chí tự nguyện xóa bỏ dữ liệu.</li>
             <li><strong>Thanh lọc vĩnh viễn (Hard-Delete Cascade):</strong> Ngay khi xác nhận, hệ thống xóa bỏ tầng bậc hoàn toàn: xóa tài khoản đăng nhập và hồ sơ trên Supabase (cascade toàn bộ tác phẩm, bình luận, lượt thích, huy hiệu, phiên AI đã mã hóa), gỡ bỏ hình ảnh trên Cloudinary CDN và thu hồi phiên đăng nhập.</li>
@@ -268,7 +268,7 @@ const userProfile = await getCurrentUserProfile(supabase);
           <p>
             Hệ thống Mèo Vàng AI hoạt động như một công cụ hỗ trợ sáng tác nghệ thuật kỹ thuật số. Người dùng có quyền lựa chọn sử dụng API Key hệ thống hoặc <strong>Tự cung cấp khóa API cá nhân (BYOK)</strong>:
           </p>
-          <div class="bg-vapor-yellow/20 p-3 border border-win-dark space-y-2 text-win-dark">
+          <div class="bg-vapor-yellow/20 p-3 border border-win-dark space-y-2 text-win-darkest">
             <p><strong>⚠️ Quy chế bắt buộc đối với tính năng BYOK:</strong></p>
             <ul class="list-disc pl-5 space-y-1">
               <li><strong>Trách nhiệm người dùng:</strong> Khi nhập API Key, khóa của bạn được gửi trực tiếp từ trình duyệt của bạn tới Google Gemini API. LovelyYellowCat <strong>không bao giờ lưu trữ khóa của bạn trên máy chủ</strong>.</li>
@@ -292,7 +292,7 @@ const userProfile = await getCurrentUserProfile(supabase);
           <p>
             Chúng tôi tuân thủ nguyên tắc <strong>chỉ nạp công nghệ theo dõi khi có sự đồng ý (Opt-In Consent)</strong>:
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-win-dark">
+          <ul class="list-disc pl-5 space-y-1.5 text-win-darkest">
             <li><strong>Cookie thiết yếu:</strong> Dùng để duy trì phiên đăng nhập bảo mật của bạn qua Supabase Auth.</li>
             <li><strong>Google reCAPTCHA:</strong> Chỉ nạp tại trang gửi tranh khi bạn đã đồng ý thông qua Consent Banner. Nếu từ chối, bạn vẫn có thể gửi bài thông qua cơ chế phòng thủ an toàn thay thế (honeypot / rate limit).</li>
             <li><strong>Telemetry Web Vitals:</strong> Đo lường tốc độ hiển thị trang và trải nghiệm người dùng, chỉ kích hoạt khi bạn đồng ý.</li>
@@ -331,7 +331,7 @@ const userProfile = await getCurrentUserProfile(supabase);
         <div class="inline-block bg-black text-vapor-green font-mono text-sm sm:text-base px-4 py-2 border-2 border-win-dark shadow-inner select-all">
           nongtiensonpro@gmail.com
         </div>
-        <p class="text-[10px] text-win-dark uppercase italic">
+        <p class="text-[10px] text-win-darkest uppercase italic">
           -- Phản hồi và hướng dẫn xử lý yêu cầu quyền dữ liệu trong tối đa 72 giờ làm việc --
         </p>
       </div>

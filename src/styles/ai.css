@@ -7,8 +7,6 @@
 .ai-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .ai-chatpane { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .ai-messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; background: radial-gradient(circle at 85% 0%, rgb(185 103 255 / 14%), transparent 40%), linear-gradient(rgb(1 205 254 / 6%) 1px, transparent 1px), linear-gradient(90deg, rgb(1 205 254 / 6%) 1px, transparent 1px), var(--color-cosmic-black); background-size: auto, 28px 28px, 28px 28px, auto; scrollbar-color: var(--color-vapor-purple) var(--color-cosmic-deep); }
-.ai-messages::-webkit-scrollbar { width: 8px; }
-.ai-messages::-webkit-scrollbar-thumb { background: var(--color-vapor-purple); border: 1px solid var(--color-cosmic-black); }
 .ai-msg { max-width: min(88%, 780px); user-select: text; }
 .ai-msg.is-model { background: var(--color-cosmic-deep); color: var(--color-text-primary); border-left: 3px solid var(--color-vapor-green); }
 .ai-msg.is-user { background: linear-gradient(135deg, var(--color-vapor-purple), var(--color-vapor-pink)); color: var(--color-win-titletext); }

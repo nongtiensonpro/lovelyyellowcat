@@ -1,5 +1,20 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.9.0] — 2026-12-30 — Accessibility contrast pass: chữ rõ trên nền sáng, giữ nguyên neon trên nền tối
+
+### Fixed — WCAG contrast (Background/foreground colors warning)
+- **Token màu**: `coffeeGreen` #006241 → **#004d33** (contrast 5.47 trên win-gray, 9.96 trên trắng) cho `.footer-status`; `sealRed` #a0101a → **#8f0d17** (5.16 trên win-gray) cho `.editorial-kicker`; `stickerRed` #e91d2a → **#d61522** (5.26 với chữ trắng cho seal/badge đỏ); `vaporBlueDark` #1084d0 → **#0b64a8** (6.17 với chữ trắng cho mọi titlebar/win95-header gradient, vẫn giữ sắc xanh).
+- **Nền tối/section**: `.home-masthead` thêm `background-color: cosmic-deep` để computed background đúng nền tối (hết cảnh báo chữ trắng trên xám fallback của `win95-container`); `.section-bar--olive` đổi nền sang `#5c5a14` (chữ trắng đạt 7.17, giữ tông olive).
+- **Thay chữ neon trên nền sáng bằng “ink” đậm cùng hệ màu** (giữ nguyên neon trên nền tối):
+  - `text-vapor-purple` → `text-purple-800` (4.79 trên win-gray, 8.72 trên trắng); `text-vapor-blue` trên nền sáng → `text-blue-800`; `text-vapor-green` trên nền sáng → `text-green-900`; `text-vapor-pink` trên nền trắng → `text-pink-800`; `text-win-dark` → `text-win-darkest` (5.7 trên win-gray).
+  - Áp dụng cho: `/gallery` (READY, empty state), lightbox (tiêu đề info), `/gallery/[id]`, `/artists`, `/terms`, `/privacy`, `/ai-disclosure`, `/ai-security`, `/report`, `/favorites`, `/login`, `/bookmarks`, `/profile/[userId]`, `/articles/[slug]`, `/articles`, components `AiChatStation`, `AiChatWindow`, `RealtimeComments`, `SearchModal`, `NotificationCenter`, `NotificationBell`, `SystemPalette`, `FavoriteButton`, `ReactionBar`, `GalleryGrid`, `GalleryLightbox`, `GameDock`, `ConsentBanner`, `MobileTabBar`, `LazyImage`, `ProfileEditor`, `ArticleEditor`, `SubmissionWizard`, `CloudinaryUpload`, `ErrorBoundary`, `RetroWindow`.
+- **Gradient titlebar**: đổi các gradient `from-vapor-purple to-vapor-pink/blue` (chữ trắng chỉ đạt 3.26/1.88) → `from-sticker-purple via-win-titlebar to-vapor-blue-dark` (trắng ≥ 6.17); header thông báo `from-vapor-orange to-vapor-pink` chuyển sang chữ đen (8.5+); card “Nhịp quét” ở `/status` chuyển sang nền tím–xanh đậm chữ trắng.
+- **Card mini game / AI / topics**: tiêu đề game `text-purple-800`; icon step AI có `color: vapor-yellow`; nút HUD/scroll vẫn giữ màu neon trên nền tối.
+
+### Verification
+- Quét contrast tự động (computed style + alpha blend + OKLCH→sRGB) trên 16 trang public + AI station (chat/settings/topics) + lightbox + article + profile: **0 lỗi contrast nền đặc** (còn lại chỉ là nút disabled – WCAG miễn trừ).
+- 8 gate local đều EXIT 0; test 46 file / 385 test; CSS 225.666 / 226.000 B, JS 678.939 / 680.000 B.
+
 ## [6.8.0] — 2026-12-30 — Arcade v7: 2 mini game rõ ràng, tối ưu mobile
 
 ### Changed
