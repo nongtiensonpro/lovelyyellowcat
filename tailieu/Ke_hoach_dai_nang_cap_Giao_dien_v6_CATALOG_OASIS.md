@@ -1024,3 +1024,8 @@ AdminLayout
 - aiStreamCore: thêm isOverloadError/isQuotaError/isAuthErrorStatus/isRetryableModelFailure/orderModelsByCooldown/modelFailureReply.
 - AiChatStation: không retry cùng model với 400/401/403/404/429/503; cooldown 5 phút cho model 503/429; dừng ngay khi lỗi auth/location; thông báo 503/429 rõ ràng; auto order ưu tiên Flash-Lite ổn định (3.5-flash-lite → 3.1-flash-lite → 3-flash-preview → 3.8-flash...).
 - chat.ts (server): nhận diện 503 và trả lời thân thiện. Tests: 46 file / 385 test; JS 679.880/680.000 B.
+
+### 2026-12-30 — Cyber Cat AI v7: tinh gọn, full không gian, streaming mượt
+- Thiết kế lại AiChatStation + thêm src/styles/ai.css: layout 2 cột full chiều ngang, chiều cao clamp(540px, 100dvh-300px, 940px), sidebar gọn, bubble terminal, composer sát đáy, tab full height; ai.astro thay hero/callout bằng topbar + 1 dòng thông báo.
+- Fix streaming: gom SSE chunk mỗi 33ms + flush trước khi chốt; bỏ scrollIntoView smooth (gây cuộn cả trang), cuộn riêng vùng chat bằng scrollTop, auto-follow khi gần đáy + nút ↓ Tin mới nhất; memo MarkdownLines tránh parse lại tin cũ.
+- Kiểm local 1440×900 & 390×844: không tràn ngang, station 1373×600 đáy 875/900; gate 8/8 EXIT 0; JS 678.672/680.000 B, CSS 225.028/226.000 B, 46 file / 385 test.

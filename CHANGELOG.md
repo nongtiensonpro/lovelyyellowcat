@@ -1,5 +1,25 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.6.0] — 2026-12-30 — Cyber Cat AI v7: tinh gọn, full không gian, streaming mượt
+
+### Changed
+- **Thiết kế lại toàn bộ trạm AI (`AiChatStation.tsx` + `src/styles/ai.css`)**:
+  - Bỏ ASCII banner cồng kềnh, active persona card trùng lặp và các khối thừa; bố cục 2 cột (sidebar 264px + chat flex) chiếm trọn chiều ngang, chiều cao `clamp(540px, calc(100dvh - 300px), 940px)` để vừa khung hình 1440×900 (đo thực tế: station 1373×600, đáy 875 < 900).
+  - Sidebar gọn: danh sách phiên co giãn lấp đầy chiều cao, 4 nhân cách dạng lưới 2 cột (mobile 4 cột), footer trạng thái Key/Model/Tin nhắn.
+  - Header chat hiển thị nhân cách + mô tả + số tin nhắn + trạng thái E2EE; message bubble nền tối kiểu terminal (model: cosmic + viền xanh; user: gradient tím–hồng), Markdown gõ mượt, details model gọn lại.
+  - Chip gợi ý + composer gộp sát đáy; status bar gọn 1 dòng; nút **↓ Tin mới nhất** khi người dùng cuộn lên.
+  - Tab Cấu hình & Gợi ý dùng `.ai-panel-scroll` lấp đầy chiều cao thay vì hộp cứng 550px.
+- **`src/pages/ai.astro`**: thay hero lớn + intro callout + 2 thanh thông báo bằng topbar terminal 1 hàng (tiêu đề + badge E2EE/Gemini + link nhanh) và 1 dòng thông báo AI/riêng tư gọn.
+
+### Fixed — streaming giật cục & tự cuộn trang
+- **Gom chunk SSE theo nhịp 33ms** (`STREAM_FLUSH_MS`) thay vì `setSessions` cho từng token; flush nốt phần còn lại trước khi chốt kết quả; reset timer khi đổi model (áp dụng cho cả gửi mới và viết tiếp).
+- **Bỏ `scrollIntoView({ behavior: "smooth" })`** gây cuộn cả trang: chuyển sang cuộn riêng vùng `.ai-messages` bằng `scrollTop = scrollHeight`, chỉ tự bám đáy khi người dùng đang ở gần đáy (ngưỡng 72px), có nút nhảy xuống cuối và reset khi đổi phiên.
+- **`<MarkdownLines>` memo hóa** bằng `React.memo`: các tin nhắn cũ không bị parse markdown lại mỗi lần chunk mới.
+
+### Budget / Tests
+- JS 678.672 / 680.000 B, CSS 225.028 / 226.000 B, bundle 40 / 40, hydration 0 / 2 / 14, test 46 file / 385 test.
+- Kiểm local 1440×900 & 390×844: không tràn ngang (1440/1440, 390/390), không lỗi console; kiểm bubble bằng dữ liệu mẫu.
+
 ## [6.5.1] — 2026-12-29 — Xử lý lỗi 503 UNAVAILABLE (model quá tải phía Google)
 
 ### Fixed

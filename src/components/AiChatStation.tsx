@@ -78,6 +78,7 @@ export interface ChatSession {
 const STORAGE_KEY = "vapor_ai_chat_sessions_v2"; // legacy, chỉ dùng để migrate 1 lần rồi xóa
 const API_KEY_STORAGE = "user_gemini_api_key";
 const modelCooldownUntil: Record<string, number> = {};
+const STREAM_FLUSH_MS = 33;
 // Phát âm thanh retro 8-bit đơn giản qua Web Audio API
 function playRetroBeep(freq = 440, type: OscillatorType = "sine", duration = 0.08) {
   try {
@@ -101,6 +102,16 @@ function playRetroBeep(freq = 440, type: OscillatorType = "sine", duration = 0.0
     // Ignore audio errors if blocked by browser policy
   }
 }
+
+const MarkdownLines = React.memo(function MarkdownLines({ text }: { text: string }) {
+  return (
+    <div className="ai-msg-text">
+      {text.split("\n").map((line, i) => (
+        <p key={i} className={line.trim() === "" ? "ai-blank" : undefined} dangerouslySetInnerHTML={{ __html: formatAiMarkdown(line) }} />
+      ))}
+    </div>
+  );
+});
 
 // Hàm gọi trực tiếp có streaming — hiển thị gõ dần cho BYOK
 async function executeClientDirectChatStream(
@@ -380,7 +391,9 @@ const AiChatStationInner: React.FC = () => {
   const [recoveryKey, setRecoveryKey] = useState("");
   const [isE2EELoading, setIsE2ELoading] = useState(false);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatScrollRef = useRef<HTMLDivElement>(null);
+  const autoFollowRef = useRef(true);
+  const [showJump, setShowJump] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const isSendingRef = useRef(false);
 
@@ -729,13 +742,34 @@ const AiChatStationInner: React.FC = () => {
 
   const currentSession = sessions.find(s => s.id === activeSessionId) || sessions[0];
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  const scrollChatToBottom = (force = false) => {
+    const el = chatScrollRef.current;
+    if (!el || (!force && !autoFollowRef.current)) return;
+    el.scrollTop = el.scrollHeight;
+    autoFollowRef.current = true;
+    setShowJump(false);
+  };
+
+  const handleChatScroll = () => {
+    const el = chatScrollRef.current;
+    if (!el) return;
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < 72;
+    autoFollowRef.current = near;
+    setShowJump(!near);
   };
 
   useEffect(() => {
-    scrollToBottom();
+    if (!autoFollowRef.current) return;
+    const el = chatScrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [currentSession?.messages, isTyping]);
+
+  useEffect(() => {
+    autoFollowRef.current = true;
+    setShowJump(false);
+    const el = chatScrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [activeSessionId]);
 
   // Lưu Custom API Key khi người dùng muốn tự đổi (Bảo vệ BYOK - Luật 134/2025)
   const handleSaveCustomApiKey = (keyToSave: string) => {
@@ -921,12 +955,18 @@ const AiChatStationInner: React.FC = () => {
         };
         setSessions(prev => prev.map(s => s.id === session.id ? { ...s, messages: [...updatedMessages, placeholderMsg], updatedAt: Date.now() } : s));
         let fullText = "";
+        let flushTimer = 0;
+        const flushStream = () => {
+          if (flushTimer) { window.clearTimeout(flushTimer); flushTimer = 0; }
+          setSessions(prev => prev.map(s => s.id === session.id ? { ...s, messages: s.messages.map(m => m.id === placeholderId ? { ...m, content: fullText, modelName: streamModel } : m) } : s));
+        };
         const onChunk = (text: string, model: string) => {
           fullText += text;
           streamModel = model;
-          setSessions(prev => prev.map(s => s.id === session.id ? { ...s, messages: s.messages.map(m => m.id === placeholderId ? { ...m, content: fullText, modelName: streamModel } : m) } : s));
+          if (!flushTimer) flushTimer = window.setTimeout(flushStream, STREAM_FLUSH_MS);
         };
         const onModelStart = (model: string) => {
+          if (flushTimer) { window.clearTimeout(flushTimer); flushTimer = 0; }
           // Một retry phải thay thế partial cũ, nếu không người dùng sẽ thấy
           // đoạn đầu bị lặp khi model gửi lại từ đầu.
           fullText = "";
@@ -946,6 +986,7 @@ const AiChatStationInner: React.FC = () => {
           onModelStart,
           autoModelOrder,
         );
+        if (flushTimer) flushStream();
         if (result.success) {
           const modelStats: ModelStats = {
             model: result.model,
@@ -1051,14 +1092,20 @@ const AiChatStationInner: React.FC = () => {
     ];
     let appendedText = "";
     let streamModel = partialMessage.modelStats.model;
-    const onChunk = (text: string, model: string) => {
-      appendedText += text;
-      streamModel = model;
+    let flushTimer = 0;
+    const flushStream = () => {
+      if (flushTimer) { window.clearTimeout(flushTimer); flushTimer = 0; }
       setSessions(prev => prev.map(s => s.id === session.id
         ? { ...s, messages: s.messages.map(m => m.id === messageId ? { ...m, content: baseContent + appendedText, modelName: streamModel } : m) }
         : s));
     };
+    const onChunk = (text: string, model: string) => {
+      appendedText += text;
+      streamModel = model;
+      if (!flushTimer) flushTimer = window.setTimeout(flushStream, STREAM_FLUSH_MS);
+    };
     const onModelStart = (model: string) => {
+      if (flushTimer) { window.clearTimeout(flushTimer); flushTimer = 0; }
       appendedText = "";
       streamModel = model;
       setSessions(prev => prev.map(s => s.id === session.id
@@ -1078,6 +1125,7 @@ const AiChatStationInner: React.FC = () => {
         onModelStart,
         autoModelOrder,
       );
+      if (flushTimer) flushStream();
       if (result.success) {
         const modelStats: ModelStats = {
           model: result.model,
@@ -1250,14 +1298,10 @@ const AiChatStationInner: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
-  // Định dạng markdown đơn giản
-  // Phase 6: markdown qua module an toàn — escape HTML trước (chống XSS từ model output)
-  const formatMarkdown = formatAiMarkdown;
-
   const activePersonaObj = findPersona(currentSession?.persona || selectedPersonaId);
 
   return (
-    <div className="font-retro text-black select-none max-w-7xl mx-auto my-4 space-y-4">
+    <div className="ai-station-wrap font-retro text-black select-none">
 
       {/* ===== E2EE Passphrase Modal — BẮT BUỘC ===== */}
       {showPassphraseModal && (
@@ -1441,338 +1485,143 @@ const AiChatStationInner: React.FC = () => {
         </div>
       )}
 
-      {/* 3D Main Workstation Window */}
-      <div className="win95-container bg-win-gray shadow-2xl flex flex-col min-h-[680px]">
-        {/* Main Title bar */}
-        <div className="win95-header py-1.5 px-3 bg-gradient-to-r from-win-titlebar via-sticker-purple to-vapor-blue-dark text-white flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <span className="text-base">🐱</span>
-            <span className="font-bold text-xs sm:text-sm tracking-wider uppercase">
-              CYBER_CAT_AI.EXE // TRẠM TRÍ TUỆ NHÂN TẠO 1995-2026
-            </span>
+      {/* Workstation v7 (tinh gọn, full chiều ngang) */}
+      <div className="ai-station win95-container">
+        <div className="win95-header flex items-center justify-between gap-2 px-2.5 py-1 bg-gradient-to-r from-win-titlebar via-sticker-purple to-vapor-blue-dark text-white">
+          <div className="flex items-center gap-2 min-w-0">
+            <span aria-hidden="true">🐱</span>
+            <span className="font-retro font-bold text-xs tracking-wider whitespace-nowrap">CYBER_CAT_AI.EXE</span>
+            <span className="hidden sm:inline font-mono text-[10px] opacity-80 truncate">NEURAL TERMINAL // 1995-2026</span>
           </div>
-          <div className="flex items-center gap-1.5 text-[10px] font-mono">
-            {userCustomApiKey || systemApiKey ? (
-              <span className="bg-vapor-yellow text-black px-2 py-0.5 font-bold border border-black shadow-xs">
-                {userCustomApiKey ? "🔑 BYOK TRỰC TIẾP" : "🔑 KEY HỆ THỐNG TRỰC TIẾP"}
-              </span>
-            ) : (
-              <span className="bg-red-600 text-white px-2 py-0.5 font-bold border border-black shadow-xs">
-                🔐 CẦN NHẬP KEY
-              </span>
-            )}
+          <div className="flex items-center gap-1 shrink-0">
+            <span className={"font-mono text-[9px] font-bold px-1.5 py-0.5 border border-black whitespace-nowrap " + (isTyping ? "bg-vapor-pink text-black animate-pulse" : "bg-vapor-green text-black")}>{isTyping ? "● STREAMING" : "● READY"}</span>
+            <span className={"font-mono text-[9px] font-bold px-1.5 py-0.5 border border-black whitespace-nowrap " + (userCustomApiKey || systemApiKey ? "bg-vapor-yellow text-black" : "bg-red-600 text-white")}>{userCustomApiKey ? "BYOK" : systemApiKey ? "SYSTEM KEY" : "NO KEY"}</span>
           </div>
         </div>
 
-        {/* Top Menubar Strip */}
-        <div className="win95-menubar justify-between bg-win-gray px-3 py-1 text-xs border-b border-win-dark flex-wrap gap-2">
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setActiveTab("chat")}
-              className={`font-bold hover:underline ${activeTab === 'chat' ? 'text-vapor-purple underline font-black' : 'text-black'}`}
-            >
-              💬 Phòng Hội Thoại
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("topics")}
-              className={`font-bold hover:underline ${activeTab === 'topics' ? 'text-vapor-purple underline font-black' : 'text-black'}`}
-            >
-              📚 Kho Đề Tài Gợi Ý
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("settings")}
-              className={`font-bold hover:underline ${activeTab === 'settings' ? 'text-vapor-purple underline font-black' : 'text-black'}`}
-            >
-              ⚙️ Cấu Hình & Model
-            </button>
+        <div className="flex flex-wrap items-center justify-between gap-1.5 px-2 py-1 bg-win-gray border-b border-win-dark">
+          <div className="flex flex-wrap items-center gap-1 min-w-0" role="tablist" aria-label="Chức năng trạm AI">
+            <button type="button" role="tab" aria-selected={activeTab === "chat"} onClick={() => setActiveTab("chat")} className={"font-retro font-bold text-[11px] px-2 py-1 min-h-[28px] border cursor-pointer " + (activeTab === "chat" ? "bg-cosmic-black text-vapor-yellow border-win-darkest" : "bg-transparent text-black border-transparent hover:bg-win-light")}>💬 Trò chuyện</button>
+            <button type="button" role="tab" aria-selected={activeTab === "topics"} onClick={() => setActiveTab("topics")} className={"font-retro font-bold text-[11px] px-2 py-1 min-h-[28px] border cursor-pointer " + (activeTab === "topics" ? "bg-cosmic-black text-vapor-yellow border-win-darkest" : "bg-transparent text-black border-transparent hover:bg-win-light")}>✨ Gợi ý</button>
+            <button type="button" role="tab" aria-selected={activeTab === "settings"} onClick={() => setActiveTab("settings")} className={"font-retro font-bold text-[11px] px-2 py-1 min-h-[28px] border cursor-pointer " + (activeTab === "settings" ? "bg-cosmic-black text-vapor-yellow border-win-darkest" : "bg-transparent text-black border-transparent hover:bg-win-light")}>⚙ Cấu hình</button>
           </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Quick Model Selector on Menubar */}
-            <div className="flex items-center gap-1 bg-white px-1.5 py-0.5 border border-win-dark shadow-inner">
-              <span className="text-[10px] font-bold text-win-darkest font-mono">⚡ MODEL:</span>
-              <select
-                value={selectedModel}
-                onChange={(e) => setSelectedModel(e.target.value)}
-                className="bg-transparent border-none outline-none font-mono text-[10px] text-black font-bold cursor-pointer max-w-[140px] sm:max-w-[210px] truncate"
-              >
-                {modelOptions.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
+          <div className="flex flex-wrap items-center gap-1 min-w-0">
+            <label className="flex items-center gap-1 bg-white border border-win-dark px-1 py-0.5 min-h-[26px] max-w-[180px] sm:max-w-[230px]">
+              <span className="hidden sm:inline font-mono text-[9px] font-bold text-win-darkest">MODEL</span>
+              <select value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} aria-label="Chọn model AI" className="bg-transparent border-none outline-none font-mono text-[10px] font-bold text-black max-w-[130px] sm:max-w-[170px] truncate">
+                {modelOptions.map((m) => (<option key={m.id} value={m.id}>{m.name}</option>))}
               </select>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setSoundEnabled(!soundEnabled)}
-              className="win95-btn py-0.5 px-2 text-[10px] font-mono flex items-center gap-1"
-              title="Bật/Tắt âm thanh hiệu ứng retro"
-            >
-              <span>{soundEnabled ? "🔊 Âm Thanh: BẬT" : "🔇 Âm Thanh: TẮT"}</span>
-            </button>
+            </label>
+            <button type="button" onClick={() => setSoundEnabled(!soundEnabled)} className="win95-btn py-0.5 px-2 text-[10px] font-mono" title={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"} aria-label={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"}>{soundEnabled ? "🔊" : "🔇"}</button>
             {isUnlocked ? (
-              <button type="button" onClick={handleLock} className="win95-btn py-0.5 px-2 text-[10px] font-mono bg-red-100 text-red-700" title="Khóa phiên, xóa khóa khỏi RAM">
-                🔒 Khóa
-              </button>
+              <button type="button" onClick={handleLock} className="win95-btn py-0.5 px-2 text-[10px] font-mono bg-red-100 text-red-700" title="Khóa phiên, xóa khóa khỏi RAM">🔒 Khóa</button>
             ) : (
-              <button type="button" onClick={() => setShowPassphraseModal(true)} className="win95-btn py-0.5 px-2 text-[10px] font-mono bg-vapor-yellow" title="Mở khóa E2EE">
-                🔓 Mở khóa
-              </button>
+              <button type="button" onClick={() => setShowPassphraseModal(true)} className="win95-btn py-0.5 px-2 text-[10px] font-mono bg-vapor-yellow" title="Mở khóa E2EE">🔓 Mở khóa</button>
             )}
-            <button
-              type="button"
-              onClick={() => handleExportChat("txt")}
-              className="win95-btn py-0.5 px-2 text-[10px] font-mono flex items-center gap-1"
-              title="Xuất nhật ký trò chuyện"
-            >
-              <span>💾 Xuất File</span>
-            </button>
+            <button type="button" onClick={() => handleExportChat("txt")} className="win95-btn py-0.5 px-2 text-[10px] font-mono" title="Xuất nhật ký trò chuyện (.txt)">⤓ Xuất</button>
           </div>
         </div>
 
-        {/* Body Workspace Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 flex-1 bg-web-gray-mid">
-          {/* LEFT SIDEBAR PANEL (4 cols on desktop) */}
-          <div className="lg:col-span-4 border-r border-win-dark p-3 space-y-4 bg-win-gray flex flex-col justify-between">
-            <div className="space-y-4">
-              {/* Session Controls */}
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-win-darkest">
-                    🗂️ CÁC PHIÊN HỘI THOẠI
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => createNewSession(selectedPersonaId)}
-                    className="win95-btn py-1 px-2 text-[10px] font-bold text-vapor-purple bg-vapor-yellow/30 flex items-center gap-1"
-                    style={{ minHeight: "24px" }}
-                  >
-                    <span>+ Cuộc Trò Chuyện Mới</span>
-                  </button>
-                </div>
-
-                {/* Session List */}
-                <div className="win95-sunken bg-white p-1 max-h-44 overflow-y-auto space-y-1">
-                  {sessions.map(s => {
-                    const pObj = PERSONAS.find(p => p.id === s.persona) || PERSONAS[0];
-                    const isActive = s.id === (currentSession?.id || activeSessionId);
-                    return (
-                      <div
-                        key={s.id}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Mở phiên chat ${pObj.name || ""}`}
-                        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveSessionId(s.id); } }}
-                        onClick={() => {
-                          setActiveSessionId(s.id);
-                          setSelectedPersonaId(s.persona || "cybercat");
-                          setActiveTab("chat");
-                        }}
-                        className={`p-1.5 flex justify-between items-center text-xs cursor-pointer border ${
-                          isActive
-                            ? "bg-win-titlebar text-white font-bold border-black"
-                            : "hover:bg-win-light text-black border-transparent"
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                          <span>{pObj.icon}</span>
-                          <span className="truncate text-[11px]">{s.title}</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={(e) => handleDeleteSession(s.id, e)}
-                          className={`px-1 py-0 text-[10px] font-mono hover:bg-red-700 hover:text-white ${
-                            isActive ? "text-white" : "text-win-dark"
-                          }`}
-                          title="Xóa phiên này"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
+        <div className="ai-workspace">
+          <aside className="ai-sidebar" aria-label="Phiên trò chuyện và nhân cách AI">
+            <div className="flex flex-col min-h-0 flex-1">
+              <div className="flex justify-between items-center gap-1.5 mb-1">
+                <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-win-darkest">Phiên trò chuyện</span>
+                <button type="button" onClick={() => createNewSession(selectedPersonaId)} className="win95-btn px-2 py-0.5 text-[10px] font-bold text-vapor-purple" title="Tạo cuộc trò chuyện mới">+ Mới</button>
               </div>
-
-              {/* Persona Selector Strip */}
-              <div className="space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-win-darkest block">
-                  🎭 CHỌN NHÂN CÁCH AI
-                </span>
-                <div className="grid grid-cols-2 gap-2">
-                  {PERSONAS.map(p => {
-                    const isSelected = p.id === (currentSession?.persona || selectedPersonaId);
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => handleSwitchPersona(p.id)}
-                        className={`win95-btn p-2 text-left flex flex-col gap-1 ${
-                          isSelected ? "win95-sunken bg-vapor-pink/20 font-bold border-2 border-black" : "bg-win-gray"
-                        }`}
-                        style={{ minHeight: "68px" }}
-                      >
-                        <div className="flex items-center gap-1 text-xs">
-                          <span>{p.icon}</span>
-                          <span className="font-bold text-[11px] truncate">{p.name}</span>
-                        </div>
-                        <span className="text-[10px] text-win-darkest leading-tight line-clamp-2">
-                          {p.role}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Active Persona Banner Card */}
-              <div className="win95-sunken bg-white p-3 space-y-2 border border-win-dark">
-                <div className="flex items-center gap-2">
-                  <div className={`w-8 h-8 rounded-sm bg-gradient-to-br ${activePersonaObj.avatarBg} border border-black flex items-center justify-center text-base shrink-0 shadow-sm`}>
-                    {activePersonaObj.icon}
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-xs leading-none">{activePersonaObj.name}</h4>
-                    <span className="text-[10px] font-mono text-win-dark">{activePersonaObj.role}</span>
-                  </div>
-                </div>
-                <p className="text-[10px] text-win-darkest font-body leading-relaxed">
-                  {activePersonaObj.desc}
-                </p>
+              <div className="ai-sessions win95-sunken bg-white p-0.5">
+                {sessions.map(s => {
+                  const pObj = PERSONAS.find(p => p.id === s.persona) || PERSONAS[0];
+                  const isActive = s.id === (currentSession?.id || activeSessionId);
+                  return (
+                    <div key={s.id} role="button" tabIndex={0} aria-label={"Mở phiên chat " + (pObj.name || "")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveSessionId(s.id); } }} onClick={() => { setActiveSessionId(s.id); setSelectedPersonaId(s.persona || "cybercat"); setActiveTab("chat"); }} className={"flex justify-between items-center gap-1 w-full text-left px-1.5 py-1 border cursor-pointer font-retro text-[11px] " + (isActive ? "bg-win-titlebar text-white font-bold border-black" : "hover:bg-win-light text-black border-transparent")}>
+                      <span className="truncate">{pObj.icon} {s.title}</span>
+                      <button type="button" onClick={(e) => handleDeleteSession(s.id, e)} className="font-mono text-[11px] px-0.5 opacity-70 hover:opacity-100 hover:text-red-600 cursor-pointer bg-transparent border-none" title="Xóa phiên này" aria-label="Xóa phiên này">✕</button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-
-            {/* Connection Status Box */}
-            <div className="p-2 bg-win-gray border border-win-dark text-[10px] font-mono space-y-1">
-              <div className="flex justify-between items-center">
-                <span>Nguồn API Key:</span>
-                <span className={`font-bold px-1 py-0.2 ${userCustomApiKey ? 'bg-vapor-yellow text-black' : 'bg-red-600 text-white'}`}>
-                  {userCustomApiKey ? '🔑 BYOK trực tiếp' : systemApiKey ? '🔑 Key hệ thống trực tiếp' : '🔐 Cần nhập Key'}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>Model đang chọn:</span>
-                <span className="font-bold text-vapor-purple truncate max-w-[130px]">
-                  {selectedModel === 'auto' ? 'Auto-Fallback' : selectedModel}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>Số tin nhắn:</span>
-                <span className="font-bold">{currentSession?.messages.length || 0}</span>
+            <div>
+              <div className="flex justify-between items-center gap-1.5 mb-1"><span className="font-mono text-[9px] font-bold uppercase tracking-wider text-win-darkest">Nhân cách AI</span></div>
+              <div className="grid grid-cols-4 lg:grid-cols-2 gap-1">
+                {PERSONAS.map(p => {
+                  const isSelected = p.id === (currentSession?.persona || selectedPersonaId);
+                  return (
+                    <button key={p.id} type="button" onClick={() => handleSwitchPersona(p.id)} className={"flex flex-col items-start text-left gap-0.5 px-1.5 py-1 min-h-[44px] border cursor-pointer font-retro " + (isSelected ? "bg-vapor-pink text-black border-black font-bold" : "bg-win-gray border-win-dark hover:bg-win-light")} title={p.name + " — " + p.role}>
+                      <span className="font-retro font-bold text-[10px] leading-tight">{p.icon} {p.name}</span>
+                      <span className="hidden sm:block font-mono text-[8px] opacity-70 truncate w-full">{p.role}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-            {currentSession?.isLocalOnly && (
-              <div className="mt-2 p-2 border border-red-500 bg-red-100 text-[10px] leading-relaxed font-bold text-red-800">
-                ⚠️ Supabase đang tạm thời không khả dụng. Phiên này chỉ lưu trong tab hiện tại và sẽ không đồng bộ sau khi tải lại.
-              </div>
-            )}
-          </div>
+            <div className="border border-win-dark bg-white/40 p-1.5 grid gap-1 font-mono text-[10px]">
+              <div className="flex justify-between gap-1.5"><span>Key:</span><strong className="truncate">{userCustomApiKey ? "BYOK trực tiếp" : systemApiKey ? "Key hệ thống" : "Chưa có key"}</strong></div>
+              <div className="flex justify-between gap-1.5"><span>Model:</span><strong className="truncate">{selectedModel === "auto" ? "Auto-Fallback" : selectedModel}</strong></div>
+              <div className="flex justify-between gap-1.5"><span>Tin nhắn:</span><strong className="truncate">{currentSession?.messages.length || 0}</strong></div>
+              {currentSession?.isLocalOnly && <p className="text-[9px] font-bold text-red-700 leading-tight">⚠ Supabase tạm lỗi — phiên chỉ lưu trong tab này.</p>}
+            </div>
+          </aside>
 
-          {/* RIGHT CHAT / CONTENT AREA (8 cols on desktop) */}
-          <div className="lg:col-span-8 p-3 flex flex-col justify-between bg-win-gray min-h-[550px]">
-            {/* TAB: Trò Chuyện (Chat) */}
+          <section className="ai-main">
             {activeTab === "chat" && (
-              <>
-                {/* Scrollable Message Box */}
-                <div className="win95-sunken bg-white p-3.5 space-y-4 overflow-y-auto h-[440px] border-2 border-win-dark">
-                  {/* Cyber ASCII Welcome Banner */}
-                  <div className="text-center py-2 border-b border-win-light text-[10px] font-mono text-win-dark leading-tight select-none">
-                    <pre className="text-vapor-purple font-bold">
-{`████████╗██████╗  █████╗ ███╗   ███╗     █████╗ ██╗
-╚══██╔══╝██╔══██╗██╔══██╗████╗ ████║    ██╔══██╗██║
-   ██║   ██████╔╝███████║██╔████╔██║    ███████║██║
-   ██║   ██╔══██╗██╔══██║██║╚██╔╝██║    ██╔══██║██║
-   ██║   ██║  ██║██║  ██║██║ ╚═╝ ██║    ██║  ██║██║`}
-                    </pre>
-                    <p className="mt-1 text-text-muted">
-                      // TRẠM AI MÈO VÀNG VAPORWAVE // GOOGLE AI STUDIO ENGINE //
-                    </p>
+              <div className="ai-chatpane">
+                <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-cosmic-black text-text-primary border-b border-win-dark">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className={"w-8 h-8 flex-none flex items-center justify-center border border-black text-[15px] shadow-sm bg-gradient-to-br " + activePersonaObj.avatarBg} aria-hidden="true">{activePersonaObj.icon}</span>
+                    <div className="min-w-0">
+                      <p className="m-0 font-retro font-bold text-[11px] text-vapor-yellow truncate">{activePersonaObj.name} <span className="font-mono text-[9px] text-vapor-blue">// {activePersonaObj.role}</span></p>
+                      <p className="m-0 hidden sm:block font-body text-[10px] text-text-secondary leading-tight truncate">{activePersonaObj.desc}</p>
+                    </div>
                   </div>
-
+                  <div className="flex flex-col items-end gap-0.5 font-mono text-[9px] text-vapor-green whitespace-nowrap shrink-0">
+                    <span>{currentSession?.messages.length || 0} tin nhắn</span>
+                    <span>{isUnlocked ? "🔐 E2EE" : "🔒 Đang khóa"}</span>
+                  </div>
+                </div>
+                <div ref={chatScrollRef} onScroll={handleChatScroll} className="ai-messages p-3">
                   {isUnlocked && !userCustomApiKey && !systemApiKey && (
-                    <div className={`p-3 border-2 ${keyRequiredNotice ? "border-red-600 bg-red-100" : "border-vapor-purple bg-vapor-yellow/60"} text-center space-y-2`}>
-                      <p className="font-bold text-xs">🔑 Chế độ BYOK bắt buộc</p>
-                      <p className="text-[11px] leading-relaxed">
-                        Chưa có key khả dụng. Nhập API Key Gemini trong tab <strong>CÀI ĐẶT</strong> để trình duyệt gọi thẳng Google.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => { setActiveTab("settings"); setKeyRequiredNotice(false); }}
-                        className="win95-btn px-3 py-1.5 bg-vapor-purple text-white font-bold text-xs"
-                      >
-                        🔐 NHẬP API KEY
-                      </button>
+                    <div className={"ai-locked " + (keyRequiredNotice ? "is-alert" : "")}>
+                      <p className="font-bold text-xs">🔑 Chưa có API key</p>
+                      <p className="text-[11px] leading-relaxed">Nhập API Key Gemini trong tab <strong>Cấu hình</strong> để trình duyệt gọi thẳng Google.</p>
+                      <button type="button" onClick={() => { setActiveTab("settings"); setKeyRequiredNotice(false); }} className="win95-btn px-3 py-1.5 bg-vapor-yellow text-black font-bold text-xs">Nhập key</button>
                     </div>
                   )}
-
-                  {/* E2EE Locked Placeholder */}
                   {!isUnlocked ? (
-                    <div className="text-center py-16 space-y-3">
-                      <p className="text-4xl">🔐</p>
+                    <div className="ai-locked flex flex-col items-center gap-2">
+                      <p className="text-3xl" aria-hidden="true">🔐</p>
                       <p className="font-bold text-sm">Phiên đang khóa — E2EE bắt buộc</p>
-                      <p className="text-xs text-win-dark max-w-md mx-auto">Lịch sử mã hóa AES-GCM 256, lưu tối đa 6 tháng; chỉ bạn giải mã được (/terms, /privacy).</p>
-                      <button type="button" onClick={() => setShowPassphraseModal(true)} className="win95-btn px-6 py-2 bg-vapor-purple text-white font-bold">🔓 MỞ KHÓA ĐỂ XEM</button>
+                      <p className="text-[11px]">Lịch sử mã hóa AES-GCM 256, lưu tối đa 6 tháng; chỉ bạn giải mã được.</p>
+                      <button type="button" onClick={() => setShowPassphraseModal(true)} className="win95-btn px-5 py-2 bg-vapor-purple text-white font-bold">🔓 Mở khóa để xem</button>
                       {isE2EELoading && <p className="text-xs">⏳ Đang giải mã...</p>}
                     </div>
                   ) : (
                     <>
                   {/* Message Bubbles */}
                   {currentSession?.messages.map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={`flex gap-2.5 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-                    >
+                    <div key={msg.id} className={"flex gap-2 items-start " + (msg.role === "user" ? "justify-end" : "")}>
                       {msg.role === "model" && (
-                        <div className={`w-8 h-8 rounded-sm bg-gradient-to-br ${activePersonaObj.avatarBg} border border-black flex items-center justify-center text-sm shrink-0 shadow-md`}>
+                        <div className={"w-8 h-8 flex-none flex items-center justify-center border border-black text-sm shadow-sm bg-gradient-to-br " + activePersonaObj.avatarBg}>
                           {activePersonaObj.icon}
                         </div>
                       )}
 
-                      <div
-                        className={`max-w-[92%] sm:max-w-[82%] p-3 text-xs shadow-md ${
-                          msg.role === "user"
-                            ? "bg-gradient-to-br from-vapor-purple to-vapor-pink text-white border border-vapor-blue/60 rounded-tl-sm rounded-bl-sm shadow-[0_0_10px_rgb(185_103_255/0.35)]"
-                            : "bg-web-gray-edge text-black border-2 border-win-light win95-raised"
-                        }`}
-                      >
-                        {/* Header of message */}
-                        <div className="flex items-center justify-between text-[10px] font-mono border-b pb-1 mb-1.5 border-black/10">
-                          <span className="font-bold flex items-center gap-1.5 text-vapor-purple">
-                            {msg.role === "user" ? "👤 BẠN" : `${activePersonaObj.icon} ${activePersonaObj.name.toUpperCase()}`}
-                            {msg.role === "model" && (
-                              <span className="text-[9px] bg-black text-vapor-green font-mono px-1 py-0.5 border border-win-dark font-bold tracking-tight">
-                                🤖 NỘI DUNG DO AI TẠO
-                              </span>
-                            )}
-                          </span>
-                          <div className="flex items-center gap-2 text-win-dark font-normal">
-                            {msg.durationMs && <span>⚡ {msg.durationMs}ms</span>}
-                            <span>{msg.timestamp}</span>
-                          </div>
+                      <div className={"ai-msg p-2.5 text-xs border shadow-md " + (msg.role === "user" ? "is-user border-black" : "is-model border-win-dark")}>
+                        <div className={"flex items-center justify-between gap-2 pb-1 mb-1.5 border-b text-[9px] font-mono font-bold uppercase tracking-wider " + (msg.role === "user" ? "border-black/20 text-white" : "border-white/15 text-vapor-yellow")}>
+                          <span>{msg.role === "user" ? "👤 Bạn" : activePersonaObj.icon + " " + activePersonaObj.name}{msg.role === "model" && <span className="bg-black text-vapor-green px-1 py-0.5 text-[8px] font-mono font-bold border border-win-dark">AI</span>}</span>
+                          <span>{msg.durationMs ? "⚡ " + msg.durationMs + "ms · " : ""}{msg.timestamp}</span>
                         </div>
 
                         {/* Content */}
-                        <div className="text-xs sm:text-[13px] leading-relaxed font-body whitespace-pre-wrap">
-                          {msg.content.split("\n").map((line, lIdx) => (
-                            <p
-                              key={lIdx}
-                              className={line.trim() === "" ? "h-2" : "my-0.5"}
-                              dangerouslySetInnerHTML={{ __html: formatMarkdown(line) }}
-                            />
-                          ))}
-                        </div>
+                        <MarkdownLines text={msg.content} />
 
                         {msg.role === "model" && (msg.modelStats || msg.modelName) && (
-                          <details className="mt-2 border border-win-dark/60 bg-white/60 text-[10px] font-mono">
-                            <summary className="cursor-pointer select-none px-2 py-1 font-bold text-vapor-purple hover:bg-vapor-yellow/30">
+                          <details>
+                            <summary>
                               ⚙ CHI TIẾT MODEL ĐANG DÙNG
                             </summary>
-                            <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-2 py-2 border-t border-win-dark/40 leading-tight">
+                            <div>
                               <span className="text-win-dark">Model thực tế:</span>
                               <strong className="text-black break-all">{msg.modelStats?.model || msg.modelName}</strong>
                               {msg.modelStats && (
@@ -1934,7 +1783,7 @@ const AiChatStationInner: React.FC = () => {
                         )}
 
                         {/* Action buttons on message bubble */}
-                        <div className="flex justify-end items-center gap-2 pt-2 mt-1.5 border-t border-black/10 text-[10px] font-mono">
+                        <div className={"ai-msg-actions flex justify-end items-center gap-2 mt-1.5 pt-1 border-t text-[10px] font-mono " + (msg.role === "user" ? "border-black/20" : "border-white/10")}>
                           <button
                             type="button"
                             onClick={() => handleCopyText(msg.id, msg.content)}
@@ -1969,7 +1818,7 @@ const AiChatStationInner: React.FC = () => {
                       </div>
 
                       {msg.role === "user" && (
-                        <div className="w-8 h-8 rounded-sm bg-win-gray border border-black flex items-center justify-center text-xs shrink-0 shadow-md font-bold">
+                        <div className="w-8 h-8 flex-none flex items-center justify-center border border-black text-xs font-bold bg-win-gray shadow-sm" aria-hidden="true">
                           👤
                         </div>
                       )}
@@ -1978,121 +1827,45 @@ const AiChatStationInner: React.FC = () => {
                     </>
                   )}
 
-                  {/* Typing animation */}
                   {isUnlocked && isTyping && (
-                    <div className="flex gap-2.5 items-center justify-start">
-                      <div className={`w-8 h-8 rounded-sm bg-gradient-to-br ${activePersonaObj.avatarBg} border border-black flex items-center justify-center text-sm shrink-0 shadow-md animate-pulse`}>
-                        {activePersonaObj.icon}
-                      </div>
-                      <div className="bg-web-gray-edge border border-win-dark p-2.5 win95-sunken flex items-center gap-2 text-xs font-mono text-black">
-                        <span>{activePersonaObj.name} đang suy nghĩ</span>
-                        <span className="inline-flex gap-1">
-                          <span className="w-2 h-2 rounded-full bg-vapor-pink animate-bounce"></span>
-                          <span className="w-2 h-2 rounded-full bg-vapor-purple animate-bounce [animation-delay:0.2s]"></span>
-                          <span className="w-2 h-2 rounded-full bg-vapor-blue animate-bounce [animation-delay:0.4s]"></span>
-                        </span>
-                      </div>
+                    <div className="flex items-center gap-2 self-start px-2.5 py-1.5 bg-cosmic-deep border border-vapor-blue text-vapor-blue font-mono text-[10px] shadow-md" role="status" aria-live="polite">
+                      <span>{activePersonaObj.name} đang stream...</span>
+                      <span className="inline-flex gap-1" aria-hidden="true">
+                        <i className="w-2 h-2 rounded-full bg-vapor-pink animate-bounce"></i>
+                        <i className="w-2 h-2 rounded-full bg-vapor-purple animate-bounce [animation-delay:0.2s]"></i>
+                        <i className="w-2 h-2 rounded-full bg-vapor-blue animate-bounce [animation-delay:0.4s]"></i>
+                      </span>
                     </div>
                   )}
-
-                  <div ref={messagesEndRef} />
                 </div>
-
-                {/* Quick Topic Chips */}
-                <div className="py-1.5 overflow-x-auto">
-                  <div className="flex items-center gap-1.5 text-xs whitespace-nowrap">
-                    <span className="text-[10px] font-mono text-win-darkest font-bold">GỢI Ý:</span>
-                    <button
-                      type="button"
-                      onClick={() => handleSendMessage("Vaporwave là gì và cội nguồn triết lý của nó?")}
-                      className="win95-btn py-1 px-2.5 text-[10px] text-black font-mono shrink-0 hover:bg-vapor-yellow/30"
-                    >
-                      🌸 Triết lý Vaporwave
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSendMessage("Gợi ý cho tôi 5 album Synthwave kinh điển")}
-                      className="win95-btn py-1 px-2.5 text-[10px] text-black font-mono shrink-0 hover:bg-vapor-yellow/30"
-                    >
-                      📼 5 Album Synthwave
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSendMessage("Làm sao để tôi có thể đăng tải tranh lên tạp chí?")}
-                      className="win95-btn py-1 px-2.5 text-[10px] text-black font-mono shrink-0 hover:bg-vapor-yellow/30"
-                    >
-                      🖼️ Hướng dẫn gửi tranh
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSendMessage("Kể cho tôi nghe về vẻ đẹp của Windows 95")}
-                      className="win95-btn py-1 px-2.5 text-[10px] text-black font-mono shrink-0 hover:bg-vapor-yellow/30"
-                    >
-                      🕹️ Windows 95
-                    </button>
-                  </div>
-                </div>
-
-                {/* E2EE Locked Overlay cho chat */}
-                {!isUnlocked && !loadingKeys && !needsLogin && !isAccountBanned && (
-                  <div className="win95-container bg-vapor-yellow border-2 border-vapor-purple p-3 text-center">
-                    <p className="text-xs font-bold">🔐 Phiên đang khóa — Vui lòng mở khóa E2EE để trò chuyện</p>
-                    <button type="button" onClick={() => setShowPassphraseModal(true)} className="win95-btn mt-2 px-4 py-2 bg-vapor-purple text-white font-bold">🔓 MỞ KHÓA NGAY</button>
-                  </div>
-                )}
-                {isE2EELoading && (
-                  <div className="text-center text-xs py-2">⏳ Đang xử lý mã hóa...</div>
+                {showJump && (
+                  <button type="button" className="ai-jump px-2 py-1 border border-black bg-vapor-yellow text-black font-mono text-[10px] font-bold shadow-md cursor-pointer" onClick={() => scrollChatToBottom(true)}>↓ Tin mới nhất</button>
                 )}
 
-                {/* Input Form Terminal */}
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleSendMessage();
-                  }}
-                  className="space-y-2 pt-1"
-                >
-                  <div className="win95-sunken bg-white p-2 flex items-end gap-2 border-2 border-win-dark">
-                    <textarea
-                      ref={inputRef}
-                      rows={2}
-                      value={inputVal}
-                      onChange={(e) => setInputVal(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.shiftKey) {
-                          e.preventDefault();
-                          handleSendMessage();
-                        }
-                      }}
-                      placeholder={
-                        !isUnlocked ? "🔒 Vui lòng mở khóa E2EE trước khi trò chuyện..." :
-                        `Trò chuyện cùng ${activePersonaObj.name}... (Nhấn Enter để gửi, Shift+Enter để xuống dòng)`
-                      }
-                      disabled={isTyping}
-                      className="w-full bg-transparent border-none outline-none text-xs sm:text-sm text-black font-body resize-none disabled:opacity-50"
-                      maxLength={1000}
-                    />
-                    <button
-                      type="submit"
-                      disabled={isTyping || !inputVal.trim()}
-                      className="win95-btn font-extrabold text-xs sm:text-sm px-5 py-2 text-vapor-purple bg-vapor-yellow/40 border-2 border-black disabled:opacity-50 flex items-center gap-1.5 shrink-0 hover:bg-vapor-yellow"
-                      style={{ minHeight: "38px" }}
-                    >
-                      <span>{isTyping ? "..." : "GỬI"}</span>
-                      <span className="font-mono text-xs">&gt;&gt;</span>
-                    </button>
+
+                <div className="flex items-center gap-1.5 px-2 py-1.5 bg-win-gray border-t border-win-dark overflow-x-auto whitespace-nowrap" aria-label="Gợi ý câu hỏi">
+                  <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-win-darkest">Gợi ý</span>
+                  <button type="button" className="win95-btn px-2 py-1 text-[10px] text-black font-mono shrink-0 hover:bg-vapor-yellow/30" onClick={() => handleSendMessage("Vaporwave là gì và cội nguồn triết lý của nó?")}>🌸 Triết lý Vaporwave</button>
+                  <button type="button" className="win95-btn px-2 py-1 text-[10px] text-black font-mono shrink-0 hover:bg-vapor-yellow/30" onClick={() => handleSendMessage("Gợi ý cho tôi 5 album Synthwave kinh điển")}>📼 5 Album Synthwave</button>
+                  <button type="button" className="win95-btn px-2 py-1 text-[10px] text-black font-mono shrink-0 hover:bg-vapor-yellow/30" onClick={() => handleSendMessage("Làm sao để tôi có thể đăng tải tranh lên tạp chí?")}>🖼️ Hướng dẫn gửi tranh</button>
+                  <button type="button" className="win95-btn px-2 py-1 text-[10px] text-black font-mono shrink-0 hover:bg-vapor-yellow/30" onClick={() => handleSendMessage("Kể cho tôi nghe về vẻ đẹp của Windows 95")}>🕹️ Windows 95</button>
+                </div>
+                <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }} className="space-y-1.5 px-2 py-2 bg-win-gray border-t border-win-dark">
+                  <div className="win95-sunken bg-white p-1.5 flex items-end gap-2 border-2 border-win-dark">
+                    <textarea ref={inputRef} rows={2} value={inputVal} onChange={(e) => setInputVal(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSendMessage(); } }} placeholder={!isUnlocked ? "🔒 Mở khóa E2EE trước khi trò chuyện..." : "Trò chuyện cùng " + activePersonaObj.name + "... (Enter gửi, Shift+Enter xuống dòng)"} disabled={isTyping} maxLength={1000} aria-label="Nhập tin nhắn" className="w-full bg-transparent border-none outline-none text-xs sm:text-sm text-black font-body resize-none disabled:opacity-50" />
+                    <button type="submit" disabled={isTyping || !inputVal.trim()} className="win95-btn font-extrabold text-xs sm:text-sm px-4 py-2 text-vapor-purple bg-vapor-yellow/40 border-2 border-black disabled:opacity-50 flex items-center gap-1.5 shrink-0 hover:bg-vapor-yellow"><span>{isTyping ? "…" : "Gửi"}</span><span aria-hidden="true">&gt;&gt;</span></button>
                   </div>
-                  <div className="flex justify-between items-center text-[10px] font-mono text-win-dark">
-                    <span>🔐 E2EE: {isUnlocked ? "Đã mã hóa" : "Chưa mở khóa" } · 💡 Nhấn Enter để gửi</span>
-                    <span>{inputVal.length} / 1000 ký tự</span>
+                  <div className="flex justify-between items-center gap-2 text-[10px] font-mono text-win-dark">
+                    <span>🔐 E2EE: {isUnlocked ? "Đã mã hóa" : "Chưa mở khóa"} · Enter gửi · Shift+Enter xuống dòng</span>
+                    <span>{inputVal.length} / 1000</span>
                   </div>
                 </form>
-              </>
+              </div>
             )}
 
             {/* TAB: Kho Đề Tài Gợi Ý */}
             {activeTab === "topics" && (
-              <div className="space-y-4 p-2 h-[550px] overflow-y-auto">
+              <div className="ai-panel-scroll p-2.5">
                 <div className="win95-header py-1 px-2 bg-gradient-to-r from-win-titlebar to-vapor-blue-dark">
                   <span>📚 KHO ĐỀ TÀI GỢI Ý ĐÀM ĐẠO CÙNG AI</span>
                 </div>
@@ -2126,7 +1899,7 @@ const AiChatStationInner: React.FC = () => {
 
             {/* TAB: Cấu Hình & Model */}
             {activeTab === "settings" && (
-              <div className="space-y-4 p-3 h-[550px] overflow-y-auto">
+              <div className="ai-panel-scroll p-2.5">
                 <div className="win95-header py-1 px-2 bg-gradient-to-r from-win-titlebar to-vapor-blue-dark">
                   <span>⚙️ TÙY CHỈNH THÔNG SỐ AI & MODEL</span>
                 </div>
@@ -2323,23 +2096,16 @@ const AiChatStationInner: React.FC = () => {
                 </div>
               </div>
             )}
-          </div>
+          </section>
         </div>
 
-        {/* Global Bottom Statusbar */}
-        <div className="win95-statusbar justify-between text-[10px] bg-win-gray px-3 py-1 border-t border-win-dark">
-          <div className="flex items-center gap-3">
-            <span>● Status: Sẵn sàng tương tác</span>
-            <span className="win95-statusbar-panel font-mono text-vapor-green font-bold">
-              {activePersonaObj.name}
-            </span>
+        {/* Status bar */}
+        <div className="flex justify-between items-center gap-2 text-[10px] bg-win-gray px-3 py-1 border-t border-win-dark font-mono">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="win95-statusbar-panel font-bold">{activePersonaObj.name}</span>
+            <span className="truncate">Model: {selectedModel === "auto" ? "Auto-Fallback" : selectedModel}</span>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-win-dark font-mono">
-              {userCustomApiKey ? "Custom User Key" : "System Default Key (Direct Engine)"}
-            </span>
-            <span className="win95-statusbar-panel font-mono font-bold text-win-titlebar">READY</span>
-          </div>
+          <span className="font-bold">{isUnlocked ? "🔐 E2EE" : "🔒 Locked"} · {userCustomApiKey ? "BYOK" : systemApiKey ? "System Key" : "No Key"}</span>
         </div>
       </div>
     </div>

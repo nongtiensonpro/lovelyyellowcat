@@ -1,0 +1,47 @@
+/* ai.css — Cyber Cat AI workstation v7: chỉ giữ layout/scroll/bubble đặc thù. */
+.ai-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; padding: 0.55rem 0.75rem; background: linear-gradient(90deg, var(--color-cosmic-deep), var(--color-cosmic-mid)); border: 1px solid var(--color-vapor-purple); box-shadow: 4px 4px 0 rgb(0 0 0 / 35%); }
+.ai-station { display: flex; flex-direction: column; height: clamp(540px, calc(100dvh - 300px), 940px); margin: 0.35rem 0 0; }
+.ai-workspace { display: grid; grid-template-columns: 264px minmax(0, 1fr); flex: 1; min-height: 0; }
+.ai-sidebar { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.ai-sessions { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 88px; flex: 1 1 120px; }
+.ai-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ai-chatpane { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.ai-messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; background: radial-gradient(circle at 85% 0%, rgb(185 103 255 / 14%), transparent 40%), linear-gradient(rgb(1 205 254 / 6%) 1px, transparent 1px), linear-gradient(90deg, rgb(1 205 254 / 6%) 1px, transparent 1px), var(--color-cosmic-black); background-size: auto, 28px 28px, 28px 28px, auto; scrollbar-color: var(--color-vapor-purple) var(--color-cosmic-deep); }
+.ai-messages::-webkit-scrollbar { width: 8px; }
+.ai-messages::-webkit-scrollbar-thumb { background: var(--color-vapor-purple); border: 1px solid var(--color-cosmic-black); }
+.ai-msg { max-width: min(88%, 780px); user-select: text; }
+.ai-msg.is-model { background: var(--color-cosmic-deep); color: var(--color-text-primary); border-left: 3px solid var(--color-vapor-green); }
+.ai-msg.is-user { background: linear-gradient(135deg, var(--color-vapor-purple), var(--color-vapor-pink)); color: var(--color-win-titletext); }
+.ai-msg-text { font-family: var(--font-reading); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-msg-text p { margin: 0.15rem 0; }
+.ai-msg-text p.ai-blank { height: 0.45rem; }
+.ai-msg-text code { background: rgb(255 255 255 / 14%); color: var(--color-vapor-yellow); padding: 0 4px; font-family: var(--font-mono); font-size: 11px; }
+.ai-msg.is-user .ai-msg-text code { background: rgb(0 0 0 / 25%); color: var(--color-win-titletext); }
+.ai-jump { position: absolute; right: 14px; bottom: 118px; z-index: 5; }
+.ai-panel-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.ai-msg-actions button { border: 0; background: transparent; color: var(--color-text-secondary); font: inherit; cursor: pointer; padding: 2px 0; }
+.ai-msg-actions button:hover { color: var(--color-vapor-yellow); text-decoration: underline; }
+.ai-msg.is-user .ai-msg-actions button { color: var(--color-win-titletext); }
+.ai-msg details { margin-top: 6px; border: 1px solid var(--color-win-dark); background: rgb(0 0 0 / 25%); font: 9px var(--font-mono); color: var(--color-text-secondary); }
+.ai-msg details summary { cursor: pointer; padding: 3px 6px; color: var(--color-vapor-blue); font-weight: 700; }
+.ai-msg details > div { padding: 6px; border-top: 1px solid var(--color-win-dark); display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+.ai-msg details span, .ai-msg details strong { color: inherit; overflow-wrap: anywhere; }
+.ai-msg details strong { color: var(--color-vapor-yellow); }
+.ai-locked { margin: auto; max-width: 360px; text-align: center; padding: 16px; border: 1px solid var(--color-win-dark); background: var(--color-cosmic-deep); color: var(--color-text-primary); box-shadow: 4px 4px 0 rgb(0 0 0 / 40%); }
+.ai-locked.is-alert { border-color: var(--color-error-red); box-shadow: 0 0 0 1px var(--color-error-red), 4px 4px 0 rgb(0 0 0 / 40%); }
+
+@media (width <= 1023px) {
+  .ai-station { height: auto; }
+  .ai-workspace { display: flex; flex-direction: column; }
+  .ai-main { order: 1; }
+  .ai-sidebar { order: 2; overflow: visible; }
+  .ai-chatpane { height: min(72dvh, 660px); min-height: 460px; }
+  .ai-sessions { max-height: 96px; flex: none; }
+  .ai-panel-scroll { max-height: 70dvh; }
+}
+
+@media (width <= 639px) {
+  .ai-chatpane { height: 68dvh; min-height: 420px; }
+  .ai-msg { max-width: 94%; }
+  .ai-jump { bottom: 106px; }
+}
