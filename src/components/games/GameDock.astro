@@ -27,14 +27,15 @@ const GAMES = [
       <button type="button" class="win95-btn arcade-card" data-game={g.id} aria-haspopup="dialog">
         <span class="arcade-card-art" aria-hidden="true">
           <canvas class="arcade-attract" width="480" height="160" data-attract={g.id} aria-hidden="true"></canvas>
+          <span class="arcade-card-tag">{g.file}</span>
           <span class="arcade-card-icon">{g.icon}</span>
         </span>
-        <span class="block p-2.5 space-y-1">
+        <span class="arcade-card-body">
           <span class="arcade-card-title text-vapor-purple">
             <span aria-hidden="true">{g.icon}</span> {g.title}
           </span>
-          <span class="arcade-card-desc block">{g.desc}</span>
-          <span class="arcade-card-desc block text-vapor-blue">▶ CHƠI NGAY — {g.file}</span>
+          <span class="arcade-card-desc font-mono text-[10px] leading-snug text-win-darkest line-clamp-2">{g.desc}</span>
+          <span class="arcade-card-cta inline-block mt-0.5 px-2 py-0.5 bg-cosmic-black text-vapor-green font-mono text-[9px] font-bold border border-win-darkest">▶ CHƠI NGAY <span class="text-vapor-yellow">{g.file}</span></span>
         </span>
       </button>
     ))
@@ -54,15 +55,17 @@ const GAMES = [
     >
       <div class={`win95-window arcade-window arcade-window-${g.id}`}>
         <div class="win95-header bg-gradient-to-r from-vapor-purple to-vapor-blue">
-          <span class="font-bold text-[11px] flex items-center gap-1.5">
-            <span aria-hidden="true">{g.icon}</span> {g.file} — {g.hud}
+          <span class="font-bold text-[11px] flex items-center gap-1.5 min-w-0">
+            <span aria-hidden="true">{g.icon}</span>
+            <span class="truncate">{g.file}</span>
+            <span class="arcade-window-hud hidden sm:inline font-mono text-[10px] opacity-80 truncate">{g.hud}</span>
           </span>
           <button
             type="button"
-            class="win95-btn py-0 px-1.5 text-[10px] font-bold"
+            class="win95-btn py-0 px-1.5 text-[10px] font-bold arcade-title-close"
             data-arcade-close
-            aria-label="Đóng game">✕</button
-          >
+            aria-label="Đóng game"
+          >✕</button>
         </div>
         <div class="arcade-canvas-wrap">
           <canvas
@@ -75,8 +78,8 @@ const GAMES = [
         </div>
         <p class="arcade-instructions" data-arcade-instructions={g.id}>
           {g.id === "pong"
-            ? "KÉO VÙNG CHƠI ĐỂ DI CHUYỂN PADDLE · HOẶC DÙNG ▲ ▼"
-            : "CHẠM D-PAD ĐỂ ĐIỀU KHIỂN RẮN · DÙNG MŨI TÊN / WASD"}
+            ? "KÉO TRÊN MÀN HÌNH HOẶC DÙNG ▲ ▼ ĐỂ DI CHUYỂN PADDLE"
+            : "CHẠM D-PAD HOẶC DÙNG MŨI TÊN / WASD"}
         </p>
         {g.id === "pong" ? (
           <div class="arcade-touch-controls arcade-pong-controls" role="group" aria-label="Điều khiển Vapor Pong">
@@ -103,9 +106,9 @@ const GAMES = [
           </div>
         )}
         <div class="arcade-hud">
-          <span data-arcade-status={`score-${g.id}`} aria-live="polite">SCORE 0</span>
-          <span data-arcade-status={`best-${g.id}`}>BEST 0</span>
-          <span class="arcade-score-help">ĐIỂM: BÓNG VƯỢT CPU / ⭐ ĂN ĐƯỢC</span>
+          <span class="arcade-stat" data-arcade-status={`score-${g.id}`} aria-live="polite">SCORE 0</span>
+          <span class="arcade-stat" data-arcade-status={`best-${g.id}`}>BEST 0</span>
+          <span class="arcade-score-help hidden sm:inline text-vapor-yellow text-[9px]">ĐIỂM: BÓNG VƯỢT CPU / ⭐ ĂN ĐƯỢC</span>
           <button
             type="button"
             class="win95-btn arcade-action-btn"
@@ -162,6 +165,8 @@ const GAMES = [
     lastOpener = opener;
     overlay.removeAttribute("hidden");
     overlay.classList.add("is-open");
+    document.body.classList.add("arcade-open");
+    document.body.style.overflow = "hidden";
     const canvas = overlay.querySelector<HTMLCanvasElement>(`[data-arcade-canvas="${id}"]`);
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -631,6 +636,8 @@ const GAMES = [
     cleanups[id] = null;
     overlay.classList.remove("is-open");
     overlay.setAttribute("hidden", "");
+    document.body.classList.remove("arcade-open");
+    document.body.style.overflow = "";
     lastOpener?.focus();
     lastOpener = null;
   }

@@ -1035,3 +1035,9 @@ AdminLayout
 - GalleryLightbox: full-width topbar + dock, ảnh full stage (bỏ max-w-4xl), Zen 100dvh, filmstrip thumb lớn hơn; body scroll lock + cleanup timer; filmstrip scrollLeft thay scrollIntoView; ArrowLeft/Right preventDefault; bỏ inline minHeight (CSS .gallery-lb .win95-btn); thêm src/styles/gallery.css.
 - /gallery/[id]: ảnh 8/4 cột, bỏ nút ? chết, thêm nút Xem toàn màn hình (/gallery?view=id).
 - Kiểm local 1440×900 & 390×844: gallery 2 card 678×447 desktop / 375×272 mobile, lightbox ảnh 1423×618, zen + help + deep-link OK, không lỗi console/tràn ngang; tests 46 file / 385 test; JS 678.692/680.000 B, CSS 225.922/226.000 B.
+
+### 2026-12-30 — Arcade v7: 2 mini game rõ ràng, tối ưu mobile
+- Thêm section bar Arcade trên trang chủ; thiết kế lại card game ngang (canvas attract + tag file + icon + tiêu đề + mô tả + CTA) — desktop 2 thẻ 679×120, mobile 1 cột 375×96 (trước đây 183×58, mất mô tả/CTA).
+- Overlay game: nền tối, titlebar gọn trên mobile, canvas fit chiều cao viewport desktop (1258×708), điều khiển cảm ứng full-width (▲▼ / D-pad 60px), HUD gọn 40px.
+- Fix mobile tabbar đè overlay: body.arcade-open ẩn .mobile-tabbar + khóa scroll, khôi phục khi đóng; rút gọn CSS arcade để giữ budget.
+- Kiểm local 1440×900 & 390×844: không lỗi console, không tràn ngang; test 46 file / 385 test; JS 678.851/680.000 B, CSS 225.886/226.000 B.

@@ -1,5 +1,23 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.8.0] — 2026-12-30 — Arcade v7: 2 mini game rõ ràng, tối ưu mobile
+
+### Changed
+- **Trang chủ**: thêm section bar “🕹️ Arcade // Mini game — 2 GAME RETRO · CHẠM ĐỂ CHƠI” phía trên dock để người đọc biết ngay đây là 2 game chơi được.
+- **Thẻ game (`GameDock.astro` + `components.css`)**:
+  - Bố cục thẻ ngang gọn: vùng canvas attract (tỉ lệ 3:1, tag tên file `PONG.SYS`/`SNAKE.EXE`, icon neon) bên trái + nội dung bên phải (tiêu đề, mô tả, nút CTA **▶ CHƠI NGAY <FILE>**) — desktop 2 thẻ 679×120, mobile 1 cột full-width 375×96.
+  - Mobile trước đây ẩn toàn bộ mô tả + CTA và chỉ còn 2 thẻ 183×58; nay hiển thị đầy đủ tên game, mô tả 2 dòng, CTA rõ ràng; vùng chạm toàn thẻ 375×96.
+- **Overlay game** (desktop + mobile):
+  - Nền tối sâu `rgba(11,0,26,.94)`, viền Win95; titlebar mobile chỉ hiện `PONG.SYS` / `SNAKE.EXE` + nút đóng 30px (ẩn dòng phím tắt dài), desktop vẫn hiện đầy đủ HUD phím tắt.
+  - Canvas giới hạn theo chiều cao viewport trên desktop (`min(100%, (100dvh - 140px) * 16/9)`) để không phải cuộn; đo thực tế 1258×708 trong cửa sổ 1280×829 trên màn 1440×900.
+  - D-pad Neon Snake và 2 nút ▲▼ Vapor Pong: nút 60px, dải điều khiển nền tối full-width, căn giữa; nút bấm có phản hồi `:active` màu vàng; hướng dẫn chơi 10px dễ đọc.
+  - HUD gọn: SCORE/BEST + nút TẠM DỪNG / CHƠI LẠI / ĐÓNG (min-height 40px trên mobile).
+- **Sửa lỗi mobile**: khi mở game thêm `body.arcade-open` → ẩn `.mobile-tabbar` (trước đây tabbar đè lên overlay do stacking context) và khóa cuộn trang (`body.style.overflow = hidden`), khôi phục đầy đủ khi đóng.
+
+### Budget / Tests
+- Giữ nguyên JS 678.851 / 680.000 B; CSS 225.886 / 226.000 B (rút gọn block arcade trong `components.css`); bundle 40/40, hydration 0/2/14.
+- Kiểm local 1440×900 & 390×844: dock 2 cột/1 cột, overlay Pong 374×395 & Snake 374×527 mobile không cuộn, tabbar ẩn khi chơi và hiện lại khi đóng; không lỗi console, không tràn ngang. Test 46 file / 385 test pass.
+
 ## [6.7.0] — 2026-12-30 — Gallery v7: phòng triển lãm gọn, viewer full-frame
 
 ### Changed
