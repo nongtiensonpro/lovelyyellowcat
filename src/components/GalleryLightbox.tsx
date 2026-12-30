@@ -159,6 +159,16 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
     toastTimeoutRef.current = window.setTimeout(() => setToastMsg(null), 2500);
   }, []);
 
+  // Khóa cuộn trang phía sau + dọn timer khi đóng lightbox
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    };
+  }, []);
+
   // Thông báo mỗi khi đổi ảnh
   const activeTitle = active?.title ?? null;
   useEffect(() => {
@@ -194,12 +204,13 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
     if (!isZen) setUiPeek(false);
   }, [isZen]);
 
-  // Filmstrip auto-scroll
+  // Filmstrip auto-scroll — chỉ cuộn ngang trong dải thumb, không kéo trang
   useEffect(() => {
-    if (filmstripRef.current && currentIndex >= 0) {
-      const thumb = filmstripRef.current.children[currentIndex] as HTMLElement | undefined;
-      thumb?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    }
+    const strip = filmstripRef.current;
+    if (!strip || currentIndex < 0) return;
+    const thumb = strip.children[currentIndex] as HTMLElement | undefined;
+    if (!thumb) return;
+    strip.scrollLeft = Math.max(0, thumb.offsetLeft - (strip.clientWidth - thumb.clientWidth) / 2);
   }, [currentIndex]);
 
   // Preload ảnh kề
@@ -220,9 +231,11 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       switch (e.key) {
         case "ArrowRight":
+          e.preventDefault();
           goNext();
           break;
         case "ArrowLeft":
+          e.preventDefault();
           goPrev();
           break;
         case "Escape":
@@ -468,7 +481,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
       aria-label={`Xem tác phẩm: ${active.title || "không tên"}`}
       tabIndex={-1}
       onMouseMove={onMouseMoveRoot}
-      className="fixed inset-0 bg-vapor-night/98 backdrop-blur-md flex flex-col justify-between overflow-hidden font-retro text-black select-none"
+      className="gallery-lb fixed inset-0 flex flex-col justify-between overflow-hidden font-retro text-black select-none"
       style={{
         height: "100dvh",
         zIndex: "var(--z-index-modal, 600)",
@@ -490,14 +503,14 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
         className={`transition-all duration-300 ${chromeHidden ? "opacity-0 -translate-y-full pointer-events-none h-0 overflow-hidden" : isZen ? "absolute top-2 left-1/2 -translate-x-1/2 w-[92%] z-50 shadow-[0_4px_20px_rgba(0,0,0,0.6)]" : "relative w-full"}`}
         aria-hidden={chromeHidden}
       >
-        <div className="win95-container w-full max-w-6xl mx-auto bg-win-gray flex flex-col relative">
+        <div className="win95-container w-full bg-win-gray flex flex-col relative">
           <div className="win95-header py-1 px-2 bg-gradient-to-r from-win-titlebar to-vapor-blue-dark flex justify-between items-center text-[10px] font-bold">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={goPrev}
                 className="win95-btn px-2 py-0.5 font-bold"
-                style={{ minHeight: "24px" }}
+                
                 aria-label="Ảnh trước"
               >
                 ←
@@ -509,7 +522,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                 type="button"
                 onClick={goNext}
                 className="win95-btn px-2 py-0.5 font-bold"
-                style={{ minHeight: "24px" }}
+                
                 aria-label="Ảnh tiếp theo"
               >
                 →
@@ -520,7 +533,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                 type="button"
                 onClick={() => setIsZen(true)}
                 className={`win95-btn px-2 py-0.5 font-bold ${isZen ? "win95-sunken bg-vapor-blue/25" : ""}`}
-                style={{ minHeight: "24px" }}
+                
                 aria-label="Bật chế độ toàn khung (phím Z)"
                 aria-pressed={isZen}
                 title="Toàn khung (Z)"
@@ -531,7 +544,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                 type="button"
                 onClick={() => setShowHelp((v) => !v)}
                 className="win95-btn px-2 py-0.5 font-bold"
-                style={{ minHeight: "24px" }}
+                
                 aria-label="Bảng phím tắt (phím ?)"
                 aria-pressed={showHelp}
                 title="Phím tắt (?)"
@@ -542,7 +555,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                 type="button"
                 onClick={onClose}
                 className="win95-btn px-2 py-0.5 font-bold"
-                style={{ minHeight: "24px" }}
+                
                 aria-label="Đóng trình xem"
               >
                 ✕
@@ -571,11 +584,11 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
 
       {/* ═══ VÙNG ẢNH — full frame: bỏ max-w khi zen ═══ */}
       <div
-        className={`flex-1 flex items-center justify-center overflow-hidden ${chromeHidden ? "p-0" : "py-1"}`}
+        className={`flex-1 min-h-0 flex items-center justify-center overflow-hidden ${chromeHidden ? "p-0" : "p-2"}`}
         role="presentation"
       >
         <div
-          className={`relative ${isZen ? "w-full h-full" : "max-w-4xl w-full"}`}
+          className="relative w-full h-full flex items-center justify-center"
           role="application"
           aria-label="Vùng xem ảnh — cuộn để zoom, kéo để di chuyển"
           onWheel={onWheel}
@@ -589,9 +602,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
           <LazyImage
             src={active.image_url}
             alt={active.title}
-            className={
-              isZen ? "w-full h-full object-contain" : "w-full h-auto max-h-[70vh] object-contain"
-            }
+            className="w-full h-full object-contain"
             style={{
               filter: filterCss(effectiveFilter),
               transform: transformToCss(transform),
@@ -617,7 +628,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
           type="button"
           onClick={() => setIsZen(false)}
           className="absolute bottom-3 right-3 z-50 bg-black/70 text-white font-mono text-[10px] px-3 py-1.5 border border-win-dark opacity-40 hover:opacity-100 transition-opacity"
-          style={{ minHeight: "28px", minWidth: "28px" }}
+          
           aria-label="Thoát chế độ toàn khung"
         >
           ⛶ Thoát toàn khung (Z)
@@ -673,7 +684,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
 
       {/* ═══ PANEL THÔNG TIN + HÀNH ĐỘNG — ẩn trong zen (trừ peek) ═══ */}
       <div
-        className={`win95-container max-w-6xl w-full mx-auto bg-win-gray p-2 space-y-2 max-h-[30vh] overflow-y-auto transition-all duration-300 ${chromeHidden ? "opacity-0 translate-y-full pointer-events-none h-0 overflow-hidden" : ""} ${isZen && !chromeHidden ? "absolute bottom-0 left-1/2 -translate-x-1/2 w-[92%] z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.6)]" : ""}`}
+        className={`win95-container w-full bg-win-gray p-2 flex flex-col gap-2 max-h-[34vh] overflow-y-auto shrink-0 transition-all duration-300 ${chromeHidden ? "opacity-0 translate-y-full pointer-events-none h-0 overflow-hidden" : ""} ${isZen && !chromeHidden ? "absolute bottom-0 left-0 w-full z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.6)]" : ""}`}
         aria-hidden={chromeHidden}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -693,7 +704,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               </span>
             )}
             <div className="min-w-0">
-              <p className="font-bold text-xs truncate">{active.title}</p>
+              <p className="font-bold text-xs sm:text-sm truncate text-vapor-purple">{active.title}</p>
               <p className="text-[10px] font-mono text-win-darkest truncate">
                 {active.profiles?.full_name} · 📅 {dateStr}
               </p>
@@ -710,7 +721,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               type="button"
               onClick={handleCopyLink}
               className="win95-btn px-2 py-1 text-[10px] font-bold"
-              style={{ minHeight: "28px" }}
+              
             >
               🔗 LINK
             </button>
@@ -718,7 +729,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               type="button"
               onClick={copyImageToClipboard}
               className="win95-btn px-2 py-1 text-[10px] font-bold"
-              style={{ minHeight: "28px" }}
+              
               aria-label="Copy ảnh vào clipboard (phím K)"
             >
               {copiedImg ? "✅" : "📋"}
@@ -732,7 +743,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                 )
               }
               className="win95-btn px-2 py-1 text-[10px] font-bold"
-              style={{ minHeight: "28px" }}
+              
               aria-label="Chia sẻ lên Facebook"
             >
               f
@@ -746,7 +757,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                 )
               }
               className="win95-btn px-2 py-1 text-[10px] font-bold"
-              style={{ minHeight: "28px" }}
+              
               aria-label="Chia sẻ lên X"
             >
               𝕏
@@ -755,7 +766,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               type="button"
               onClick={handleDownload}
               className="win95-btn px-2 py-1 text-[10px] font-bold"
-              style={{ minHeight: "28px" }}
+              
             >
               💾 HD
             </button>
@@ -763,7 +774,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
         </div>
 
         {active.description && (
-          <p className="text-[10px] leading-relaxed text-win-darkest">{active.description}</p>
+          <p className="text-[10px] leading-relaxed text-win-darkest line-clamp-2">{active.description}</p>
         )}
 
         <div className="flex flex-wrap items-center gap-2">
@@ -778,7 +789,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               onPointerUp={() => setIsComparing(false)}
               onPointerLeave={() => setIsComparing(false)}
               className={`win95-btn px-2 py-1 text-[10px] font-bold ${isComparing ? "win95-sunken bg-vapor-green/30" : ""}`}
-              style={{ minHeight: "28px" }}
+              
               aria-pressed={isComparing}
               aria-label="Giữ để so sánh với ảnh gốc (phím C)"
               title="Giữ để so sánh ảnh Gốc (C)"
@@ -789,7 +800,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               type="button"
               onClick={cycleFilter}
               className="win95-btn px-2 py-1 text-[10px] font-bold"
-              style={{ minHeight: "28px" }}
+              
             >
               🎨 {activeFilter.toUpperCase()}
             </button>
@@ -797,7 +808,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               type="button"
               onClick={() => setTransform((t) => xfZoomOut(t))}
               className="win95-btn px-2 py-1 text-[10px] font-bold"
-              style={{ minHeight: "28px" }}
+              
               aria-label="Thu nhỏ"
             >
               −
@@ -806,7 +817,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               type="button"
               onClick={() => setTransform((t) => xfZoomIn(t))}
               className="win95-btn px-2 py-1 text-[10px] font-bold"
-              style={{ minHeight: "28px" }}
+              
               aria-label="Phóng to"
             >
               +
@@ -815,7 +826,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               type="button"
               onClick={() => setTransform((t) => xfRotate(t))}
               className="win95-btn px-2 py-1 text-[10px] font-bold"
-              style={{ minHeight: "28px" }}
+              
               aria-label="Xoay 90 độ"
             >
               🔄
@@ -824,7 +835,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               type="button"
               onClick={() => setTransform((t) => xfFlipH(t))}
               className="win95-btn px-2 py-1 text-[10px] font-bold"
-              style={{ minHeight: "28px" }}
+              
               aria-label="Lật ngang"
             >
               🪞
@@ -841,7 +852,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                 }
               }}
               className="win95-btn px-2 py-1 text-[10px] font-bold"
-              style={{ minHeight: "28px" }}
+              
             >
               🔍 FIT/220%
             </button>
@@ -849,7 +860,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               type="button"
               onClick={() => setIsAutoplay((v) => !v)}
               className={`win95-btn px-2 py-1 text-[10px] font-bold ${isAutoplay ? "win95-sunken bg-vapor-pink/25" : ""}`}
-              style={{ minHeight: "28px" }}
+              
               aria-pressed={isAutoplay}
             >
               {isAutoplay ? "⏸ DỪNG" : "▶ SLIDESHOW"}
@@ -858,7 +869,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               value={autoplaySpeed}
               onChange={(e) => setAutoplaySpeed(Number(e.target.value))}
               className="win95-sunken bg-white border border-win-dark text-[10px] font-bold px-1"
-              style={{ minHeight: "28px" }}
+              
               aria-label="Tốc độ slideshow"
             >
               <option value={3000}>3s</option>
@@ -872,7 +883,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
         {/* Filmstrip — thumb active có ring + số thứ tự */}
         <div
           ref={filmstripRef}
-          className="flex gap-1 overflow-x-auto py-1"
+          className="flex gap-1.5 overflow-x-auto py-1 shrink-0"
           role="listbox"
           aria-label="Danh sách tác phẩm"
         >
@@ -883,7 +894,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
               role="option"
               aria-selected={i === currentIndex}
               onClick={() => onNavigate(s.id)}
-              className={`relative shrink-0 w-16 h-12 border-2 ${i === currentIndex ? "border-vapor-pink shadow-[0_0_8px_rgba(255,113,206,0.8)]" : "border-win-dark"} bg-black overflow-hidden`}
+              className={`relative shrink-0 w-20 h-14 border-2 ${i === currentIndex ? "border-vapor-pink shadow-[0_0_8px_rgba(255,113,206,0.8)]" : "border-win-dark"} bg-black overflow-hidden`}
             >
               <img
                 src={buildCloudinaryUrl(s.image_url, "f_auto,q_auto,w_160")}

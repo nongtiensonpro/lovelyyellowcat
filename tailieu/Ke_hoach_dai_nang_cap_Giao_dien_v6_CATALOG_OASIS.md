@@ -1029,3 +1029,9 @@ AdminLayout
 - Thiết kế lại AiChatStation + thêm src/styles/ai.css: layout 2 cột full chiều ngang, chiều cao clamp(540px, 100dvh-300px, 940px), sidebar gọn, bubble terminal, composer sát đáy, tab full height; ai.astro thay hero/callout bằng topbar + 1 dòng thông báo.
 - Fix streaming: gom SSE chunk mỗi 33ms + flush trước khi chốt; bỏ scrollIntoView smooth (gây cuộn cả trang), cuộn riêng vùng chat bằng scrollTop, auto-follow khi gần đáy + nút ↓ Tin mới nhất; memo MarkdownLines tránh parse lại tin cũ.
 - Kiểm local 1440×900 & 390×844: không tràn ngang, station 1373×600 đáy 875/900; gate 8/8 EXIT 0; JS 678.672/680.000 B, CSS 225.028/226.000 B, 46 file / 385 test.
+
+### 2026-12-30 — Gallery v7: phòng triển lãm gọn, viewer full-frame
+- /gallery: header gọn thay hero + system log; toolbar 1 khối; grid auto 1/2/3 cột theo số tác phẩm; card 16:9 đồng nhất + hover zoom, giữ nguyên kiến trúc <a> + FavoriteButton sibling và toàn bộ URL/deep-link.
+- GalleryLightbox: full-width topbar + dock, ảnh full stage (bỏ max-w-4xl), Zen 100dvh, filmstrip thumb lớn hơn; body scroll lock + cleanup timer; filmstrip scrollLeft thay scrollIntoView; ArrowLeft/Right preventDefault; bỏ inline minHeight (CSS .gallery-lb .win95-btn); thêm src/styles/gallery.css.
+- /gallery/[id]: ảnh 8/4 cột, bỏ nút ? chết, thêm nút Xem toàn màn hình (/gallery?view=id).
+- Kiểm local 1440×900 & 390×844: gallery 2 card 678×447 desktop / 375×272 mobile, lightbox ảnh 1423×618, zen + help + deep-link OK, không lỗi console/tràn ngang; tests 46 file / 385 test; JS 678.692/680.000 B, CSS 225.922/226.000 B.

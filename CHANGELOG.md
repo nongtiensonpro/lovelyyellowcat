@@ -1,5 +1,25 @@
 # CHANGELOG — lovelyyellowcat v5 "ULTIMATE OVERENGINEER" + v6 "CATALOG OASIS"
 
+## [6.7.0] — 2026-12-30 — Gallery v7: phòng triển lãm gọn, viewer full-frame
+
+### Changed
+- **`/gallery` (`index.astro`)**: thay hero glitch lớn + khối SYSTEM_STATUS rườm rà bằng header Win95 gọn (tiêu đề, tagline, badge số tác phẩm, nút Gửi tranh / Nghệ sĩ).
+- **`GalleryToolbar.tsx`**: gộp search + nhãn + sắp xếp vào 1 khối Win95 gọn, bỏ inline min-height; nhãn/sắp xếp wrap gọn trên mobile.
+- **`GalleryGrid.tsx`**: chuyển masonry columns sang CSS grid dùng hết chiều ngang — 1 tác phẩm: 1 cột giới hạn vừa; 2 tác phẩm: 2 cột đều nhau; 3+: 3 cột desktop / 2 cột tablet / 1 cột mobile; thanh trạng thái gọn.
+- **`GalleryCard.tsx`**: ảnh đồng nhất tỉ lệ 16:9 (không còn card cao thấp lệch), hover zoom + badge "🔍 XEM LỚN"; giữ nguyên bất biến chống bug: toàn card là 1 thẻ `<a>`, FavoriteButton là sibling ngoài `<a>`, href `?view=id`, aria-label giữ nguyên cho test hồi quy.
+- **`GalleryLightbox.tsx`**: viewer full-frame — thanh tiêu đề và dock dưới trải hết chiều ngang; ảnh chiếm toàn bộ vùng stage còn lại (không còn giới hạn `max-w-4xl`/`max-h-[70vh]`), Zen mode tràn 100dvh; dock dưới gọn 3 hàng (info + share, reactions + filter/zoom/slideshow, filmstrip thumb lớn hơn); nền radial glow vaporwave (`gallery.css`).
+- **`/gallery/[id]`**: ảnh rộng hơn (8/4 cột), bỏ nút `?` chết, thêm nút **Xem toàn màn hình** mở lightbox qua `/gallery?view=id`.
+
+### Fixed / Hardened
+- Khóa cuộn trang phía sau khi mở lightbox (`body.overflow=hidden`, khôi phục khi đóng) + dọn toast timer khi unmount.
+- Filmstrip tự cuộn **trong dải thumb** bằng `scrollLeft` thay vì `scrollIntoView` (tránh kéo trang), tôn trọng vị trí tim active.
+- PreventDefault cho ArrowLeft/ArrowRight trong lightbox để không cuộn trang nền.
+- Bỏ toàn bộ inline `style minHeight` trong lightbox → rule CSS `.gallery-lb .win95-btn`, giảm JS và thống nhất touch target 28px.
+
+### Tests / Budget
+- `tests/unit/galleryRebuild.test.tsx` 8/8 pass (click card mở đúng artwork + favorite sibling, deep-link, đóng xóa ?view, ArrowRight wrap-around, Zen/Esc, hold-C compare, help ?, nút ? titlebar); toàn bộ 46 file / 385 test pass.
+- JS 678.692 / 680.000 B, CSS 225.922 / 226.000 B, bundle 40 / 40, hydration 0 / 2 / 14.
+
 ## [6.6.0] — 2026-12-30 — Cyber Cat AI v7: tinh gọn, full không gian, streaming mượt
 
 ### Changed

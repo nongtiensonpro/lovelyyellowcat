@@ -1,0 +1,4 @@
+/* gallery.css — chi tiết đặc thù cho trình xem tranh full-frame v7. */
+.gallery-lb { background: radial-gradient(circle at 50% 0%, rgb(185 103 255 / 22%), transparent 55%), radial-gradient(circle at 80% 100%, rgb(1 205 254 / 12%), transparent 52%), var(--color-vapor-night); }
+.gallery-lb .win95-btn { min-height: 28px; }
+.gallery-lb select { min-height: 28px; }

@@ -26,27 +26,28 @@ const initialSubmissions = dbSubmissions || [];
   description="Phòng triển lãm nghệ thuật cộng đồng Vaporwave - Nơi hội tụ các tác phẩm hoài cổ kỹ thuật số đỉnh cao."
   userProfile={userProfile}
 >
-  <!-- Tiêu đề Glitch lớn hoài cổ chuẩn hóa -->
-  <div class="text-center py-6">
-    <h1 class="hero-title text-glitch-soft">
-      Community Gallery
-    </h1>
-    <p class="text-[10px] sm:text-xs tracking-[0.2em] text-vapor-blue mt-3 font-mono uppercase">
-      // VIRTUAL ART ARCHIVE // DIGITAL NOSTALGIA //
-    </p>
-  </div>
-
-  {/* Main Grid Component */}
-  <div class="hidden sm:block mt-6 bg-cosmic-black/40 p-3 sm:p-4 border-2 border-win-dark/50 backdrop-blur-md">
-    <div class="win95-container bg-win-gray mb-6">
-      <div class="win95-header py-1">
-        <span>SYSTEM_STATUS.LOG</span>
+  <!-- Exhibition header gọn (v7) -->
+  <header class="win95-container mb-4 bg-cosmic-black border-2 border-win-dark/60">
+    <div class="win95-header py-1 px-2 bg-gradient-to-r from-win-titlebar via-sticker-purple to-vapor-blue-dark">
+      <span>🖼️ PUBLIC_GALLERY.EXE</span>
+      <span class="font-mono text-[9px] opacity-80 hidden sm:inline">VIRTUAL ART ARCHIVE // 1995–2026</span>
+    </div>
+    <div class="p-3 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-cosmic-deep to-cosmic-mid">
+      <div class="min-w-0">
+        <h1 class="font-retro text-xl sm:text-3xl font-extrabold tracking-wider text-white leading-tight">
+          PHÒNG TRIỂN LÃM <span class="text-vapor-pink">// COMMUNITY GALLERY</span>
+        </h1>
+        <p class="font-mono text-[9px] sm:text-[10px] text-vapor-blue uppercase tracking-[0.18em] mt-1">
+          // VIRTUAL ART ARCHIVE // DIGITAL NOSTALGIA // {initialSubmissions.length} TÁC PHẨM //
+        </p>
       </div>
-      <div class="p-3 bg-white text-[10px] sm:text-xs font-bold text-black font-retro leading-relaxed">
-        <span class="text-vapor-purple">● Triển lãm cộng đồng hoạt động trực tuyến.</span> Tổng cộng <span class="text-vapor-pink">{initialSubmissions.length}</span> tác phẩm đã được giám định nghệ thuật và phân phối qua mạng lưới Cybernet. Hãy dùng phím mũi tên hoặc nhấn chạy Slideshow để tận hưởng không gian nghệ thuật đầy cảm hứng.
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="font-mono font-bold text-[10px] px-2 py-1 bg-vapor-green text-black border border-black">● {initialSubmissions.length} TÁC PHẨM</span>
+        <a href="/submit" class="win95-btn px-2.5 py-1.5 no-underline font-bold text-xs text-black">📤 Gửi tranh</a>
+        <a href="/artists" class="win95-btn px-2.5 py-1.5 no-underline font-bold text-xs text-black">🎨 Nghệ sĩ</a>
       </div>
     </div>
-  </div>
+  </header>
 
   {/* Main Grid Component */}
   <GalleryGrid

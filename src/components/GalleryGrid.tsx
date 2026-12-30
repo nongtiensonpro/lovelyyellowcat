@@ -165,7 +165,7 @@ function GalleryGridInner({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <GalleryToolbar
         items={submissions}
         selectedTag={selectedTag}
@@ -178,7 +178,7 @@ function GalleryGridInner({
       />
 
       {/* Thông tin trạng thái */}
-      <div className="win95-sunken bg-white p-2 text-[10px] font-mono font-bold text-win-darkest flex justify-between">
+      <div className="bg-white border border-win-dark px-2 py-1 text-[10px] font-mono font-bold text-win-darkest flex justify-between gap-2">
         <span>
           HIỂN THỊ {visibleSubmissions.length} / {processed.length} TÁC PHẨM
         </span>
@@ -189,7 +189,7 @@ function GalleryGridInner({
 
       {/* Masonry grid */}
       {visibleSubmissions.length === 0 ? (
-        <div className="win95-container bg-win-gray p-12 text-center text-win-dark italic font-bold">
+        <div className="win95-container bg-win-gray p-10 text-center text-win-dark italic font-bold">
           {loading ? (
             <div className="space-y-2 py-4">
               <span className="animate-spin inline-block text-2xl">💾</span>
@@ -226,7 +226,7 @@ function GalleryGridInner({
           )}
         </div>
       ) : (
-        <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
+        <div className={visibleSubmissions.length === 1 ? "grid grid-cols-1 gap-4 max-w-3xl mx-auto w-full" : visibleSubmissions.length === 2 ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"}>
           {visibleSubmissions.map((sub) => (
             <GalleryCard
               key={sub.id}
